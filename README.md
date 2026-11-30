@@ -6,10 +6,10 @@ Wayfinder hands you one ready-to-do thing each afternoon: something to make, lea
 
 ## Tabs
 
-- **Today**: one card, filtered by how much time you have and whether you want to stay in or get out. Tap "I'm doing this," then "Done, log it."
+- **Today**: one card, filtered by how much time you have and whether you want to stay in or get out. Tap "I'm doing this," then "Done, log it." Mark how it went (*Again soon*, *Fine*, *Not for me*) and the deck shows that idea more or less often. Outdoor ideas only appear when there's enough daylight left from 2 PM on, and seasonal ones only in their months. "This week" shows afternoons logged against your weekly goal.
 - **Studio**: *Design sparks* (type a theme, get three embroidery or vinyl ideas) and a *Settings book* for cut and press settings that worked.
 - **Reading**: nightstand with progress and saved lines, a shelf of finished books, and an up-next list.
-- **Journal**: afternoons you logged, a 30-day strip, and totals.
+- **Journal**: a weekly rhythm ring (pick 2 to 5 afternoons a week; it resets Monday, no streaks), afternoons you logged, a 30-day strip, and totals.
 - **Supplies**: tick what's in the house; "Almost ready" shows what one purchase would unlock.
 
 ## Running it

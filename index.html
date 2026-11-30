@@ -185,6 +185,25 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
 .bookshelf{display:flex;align-items:flex-end;gap:4px;min-height:150px;padding:0 12px;border-bottom:6px solid var(--c-nest);overflow-x:auto}
 .spine{flex:0 0 auto;width:30px;border-radius:3px 3px 0 0;background:var(--spine);color:#fff;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--f-display);font-weight:600;font-size:12px;padding:8px 0;display:flex;align-items:center;justify-content:flex-start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:0;cursor:pointer}
 .spine.ghost{background:transparent;border:1.5px dashed var(--line);color:var(--muted);cursor:default}
+/* Weekly rhythm */
+.weekmini{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;text-decoration:none;color:var(--ink);font-family:var(--f-display);font-weight:600;font-size:14px}
+.weekmini i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted);box-sizing:border-box}
+.weekmini i.on{background:var(--accent);border-color:var(--accent)}
+.weekmini span{margin-left:4px}
+.rhythm{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.rhythm .ring{width:68px;height:68px;flex:none}
+.ring circle{fill:none;stroke-width:7}
+.ring .track{stroke:var(--line)}
+.ring .fill{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray .5s}
+.ring text{font-family:var(--f-display);font-weight:700;font-size:20px;fill:var(--ink)}
+.rhythm-txt{display:grid;gap:8px;flex:1 1 240px;min-width:0}
+.rhythm-txt .rt{font-family:var(--f-display);font-weight:700;font-size:19px}
+.rhythm-row{display:flex;gap:12px 16px;flex-wrap:wrap;align-items:center}
+.weeks{display:inline-flex;gap:5px}
+.wk{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--line);box-sizing:border-box}
+.wk.some{border-color:var(--accent)}
+.wk.met{background:var(--accent);border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.ring .fill{transition:none}}
 @media (prefers-reduced-motion:reduce){.card.deal,.card.cheer{animation:none}.card.toss{transition:none}}
 </style>
 </head><body>
@@ -215,6 +234,7 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
     <div class="filters">
       <div class="fgroup"><span class="mono">Time I have</span><div class="seg" id="f-time" role="group" aria-label="Time available"></div></div>
       <div class="fgroup"><span class="mono">Where</span><div class="seg" id="f-where" role="group" aria-label="Where"></div></div>
+      <div class="fgroup"><span class="mono">This week</span><a class="seg weekmini" id="weekmini" href="#journal"></a></div>
     </div>
     <article class="card" id="card" aria-live="polite"></article>
   </div>
@@ -301,6 +321,7 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
   <div class="view" id="v-journal" hidden>
     <section class="panel">
       <div class="head"><h2>Field journal</h2><span class="mono">Afternoons that were yours</span></div>
+      <div class="rhythm" id="rhythm"></div>
       <div class="stats" id="stats"></div>
       <div><div class="stamps" id="stamps" aria-label="Last 30 days"></div><div class="foot" style="margin-top:6px">Last 30 days, one square per day</div></div>
       <div class="journal" id="journal"></div>
@@ -364,7 +385,7 @@ const SUPPLIES=[
   ["vinyl","Vinyl cutter"],["adh","Adhesive vinyl"],["htv","Heat-transfer vinyl"],["iron","Iron or heat press"],["jars","Jars, mugs or a tumbler"],["frame","A board, sign blank or frame"],
   ["hoop","Hand-embroidery hoop, floss & needle"],["yarn","Yarn"],["needles","Knitting needles"],
   ["paint","Wall paint"],["brush","Angled brush"],["tape","Painter's tape"],["drill","Drill & bits"],["rod","Closet rod & brackets"],["bins","Bins or boxes"],["bags","Trash bags"],
-  ["boots","Boots & warm layers"],["car","The car"],["book","A book in progress"],["journal","Notebook & pen"]
+  ["boots","Boots & warm layers"],["sup","Paddleboard & PFD"],["car","The car"],["book","A book in progress"],["journal","Notebook & pen"]
 ];
 const DEFAULT_SHELF=["emb","stab","ethread","blanks","vinyl","adh","htv","iron","jars","bins","bags","boots","car","book","journal","brush","tape"];
 const SET_TYPES=["Adhesive vinyl","Permanent vinyl","Heat-transfer vinyl","Glitter HTV","Infusible ink","Iron-on patch","Embroidery: fabric + stabilizer","Other"];
@@ -379,11 +400,11 @@ const DECK=[
  {id:"m1",cat:"make",t:"Stitch a larch sprig on a tea towel",mins:60,where:"home",needs:["emb","stab","ethread","blanks"],why:"Larches are the one conifer that goes gold. Put one in the kitchen where you'll see it every day.",steps:["Pick a simple branch or leaf design from your machine's library, or a free one you already have","Hoop the towel with stabilizer, corner placement about 3 inches up","Stitch in a gold or mustard thread","Trim, press, hang it on the oven handle"],pair:"a refill of coffee and the window light"},
  {id:"m2",cat:"make",t:"Your 5 AM tumbler",mins:45,where:"home",needs:["vinyl","adh","jars"],why:"You're up at 5 whether you like it or not. The coffee cup that gets you through it should be yours.",steps:["Design a small mark: \"5 AM club\", a sunrise line, or the time in a plain font","Cut in adhesive vinyl, weed it","Use transfer tape and press it on the tumbler, smoothing from the center out","Let it sit 24 hours before washing"],pair:"a podcast you've been saving"},
  {id:"m3",cat:"make",t:"Lake Chelan coordinates on a tote",mins:60,where:"home",needs:["emb","stab","ethread","blanks"],why:"A quiet nod to your corner of the world. Most people won't know what the numbers mean. You will.",steps:["Lay out 47.84° N  120.02° W in a clean machine font, two lines","Hoop the tote with cutaway stabilizer","Stitch in one dark color","Trim jump threads and press from the back"],pair:"music with no lyrics"},
- {id:"m4",cat:"make",t:"Felt ornaments in the hoop",mins:90,where:"home",needs:["emb","stab","ethread","blanks"],why:"It's ornament season and in-the-hoop pieces come out finished. Make three for your own tree first.",steps:["Pick an in-the-hoop ornament design you own: a tree, a pinecone, a mountain","Float felt over tear-away stabilizer","Stitch, then trim close to the satin edge","Add a loop of thread or ribbon and hang it tonight"],pair:"a holiday playlist, low"},
+ {id:"m4",months:[10,11],cat:"make",t:"Felt ornaments in the hoop",mins:90,where:"home",needs:["emb","stab","ethread","blanks"],why:"It's ornament season and in-the-hoop pieces come out finished. Make three for your own tree first.",steps:["Pick an in-the-hoop ornament design you own: a tree, a pinecone, a mountain","Float felt over tear-away stabilizer","Stitch, then trim close to the satin edge","Add a loop of thread or ribbon and hang it tonight"],pair:"a holiday playlist, low"},
  {id:"m5",cat:"make",t:"Labels for the laundry room",mins:45,where:"home",needs:["vinyl","adh","jars"],why:"A small, pretty win in the room you're already planning to clear out.",steps:["Make a list: detergent, pods, clothespins, stain stuff, whatever lives there","Cut labels in one simple font and color","Apply to jars or containers you already have","Line them up on one shelf and stop there"],pair:"an audiobook"},
  {id:"m6",cat:"make",t:"A sign for the laundry room door",mins:75,where:"home",needs:["vinyl","adh","frame"],why:"Something that makes the room feel finished before it actually is.",steps:["Pick a word or line, short is better","Cut in adhesive vinyl sized to your board","Weed, transfer, burnish","Prop it up now, hang it on the day the room is done"],pair:"the radio"},
  {id:"m7",cat:"make",t:"A mountain patch for your jacket",mins:75,where:"home",needs:["emb","stab","ethread","blanks"],why:"Gear that says where your head goes when you're stuck inside.",steps:["Pick or build a simple mountain-and-tree design, about 3 inches","Stitch on twill or felt with a satin border","Cut it out close to the border","Iron or stitch it onto a jacket or pack"],pair:"a coffee and a trail podcast"},
- {id:"m8",cat:"make",t:"Gift tags for this year's wrapping",mins:45,where:"home",needs:["vinyl","adh"],why:"A batch job with an obvious end. Good for a tired afternoon.",steps:["Cut each family member's name in one font","Stick them on kraft tags or right onto the wrapped boxes","Stack the extras in a labeled envelope for later"],pair:"a holiday movie in the background"},
+ {id:"m8",months:[10,11],cat:"make",t:"Gift tags for this year's wrapping",mins:45,where:"home",needs:["vinyl","adh"],why:"A batch job with an obvious end. Good for a tired afternoon.",steps:["Cut each family member's name in one font","Stick them on kraft tags or right onto the wrapped boxes","Stack the extras in a labeled envelope for later"],pair:"a holiday movie in the background"},
  {id:"m9",cat:"make",t:"A sweatshirt that's only for you",mins:60,where:"home",needs:["htv","iron","blanks"],why:"You make things for the kids when you run out of ideas. This one's yours.",steps:["Pick one line: \"Chelan County\", a simple ridge line, or a word you like","Mirror the design and cut in heat-transfer vinyl","Press per your vinyl's time and temp","Peel and wear it to the next tournament"],pair:"music you liked at 20"},
  {id:"m10",cat:"make",t:"An embroidered bookmark",mins:40,where:"home",needs:["emb","stab","ethread","blanks"],why:"Pairs with the reading habit you want back.",steps:["Hoop a felt strip about 2 by 7 inches on tear-away","Stitch a small fern, initials, or a quote","Finish the edge with a satin border","Put it in the book you're reading"],pair:"the book it's for, open beside you"},
  {id:"m11",cat:"make",t:"Spark something new in the Studio",mins:60,where:"home",needs:["emb","stab","ethread","blanks"],why:"Out of ideas? Type a word into Design sparks and pick one of three.",steps:["Open the Studio tab","Type a theme: a season, a place, a feeling","Pick the spark you like and tap \"Make this today\""],pair:"whatever mood you typed in",studio:true},
@@ -398,12 +419,15 @@ const DECK=[
  {id:"l7",cat:"learn",t:"Window bird count",mins:30,where:"home",needs:["journal"],why:"A way to be outside in your head while you're inside.",steps:["Sit by the window with the best view of trees or a feeder","Note every bird for 20 minutes: shape, color, what it's doing","Try Cornell's Merlin app for anything you can't name","Start a running list in the back of the notebook"],pair:"a hot drink and a blanket"},
 
  {id:"w1",cat:"wander",t:"Twenty minutes, no phone",mins:30,where:"out",needs:["boots"],why:"A short loop around the block counts. The goal is fresh air, not distance.",steps:["Leave the phone on the counter","Walk a loop you don't usually walk","Find three things: something green, something moving, something you'd photograph","Come home and write the three down"],pair:"cold air and nothing else"},
- {id:"w2",cat:"wander",t:"Catch the sunset",mins:45,where:"out",needs:["boots"],why:"This time of year the sun drops around 4:10. Your free hours line up with it exactly.",steps:["Head out about 3:45","Find any spot with a view west, even a parking lot edge","Watch until the hills go blue","Walk home in the cold"],pair:"a thermos of coffee"},
+ {id:"w2",months:[10,11,0,1],sunset:true,cat:"wander",t:"Catch the sunset",mins:45,where:"out",needs:["boots"],why:"This time of year the sun drops around 4:10. Your free hours line up with it exactly.",steps:["Head out about 3:45","Find any spot with a view west, even a parking lot edge","Watch until the hills go blue","Walk home in the cold"],pair:"a thermos of coffee"},
  {id:"w3",cat:"wander",t:"Riverwalk Park loop in Chelan",mins:90,where:"out",needs:["boots","car"],why:"Flat, easy, water on both sides. A lake fix without a big trip.",steps:["Drive to Riverwalk Park in Chelan","Walk the loop along the river, one or two laps","Stop at the bridge and just look for a while","Grab a hot drink in town on the way back"],pair:"layers; it's windier by the water"},
  {id:"w4",cat:"wander",t:"Apple Capital Loop Trail",mins:120,where:"out",needs:["boots","car"],why:"Paved, along the Columbia, open year-round. Walk as much of it as you want.",steps:["Park at Walla Walla Point Park in Wenatchee","Walk north along the river as far as feels good","Turn around when you're halfway through your energy, not your time","Watch for eagles over the water"],pair:"good gloves"},
- {id:"w5",cat:"wander",t:"Waterfront Park in Leavenworth",mins:150,where:"out",needs:["boots","car"],why:"River, islands and mountains in view. Feels like the woods without a trailhead.",steps:["Drive to Leavenworth and park near Front Street","Walk down to Waterfront Park along the Wenatchee River","Cross to the islands and wander the paths","Head home before the 5:00 dark"],pair:"leave by 2:15 to get daylight"},
- {id:"w6",cat:"wander",t:"Gather greens for the door",mins:45,where:"out",needs:["boots"],why:"Half wander, half make. Your own yard or a friend's trimmings are enough.",steps:["Collect fallen evergreen branches, pinecones and anything with berries","Tie a small bundle with string or twine","Hang it on the front door","Leave the leftovers in a bowl on the table"],pair:"pruners if you have them"},
- {id:"w7",cat:"wander",t:"Ten minutes of dark sky",mins:30,where:"out",needs:["boots"],why:"It's dark by 5. Step out and let your eyes adjust before dinner chaos.",steps:["Go out to the darkest corner of the yard","Wait 10 minutes for your eyes to adjust","Count how many stars you can see in one patch of sky","Come back in and start dinner with a clear head"],pair:"a hat"},
+ {id:"w5",months:[10,11,0,1,2],cat:"wander",t:"Waterfront Park in Leavenworth",mins:150,where:"out",needs:["boots","car"],why:"River, islands and mountains in view. Feels like the woods without a trailhead.",steps:["Drive to Leavenworth and park near Front Street","Walk down to Waterfront Park along the Wenatchee River","Cross to the islands and wander the paths","Head home before the 5:00 dark"],pair:"leave by 2:15 to get daylight"},
+ {id:"w6",months:[10,11],cat:"wander",t:"Gather greens for the door",mins:45,where:"out",needs:["boots"],why:"Half wander, half make. Your own yard or a friend's trimmings are enough.",steps:["Collect fallen evergreen branches, pinecones and anything with berries","Tie a small bundle with string or twine","Hang it on the front door","Leave the leftovers in a bowl on the table"],pair:"pruners if you have them"},
+ {id:"w7",months:[10,11,0,1],night:true,cat:"wander",t:"Ten minutes of dark sky",mins:30,where:"out",needs:["boots"],why:"It's dark by 5. Step out and let your eyes adjust before dinner chaos.",steps:["Go out to the darkest corner of the yard","Wait 10 minutes for your eyes to adjust","Count how many stars you can see in one patch of sky","Come back in and start dinner with a clear head"],pair:"a hat"},
+
+ {id:"w8",months:[3,4],cat:"wander",t:"Balsamroot on Saddle Rock",mins:120,where:"out",needs:["boots","car"],why:"For a few weeks each spring the Wenatchee foothills go yellow with arrowleaf balsamroot. Saddle Rock is right in town.",steps:["Park at the Saddle Rock trailhead in south Wenatchee","Climb as far as feels good; it's steep but short","Find a patch of balsamroot and sit with it a while","Look back over the valley before heading down"],pair:"water and a sun hat"},
+ {id:"w9",months:[5,6,7,8],cat:"wander",t:"Paddle a calm cove",mins:150,where:"out",needs:["sup","car"],why:"Summer afternoons are yours. An hour on the water resets the whole week.",steps:["Check the wind forecast; afternoons on Lake Chelan can get choppy","Launch from Lakeside Park in Chelan or a quieter cove you like","Paddle out along the shore and turn back while you still have energy","Sit on the board for five minutes before you come in"],pair:"sunscreen and a dry bag"},
 
  {id:"n1",cat:"nest",t:"One closet rod, three piles",mins:45,where:"home",needs:["bags"],why:"Not the whole closet. Just one rod, so the rehang job gets easier later.",steps:["Pull everything off one rod onto the bed","Make three piles: keep, donate, toss","Bag donate and toss right away and put the bags in the car","Hang the keep pile back up, same direction"],pair:"music loud"},
  {id:"n2",cat:"nest",t:"Rehang the closet rod",mins:90,where:"home",needs:["drill","rod"],why:"This is the one that needs real supplies, and you have them now.",steps:["Clear the rod and take down the old brackets","Mark new bracket heights with a level, find the studs","Drill, mount the brackets, drop in the rod","Hang one row of clothes to test it"],pair:"a podcast to keep you company"},
@@ -413,22 +437,24 @@ const DECK=[
  {id:"n6",cat:"nest",t:"Reset your craft corner",mins:30,where:"home",needs:[],why:"So next time you sit down, you're making, not clearing.",steps:["Clear the table to bare surface","Wind loose thread, roll up vinyl scraps","Put the next project's supplies out, ready","Turn on a good light and leave it that way"],pair:"a candle"},
 
  {id:"r1",cat:"read",t:"Fifty pages in the best light",mins:60,where:"home",needs:["book"],why:"Reading is on your list of things you loved. Treat it like a real plan.",steps:["Find the spot in the house with the best afternoon light","Blanket, drink, phone in another room","Read 50 pages","Log your page when you're done so the shelf keeps up"],pair:"tea, not coffee, this late"},
- {id:"r2",cat:"read",t:"Read on the porch, bundled",mins:40,where:"home",needs:["book","boots"],why:"Outside counts even if you don't go anywhere.",steps:["Coat, hat, blanket","Sit out front or back for 20 to 30 minutes","Read until your hands are cold","Come in to something warm"],pair:"a thermos"},
+ {id:"r2",months:[9,10,11,0,1,2,3],cat:"read",t:"Read on the porch, bundled",mins:40,where:"home",needs:["book","boots"],why:"Outside counts even if you don't go anywhere.",steps:["Coat, hat, blanket","Sit out front or back for 20 to 30 minutes","Read until your hands are cold","Come in to something warm"],pair:"a thermos"},
  {id:"r3",cat:"read",t:"Collect three lines you love",mins:30,where:"home",needs:["book"],why:"Lines you liked, saved with the book. Years from now it's a map of what you were reading.",steps:["Flip back through your current book","Pick three lines that stuck","Save each one with its page in the Reading tab","Add the best one to a notebook or the fridge"],pair:"a good pen"},
  {id:"r4",cat:"read",t:"Pick your next book",mins:30,where:"home",needs:[],why:"Finishing is easier when the next one is already waiting.",steps:["Look at your Up next list in the Reading tab","Read the first page of two or three","Pick one and move it to the nightstand","Put it where you'll see it tomorrow"],pair:"the library app or your own shelves"},
 
- {id:"d1",cat:"dream",t:"Plan the first paddle of 2027",mins:45,where:"home",needs:["journal"],why:"Winter is when you plan summer. Pick the day before wrestling season fills next year.",steps:["List the lakes you'd paddle: Lake Wenatchee, Fish Lake, a calm-morning Lake Chelan","Pick one and a rough month, early summer mornings are calmest","Check what your board needs: fin, leash, pump, PFD","Write the date on the family calendar as a hold"],pair:"photos from an old summer"},
- {id:"d2",cat:"dream",t:"Build a 2027 hike list",mins:60,where:"home",needs:["journal"],why:"Five hikes, five sizes. Some are Sunday-sized, one is a stretch.",steps:["Browse trip reports on wta.org for Chelan County","Pick one easy, two moderate, one long, one stretch","Write each with distance, gain and best month","Circle the one you'll do first"],pair:"the laptop and a snack"},
+ {id:"r5",months:[5,6,7,8],cat:"read",t:"Read by the water",mins:90,where:"out",needs:["book","car"],why:"Same book, better chair. A shady spot by the lake counts as an adventure.",steps:["Pack a towel, water and the book","Find shade at a park on the lake or the river","Read 30 pages, then put your feet in","Log your page when you're home"],pair:"something cold to drink"},
+
+ {id:"d1",months:[10,11,0,1,2,3],cat:"dream",t:"Plan the first paddle of 2027",mins:45,where:"home",needs:["journal"],why:"Winter is when you plan summer. Pick the day before wrestling season fills next year.",steps:["List the lakes you'd paddle: Lake Wenatchee, Fish Lake, a calm-morning Lake Chelan","Pick one and a rough month, early summer mornings are calmest","Check what your board needs: fin, leash, pump, PFD","Write the date on the family calendar as a hold"],pair:"photos from an old summer"},
+ {id:"d2",months:[10,11,0,1],cat:"dream",t:"Build a 2027 hike list",mins:60,where:"home",needs:["journal"],why:"Five hikes, five sizes. Some are Sunday-sized, one is a stretch.",steps:["Browse trip reports on wta.org for Chelan County","Pick one easy, two moderate, one long, one stretch","Write each with distance, gain and best month","Circle the one you'll do first"],pair:"the laptop and a snack"},
  {id:"d3",cat:"dream",t:"Design one perfect woods Sunday",mins:30,where:"home",needs:["journal"],why:"Wrestling owns Saturdays. Plan a Sunday you could actually pull off between meets.",steps:["Write the day hour by hour, door to door","Keep the drive under 90 minutes","Plan the food, the stop, the sit-down spot","Pick the first open Sunday and tell the family"],pair:"coffee and the calendar"},
- {id:"d4",cat:"dream",t:"Plan next fall's larch trip",mins:45,where:"home",needs:["journal"],why:"Larches turn gold for a few weeks from late September. Plan now and you won't miss it.",steps:["Look up larch hikes in the Cascades that fit a day trip","Pick one and two backup dates in early October","Note any permits or passes the trailhead needs","Put a reminder in for August to check conditions"],pair:"pictures of larches, obviously"},
- {id:"d5",cat:"dream",t:"Map out a first snowshoe",mins:30,where:"home",needs:["journal"],why:"Winter woods are quiet in a way summer never is. It might be your off-season trail.",steps:["Look up Lake Wenatchee State Park's winter trails","Check what pass the sno-park needs","See where to rent snowshoes nearby","Pick a Sunday and write it down"],pair:"a hot drink"}
+ {id:"d4",months:[10,11,0,1,2,3,4,5],cat:"dream",t:"Plan next fall's larch trip",mins:45,where:"home",needs:["journal"],why:"Larches turn gold for a few weeks from late September. Plan now and you won't miss it.",steps:["Look up larch hikes in the Cascades that fit a day trip","Pick one and two backup dates in early October","Note any permits or passes the trailhead needs","Put a reminder in for August to check conditions"],pair:"pictures of larches, obviously"},
+ {id:"d5",months:[10,11,0,1],cat:"dream",t:"Map out a first snowshoe",mins:30,where:"home",needs:["journal"],why:"Winter woods are quiet in a way summer never is. It might be your off-season trail.",steps:["Look up Lake Wenatchee State Park's winter trails","Check what pass the sno-park needs","See where to rent snowshoes nearby","Pick a Sunday and write it down"],pair:"a hot drink"}
 ];
 const TIMES=[[30,"30 min"],[60,"1 hr"],[90,"90 min"],[180,"3 hrs"]];
 const WHERES=[["any","Either"],["home","Stay in"],["out","Get out"]];
 const SPINE_COLORS=["#5B7B4A","#8C4F3A","#3E6273","#9A7424","#6C527F","#47604F","#7E5D44","#4B5D8A"];
 
 // ---------- state ----------
-let state={shelf:DEFAULT_SHELF.slice(),journal:[],custom:[],current:null,time:180,where:"any",skips:0,skipDay:"",books:[],settings:[],sparks:[]};
+let state={shelf:DEFAULT_SHELF.slice(),journal:[],custom:[],current:null,time:180,where:"any",skips:0,skipDay:"",books:[],settings:[],sparks:[],ratings:{},weekGoal:3};
 const KEYS=Object.keys(state);
 let dbRef=null,saveTimer=null,sampleFn=null,sparkCtl=null;
 const LS="trailhead.v1";
@@ -455,17 +481,32 @@ function daysAgo(ds){return Math.round((new Date(today()+"T12:00")-new Date(ds+"
 function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 
+// Season: ideas with `months` (0 = January) only come around then.
+function inSeason(i){return !i.months||i.months.includes(new Date().getMonth())}
+// Daylight, judged from the start of the free afternoon: 2 PM before then, and 2 PM tomorrow in the evening.
+function lightLeft(){
+  const d=new Date(),h=d.getHours()+d.getMinutes()/60;
+  const from=h<14||h>=18?14:h;
+  return Math.max(0,(sunTimes(d).set-from)*60);
+}
+function enoughLight(i){
+  if(i.where!=="out")return true;
+  const left=lightLeft();
+  if(i.night)return left<=30;
+  if(i.sunset)return left>=20&&left<=150;
+  return i.mins<=left+10;
+}
 function eligible(){
   const shelf=owned();
   const recent=new Set(state.journal.filter(j=>daysAgo(j.date)<10).map(j=>j.id));
-  return allIdeas().filter(i=>i.needs.every(n=>shelf.has(n))&&i.mins<=state.time&&(state.where==="any"||i.where===state.where)&&!recent.has(i.id));
+  return allIdeas().filter(i=>i.needs.every(n=>shelf.has(n))&&i.mins<=state.time&&(state.where==="any"||i.where===state.where)&&!recent.has(i.id)&&inSeason(i)&&enoughLight(i));
 }
 function draw(excludeId){
   let pool=eligible().filter(i=>i.id!==excludeId);
   if(!pool.length)pool=eligible();
   if(!pool.length){state.current=null;return}
   const lastCats=state.journal.slice(0,5).map(j=>j.cat);
-  const w=pool.map(i=>{let x=i.cat==="nest"?0.6:1;x*=Math.pow(0.6,lastCats.filter(c=>c===i.cat).length);if(i.custom)x*=1.4;return x});
+  const w=pool.map(i=>{let x=i.cat==="nest"?0.6:1;x*=Math.pow(0.6,lastCats.filter(c=>c===i.cat).length);if(i.custom)x*=1.4;const fl=(state.ratings||{})[i.id];if(fl==="again")x*=1.7;else if(fl==="nope")x*=0.2;return x});
   let r=Math.random()*w.reduce((a,b)=>a+b,0),pick=pool[0];
   for(let k=0;k<pool.length;k++){r-=w[k];if(r<=0){pick=pool[k];break}}
   state.current={id:pick.id,date:today(),started:null};
@@ -509,7 +550,7 @@ function renderCard(){
   if(!cur){
     card.style.removeProperty("--cat");
     card.replaceChildren(el("div",{class:"empty"},el("h2",{style:"font-size:24px;margin-bottom:8px"},"Nothing fits right now"),
-      "Try more time, switch \"Where\" to Either, or tick a few more things in Supplies. Ideas you've done in the last 10 days rest for a while too."));
+      "Try more time, switch \"Where\" to Either, or tick a few more things in Supplies. Ideas you've done in the last 10 days rest for a while too, outdoor ones wait for enough daylight, and some only come around in their season."));
     return;
   }
   const c=CATS[cur.cat];card.style.setProperty("--cat",`var(${c.color})`);
@@ -542,9 +583,12 @@ function renderCard(){
       pageIn=el("input",{type:"number",id:"donepage",min:"0",placeholder:"Page you're on"});
       fields.push(el("div",{class:"grid2"},el("label",{class:"f",for:"donebook"},"Book",bookSel),el("label",{class:"f",for:"donepage"},"Page you're on",pageIn)));
     }
+    let feel=null;
+    const feelSeg=el("div",{class:"seg",role:"group","aria-label":"How was it?"},FEELS.map(([v,l])=>el("button",{type:"button","aria-pressed":"false","data-v":v,onclick:()=>{feel=feel===v?null:v;[...feelSeg.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===feel)))}},l)));
+    fields.push(el("div",{class:"fgroup"},el("span",{class:"mono"},"How was it?"),feelSeg));
     kids.push(el("div",{class:"lognote"},fields));
     kids.push(el("div",{class:"actions"},
-      el("button",{class:"btn primary",type:"button",onclick:()=>logDone(note.value,bookSel&&bookSel.value,pageIn&&pageIn.value)},"Done, log it"),
+      el("button",{class:"btn primary",type:"button",onclick:()=>logDone(note.value,bookSel&&bookSel.value,pageIn&&pageIn.value,feel)},"Done, log it"),
       el("button",{class:"btn",type:"button",onclick:()=>{state.current.started=null;save();renderCard()}},"Not finished, that's fine")));
   }else{
     if(state.skipDay!==today()){state.skips=0;state.skipDay=today()}
@@ -555,15 +599,23 @@ function renderCard(){
   }
   card.replaceChildren(...kids);
 }
-function logDone(note,bookId,page){
+const FEELS=[["again","Again soon"],["fine","Fine"],["nope","Not for me"]];
+function logDone(note,bookId,page,feel){
   const cur=findIdea(state.current.id);if(!cur)return;
   let n=(note||"").trim().slice(0,140);
   if(bookId&&page){const b=state.books.find(x=>x.id===bookId);const p=parseInt(page,10);
     if(b&&p>=0){b.page=b.pages?Math.min(p,b.pages):p;if(!n)n=`${b.title}, up to page ${b.page}`;if(b.pages&&b.page>=b.pages){b.status="done";b.finished=today()}}}
-  state.journal.unshift({id:cur.id,t:cur.t,cat:cur.cat,date:today(),note:n});
+  const before=weekCount(0);
+  const entry={id:cur.id,t:cur.t,cat:cur.cat,date:today(),note:n};
+  if(feel){entry.feel=feel;state.ratings=state.ratings||{};state.ratings[cur.id]=feel}
+  state.journal.unshift(entry);
   state.journal=state.journal.slice(0,400);
+  const after=weekCount(0);
   const cd=$("card");cd.classList.remove("deal");cd.classList.add("cheer");
-  toast(cur.cat==="wander"?"Logged. Fresh air counts.":cur.cat==="make"?"Logged. You made something for you.":"Logged. That afternoon was yours.");
+  toast(after>before&&after===state.weekGoal?"That's "+after+" this week. Rhythm kept.":
+    feel==="nope"?"Logged. That one will come around less.":
+    feel==="again"?"Logged. You'll see that one again soon.":
+    cur.cat==="wander"?"Logged. Fresh air counts.":cur.cat==="make"?"Logged. You made something for you.":"Logged. That afternoon was yours.");
   setTimeout(()=>{cd.classList.remove("cheer");draw(cur.id);save();renderAll();dealCard()},reduceMotion?0:600);
 }
 
@@ -729,6 +781,37 @@ function showShelfNote(b,q){
   $("bookshelf").after(n);
 }
 
+// ---------- RHYTHM ----------
+// A gentle weekly goal instead of a streak: count afternoons logged Monday to Sunday.
+const GOALS=[2,3,4,5];
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function weekDates(ago){const s=new Date();s.setHours(12,0,0,0);s.setDate(s.getDate()-((s.getDay()+6)%7)-7*ago);
+  const out=[];for(let k=0;k<7;k++){const d=new Date(s);d.setDate(s.getDate()+k);out.push(ymd(d))}return out}
+function weekCount(ago){const keys=new Set(weekDates(ago));return new Set(state.journal.filter(j=>keys.has(j.date)).map(j=>j.date)).size}
+function ring(n,goal){
+  const C=2*Math.PI*26,f=Math.min(1,n/goal);
+  const sp=document.createElement("span");sp.style.display="inline-flex";
+  sp.innerHTML='<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="track" cx="32" cy="32" r="26"/><circle class="fill" cx="32" cy="32" r="26" transform="rotate(-90 32 32)" stroke-dasharray="'+(f*C).toFixed(1)+' '+C.toFixed(1)+'"/><text x="32" y="38" text-anchor="middle"></text></svg>';
+  sp.querySelector("text").textContent=n;
+  if(!n)sp.querySelector(".fill").style.display="none";
+  return sp;
+}
+function renderRhythm(){
+  const goal=state.weekGoal||3,n=weekCount(0);
+  const dots=[];for(let k=0;k<goal;k++)dots.push(el("i",{class:k<n?"on":null}));
+  $("weekmini").replaceChildren(...dots,el("span",null,n>goal?"+"+(n-goal):n+" of "+goal));
+  $("weekmini").setAttribute("aria-label",n+" of "+goal+" afternoons this week. Open the journal");
+  const past=[];for(let a=7;a>=1;a--){const c=weekCount(a);past.push(el("span",{class:"wk"+(c>=goal?" met":c?" some":""),title:"Week of "+new Date(weekDates(a)[0]+"T12:00").toLocaleDateString([], {month:"short",day:"numeric"})+": "+c}))}
+  $("rhythm").replaceChildren(
+    ring(n,goal),
+    el("div",{class:"rhythm-txt"},
+      el("div",{class:"rt"},n>=goal?(n>goal?n+" afternoons this week. Plenty.":"Rhythm kept this week."):n+" of "+goal+" afternoons this week"),
+      el("p",{class:"sub"},"Resets each Monday. Nothing to keep up, just a pace that feels good."),
+      el("div",{class:"rhythm-row"},
+        el("div",{class:"seg",role:"group","aria-label":"Weekly goal"},GOALS.map(g=>el("button",{type:"button","aria-pressed":String(goal===g),onclick:()=>{state.weekGoal=g;save();renderRhythm()}},g+" a week"))),
+        el("span",{class:"weeks","aria-label":"Last 7 weeks"},past))));
+}
+
 // ---------- JOURNAL ----------
 function renderJournal(){
   const now=new Date(),mo=now.getMonth(),yr=now.getFullYear();
@@ -781,7 +864,7 @@ function renderHeader(){
   const h=d.getHours();
   $("greet").textContent=h<12?"Morning's for work. Here's the small adventure waiting for this afternoon.":h<18?"Here's your afternoon. One small adventure, and you already have everything it needs.":"Evening's for the family. This one keeps till tomorrow afternoon.";
 }
-function renderAll(){renderHeader();renderFilters();renderCard();renderSparks();renderSettings();renderReading();renderJournal();renderShelf();renderAlmost();renderCustom();renderStatic()}
+function renderAll(){renderHeader();renderRhythm();renderFilters();renderCard();renderSparks();renderSettings();renderReading();renderJournal();renderShelf();renderAlmost();renderCustom();renderStatic()}
 
 // ---------- forms ----------
 $("addform").addEventListener("submit",e=>{
@@ -958,7 +1041,9 @@ let toastT;function toast(t){const el2=$("toast");el2.textContent=t;el2.classLis
 
 // ---------- boot ----------
 loadLocal();
-if(!state.current||state.current.date!==today()||!findIdea(state.current.id))draw();
+if(!state.ratings||typeof state.ratings!=="object"||Array.isArray(state.ratings))state.ratings={};
+if(!GOALS.includes(state.weekGoal))state.weekGoal=3;
+if(!state.current||state.current.date!==today()||!findIdea(state.current.id)||(!state.current.started&&!enoughLight(findIdea(state.current.id))))draw();
 route();renderAll();topo();dealCard();
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(topo,200)});
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
