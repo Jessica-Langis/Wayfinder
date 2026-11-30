@@ -983,13 +983,15 @@ function buildScene(){
   scene.kind=seasonKind();
   if(scene.kind==="spring")buildSpring(W,H);
   if(scene.kind==="cabin")buildCabin(W,H);
+  if(scene.kind==="fall")buildFall(W,H);
 }
-// Winter (Dec-Feb) is the cabin, spring (Mar-May) the orchard, summer and fall the lake.
-// Preview with ?season=cabin, ?season=spring or ?season=lake.
+// Winter (Nov-Feb) is the cabin, spring (Mar-May) the orchard, summer (Jun-Aug) the lake,
+// fall (Sep-Oct) a hillside forest turning color.
+// Preview with ?season=cabin, ?season=spring, ?season=lake or ?season=fall.
 function seasonKind(){
   let f=null;try{f=new URLSearchParams(location.search).get("season")}catch(e){}
-  if(f==="cabin"||f==="spring"||f==="lake")return f;
-  const m=new Date().getMonth();return m===11||m<=1?"cabin":m<=4?"spring":"lake";
+  if(f==="cabin"||f==="spring"||f==="lake"||f==="fall")return f;
+  const m=new Date().getMonth();return m>=10||m<=1?"cabin":m<=4?"spring":m<=7?"lake":"fall";
 }
 const mix=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f));
 const clamp01=v=>Math.max(0,Math.min(1,v));
@@ -1005,6 +1007,23 @@ function buildSpring(W,H){
     const limbs=[];for(let k=0;k<5;k++){const a=-Math.PI/2+(rb()-0.5)*2.2;limbs.push([x+Math.cos(a)*R*0.8,cy+Math.sin(a)*R*0.5])}return {x,cy,R,blobs,limbs}};
   scene.big=[tree(W*0.03,H*0.68,H*0.16),tree(W*0.97,H*0.5,H*0.23)];
   scene.petals=[];for(let k=0;k<22;k++)scene.petals.push([rb()*W,rb()*H,0.4+rb()*0.8,rb()*6.28]);
+}
+const FALL=[[208,84,38],[230,140,44],[186,52,38],[236,184,64],[168,116,48],[214,110,60]];
+function buildFall(W,H){
+  const L=scene.lake,rb=mulberry(67),n=FALL.length;
+  scene.fallDots=[];for(let k=0;k<W/3;k++){const x=rb()*W,top=interp(scene.mid,x);scene.fallDots.push([x,top+2+rb()*(L-top)*0.95,1+rb()*1.8,Math.floor(rb()*n)])}
+  const cluster=(x,y,r)=>{const out=[];const c=3+Math.floor(rb()*3),base=Math.floor(rb()*n);
+    for(let i=0;i<c;i++)out.push([x+(rb()-0.5)*r*1.6,y-r*0.6-rb()*r*0.8,r*(0.45+rb()*0.35),(base+Math.floor(rb()*2))%n]);return out};
+  scene.hillTrees=[];scene.conifers=[];
+  scene.trees.forEach(([x,y,h,w],i)=>{if(i%3===0)scene.conifers.push([x,y,h,w]);else{const r=w*(0.9+rb()*0.6);scene.hillTrees.push({x,y,r,blobs:cluster(x,y,r)})}});
+  scene.forest=[];
+  for(const [row,gap,rr] of [[0.03,13,8],[0.13,17,11]])for(let x=-12;x<W+12;x+=gap+rb()*10){const y=L+(H-L)*row+Math.sin(x/70)*3,r=rr+rb()*4;
+    if(rb()<0.25)scene.forest.push({pine:true,x,y,h:r*3.4});else scene.forest.push({x,y,r,blobs:cluster(x,y,r)})}
+  const tree=(x,cy,R)=>{const blobs=[];for(let k=0;k<100;k++){const a=rb()*6.283,d=Math.sqrt(rb());blobs.push([x+Math.cos(a)*d*R*1.15,cy+Math.sin(a)*d*R*0.72,R*(0.08+rb()*0.12),Math.floor(rb()*n)])}
+    const limbs=[];for(let k=0;k<5;k++){const a=-Math.PI/2+(rb()-0.5)*2.2;limbs.push([x+Math.cos(a)*R*0.8,cy+Math.sin(a)*R*0.5])}return {x,cy,R,blobs,limbs}};
+  scene.fallBig=[tree(W*0.03,H*0.68,H*0.16),tree(W*0.97,H*0.5,H*0.23)];
+  scene.litter=[];for(let k=0;k<W/4;k++)scene.litter.push([rb()*W,L+(H-L)*(0.22+rb()*0.78),1+rb()*1.6,Math.floor(rb()*n)]);
+  scene.leaves=[];for(let k=0;k<26;k++)scene.leaves.push([rb()*W,rb()*H,0.4+rb()*0.8,rb()*6.28,Math.floor(rb()*n)]);
 }
 function buildCabin(W,H){
   const k=H/470,rb=mulberry(71);
@@ -1024,7 +1043,7 @@ function fillRidge(g,pts,bottom){g.beginPath();g.moveTo(pts[0][0],bottom);for(co
 function paintScene(time){
   const {ctx:g,W,H}=scene;if(!g)return;
   if(scene.kind==="cabin"&&scene.cab){paintCabin(time);return}
-  const s=scene.sun,p=scene.pal,L=scene.lake,spring=scene.kind==="spring"&&scene.big;
+  const s=scene.sun,p=scene.pal,L=scene.lake,spring=scene.kind==="spring"&&scene.big,fall=scene.kind==="fall"&&scene.fallBig;
   const nf=clamp01((0.15-s.e)/0.4);
   // sky
   const sky=g.createLinearGradient(0,0,0,L);sky.addColorStop(0,rgb(p.top));sky.addColorStop(1,rgb(p.bot));g.fillStyle=sky;g.fillRect(0,0,W,H);
@@ -1046,14 +1065,19 @@ function paintScene(time){
     const sg=g.createLinearGradient(0,top,0,top+H*0.12);sg.addColorStop(0,rgb(p.snow,0.85));sg.addColorStop(1,rgb(p.snow,0));g.fillStyle=sg;g.fillRect(0,top,W,H*0.12);g.restore()}
   // haze
   const hz=g.createLinearGradient(0,H*0.45,0,L);hz.addColorStop(0,rgb(p.bot,0));hz.addColorStop(1,rgb(p.bot,0.35));g.fillStyle=hz;g.fillRect(0,H*0.45,W,L-H*0.45);
-  fillRidge(g,scene.mid,L);g.fillStyle=rgb(spring?mix(p.mid,[104,132,82],0.45):p.mid);g.fill();
+  fillRidge(g,scene.mid,L);g.fillStyle=rgb(spring?mix(p.mid,[104,132,82],0.45):fall?mix(p.mid,[150,112,64],0.35):p.mid);g.fill();
+  if(fall){for(const [x,y,r,ci] of scene.fallDots){g.fillStyle=rgb(mix(FALL[ci],p.mid,0.35+0.5*nf));g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}}
   if(spring){g.fillStyle=`rgba(227,179,58,${0.85-0.6*nf})`;for(const [x,y,r] of scene.blooms){g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}}
   // near ridge + trees (spring: an orchard in bloom on the near hill)
-  const near=spring?mix(p.near,[72,108,60],0.4):p.near;
+  const near=spring?mix(p.near,[72,108,60],0.4):fall?mix(p.near,[92,72,42],0.35):p.near;
   fillRidge(g,scene.near,L+2);g.fillStyle=rgb(near);g.fill();
   if(spring)paintClusters(g,scene.hillTrees,near,nf,0.3);
+  else if(fall){g.fillStyle=rgb(mix(near,[24,40,30],0.5));g.beginPath();for(const [x,y,h,w] of scene.conifers){g.moveTo(x,y-h);g.lineTo(x+w,y);g.lineTo(x-w,y);g.closePath()}g.fill();
+    paintClusters(g,scene.hillTrees,near,nf,0.3,FALL)}
   else{g.beginPath();for(const [x,y,h,w] of scene.trees){g.moveTo(x,y-h);g.lineTo(x+w,y);g.lineTo(x-w,y);g.closePath()}g.fill()}
   if(spring){paintSpringFront(g,time,s,p,L,near,nf);paintMood(g,time,s,p,L);paintPetals(g,time,nf);
+    const sc=g.createLinearGradient(0,0,0,H*0.62);sc.addColorStop(0,"rgba(5,10,25,.38)");sc.addColorStop(1,"rgba(5,10,25,0)");g.fillStyle=sc;g.fillRect(0,0,W,H*0.62);return}
+  if(fall){paintFallFront(g,s,p,L,near,nf);paintMood(g,time,s,p,L);paintLeaves(g,time,near,nf);
     const sc=g.createLinearGradient(0,0,0,H*0.62);sc.addColorStop(0,"rgba(5,10,25,.38)");sc.addColorStop(1,"rgba(5,10,25,0)");g.fillStyle=sc;g.fillRect(0,0,W,H*0.62);return}
   // lake
   const lk=g.createLinearGradient(0,L,0,H);lk.addColorStop(0,rgb(p.bot.map((v,i)=>Math.round(v*0.75+p.near[i]*0.25))));lk.addColorStop(1,rgb(p.near));g.fillStyle=lk;g.fillRect(0,L,W,H-L);
@@ -1075,24 +1099,47 @@ function paintSpringFront(g,time,s,p,L,near,nf){
   const md=g.createLinearGradient(0,L,0,H);md.addColorStop(0,rgb(mix(mix(p.mid,[120,150,88],0.5),[30,34,50],nf*0.4)));md.addColorStop(1,rgb(mix(near,[20,26,24],0.3)));
   g.fillStyle=md;g.fillRect(0,L,W,H-L);
   paintClusters(g,scene.orch,near,nf,0.15);
-  for(const tr of scene.big){
+  paintBigTrees(g,scene.big,BLOSSOM,near,nf,0.06);
+}
+function paintBigTrees(g,trees,pal,near,nf,haze){
+  const {H}=scene;
+  for(const tr of trees){
     g.strokeStyle=rgb(mix([66,48,38],near,0.3*nf));g.lineCap="round";
     g.lineWidth=tr.R*0.16;g.beginPath();g.moveTo(tr.x,H+4);g.lineTo(tr.x,tr.cy+tr.R*0.2);g.stroke();
     g.lineWidth=tr.R*0.07;for(const [lx,ly] of tr.limbs){g.beginPath();g.moveTo(tr.x,tr.cy+tr.R*0.25);g.quadraticCurveTo(tr.x+(lx-tr.x)*0.3,ly+tr.R*0.3,lx,ly);g.stroke()}
     g.lineCap="butt";
-    for(const [bx,by,br,ci] of tr.blobs){g.fillStyle=rgb(mix(BLOSSOM[ci],near,0.06+0.55*nf),0.88);g.beginPath();g.arc(bx,by,br,0,6.283);g.fill()}
+    for(const [bx,by,br,ci] of tr.blobs){g.fillStyle=rgb(mix(pal[ci],near,haze+0.55*nf),0.88);g.beginPath();g.arc(bx,by,br,0,6.283);g.fill()}
   }
 }
-function paintClusters(g,trees,near,nf,haze){
+function paintClusters(g,trees,near,nf,haze,pal=BLOSSOM){
   const bark=rgb(mix([74,56,44],near,0.5));
   for(const tr of trees){g.fillStyle=bark;g.fillRect(tr.x-0.8,tr.y-tr.r*0.6,1.6,tr.r*0.65);
-    for(const [bx,by,br,ci] of tr.blobs){g.fillStyle=rgb(mix(BLOSSOM[ci],near,haze+0.55*nf));g.beginPath();g.arc(bx,by,br,0,6.283);g.fill()}}
+    for(const [bx,by,br,ci] of tr.blobs){g.fillStyle=rgb(mix(pal[ci],near,haze+0.55*nf));g.beginPath();g.arc(bx,by,br,0,6.283);g.fill()}}
 }
 function paintPetals(g,time,nf){
   const {W,H}=scene,t=reduceMotion?0:time;
   g.fillStyle=rgb(mix([250,222,232],[120,110,130],nf),0.85);
   for(const [x0,y0,sp,ph] of scene.petals){const y=(y0+t*0.02*sp)%(H+20)-10,x=(x0+t*0.012*sp+Math.sin(t/900+ph)*14)%(W+20)-10;
     g.save();g.translate(x,y);g.rotate(t/700+ph);g.beginPath();g.ellipse(0,0,2.6,1.4,0,0,6.283);g.fill();g.restore()}
+}
+
+// ---------- fall: a hillside forest turning color ----------
+function paintFallFront(g,s,p,L,near,nf){
+  const {W,H}=scene;
+  const md=g.createLinearGradient(0,L,0,H);md.addColorStop(0,rgb(mix(mix(p.mid,[178,142,72],0.5),[30,34,50],nf*0.4)));md.addColorStop(1,rgb(mix(near,[46,32,20],0.3)));
+  g.fillStyle=md;g.fillRect(0,L,W,H-L);
+  for(const [x,y,r,ci] of scene.litter){g.fillStyle=rgb(mix(FALL[ci],near,0.25+0.55*nf),0.8);g.beginPath();g.ellipse(x,y,r*1.4,r*0.7,0,0,6.283);g.fill()}
+  const pineCol=rgb(mix([34,56,42],near,0.25+0.5*nf));
+  for(const tr of scene.forest){
+    if(tr.pine){const {x,y,h}=tr;g.fillStyle=pineCol;for(let i=0;i<3;i++){const ty=y-h*i*0.26,w=h*0.3*(1-i*0.25);g.beginPath();g.moveTo(x-w,ty);g.lineTo(x,ty-h*0.42);g.lineTo(x+w,ty);g.closePath();g.fill()}}
+    else paintClusters(g,[tr],near,nf,0.12,FALL)}
+  paintBigTrees(g,scene.fallBig,FALL,near,nf,0.04);
+}
+function paintLeaves(g,time,near,nf){
+  const {W,H}=scene,t=reduceMotion?0:time;
+  for(const [x0,y0,sp,ph,ci] of scene.leaves){const y=(y0+t*0.025*sp)%(H+20)-10,x=(x0+t*0.015*sp+Math.sin(t/800+ph)*18)%(W+20)-10;
+    g.fillStyle=rgb(mix(FALL[ci],near,0.1+0.5*nf),0.9);
+    g.save();g.translate(x,y);g.rotate(t/600+ph);g.scale(1,0.55+0.45*Math.sin(t/400+ph));g.beginPath();g.ellipse(0,0,3.4,1.8,0,0,6.283);g.fill();g.restore()}
 }
 
 // ---------- winter: inside the cabin, looking out ----------
@@ -1257,7 +1304,8 @@ const MOOD_LINES={read:"Lately: a lot of reading by the fire",make:"Lately: maki
   learn:"Lately: learning something new",nest:"Lately: making the house yours",dream:"Lately: dreaming up summer"};
 const MOOD_SEASON={
   cabin:{make:"Lately: making things by the fire",wander:"Lately: boots by the door, plenty of fresh air",nest:"Lately: making the house cozy"},
-  spring:{read:"Lately: reading in the orchard",dream:"Lately: dreaming big"}
+  spring:{read:"Lately: reading in the orchard",dream:"Lately: dreaming big"},
+  fall:{wander:"Lately: crunching through the leaves",dream:"Lately: dreaming big"}
 };
 const FLAGS=["#E3A73F","#6DB2BE","#93C06A","#D98C72","#B79BCB","#8FA9DD"];
 function computeMood(){
@@ -1279,7 +1327,7 @@ function computeMood(){
   const lines=Object.assign({},MOOD_LINES,MOOD_SEASON[seasonKind()]||{});
   if(scene.mood){$("moodtext").textContent=lines[scene.mood.top];chip.hidden=false}else chip.hidden=true;
 }
-function groundAt(x,L){if(scene.kind==="spring")return L+(scene.H-L)*0.34+Math.sin(x/90)*2;return Math.min(interp(scene.near,x)+2,L+1)}
+function groundAt(x,L){if(scene.kind==="spring"||scene.kind==="fall")return L+(scene.H-L)*0.34+Math.sin(x/90)*2;return Math.min(interp(scene.near,x)+2,L+1)}
 const warm=a=>`rgba(255,200,115,${a})`;
 const MOOD_DRAW={
   nest(g,t,k,glow,sil,L,W){
@@ -1342,7 +1390,7 @@ const MOOD_DRAW={
     g.lineCap="butt";
   },
   dream(g,t,k,glow,sil,L,W,H){
-    if(scene.kind==="spring"){const px=W*0.6,py=groundAt(px,L),kx=W*0.72+Math.sin(t/1700)*10*k,ky=H*0.36+Math.sin(t/1100)*6*k;
+    if(scene.kind==="spring"||scene.kind==="fall"){const px=W*0.6,py=groundAt(px,L),kx=W*0.72+Math.sin(t/1700)*10*k,ky=H*0.36+Math.sin(t/1100)*6*k;
       g.fillStyle=rgb(sil);g.fillRect(px-1.6*k,py-15*k,3.2*k,15*k);g.beginPath();g.arc(px,py-18*k,3*k,0,6.283);g.fill();
       g.strokeStyle="rgba(240,240,240,.6)";g.lineWidth=0.8;g.beginPath();g.moveTo(px+2*k,py-14*k);g.quadraticCurveTo((px+kx)/2,py-10*k,kx,ky+10*k);g.stroke();
       g.save();g.translate(kx,ky);g.rotate(Math.sin(t/900)*0.15);

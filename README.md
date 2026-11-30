@@ -6,13 +6,14 @@ Wayfinder hands you one ready-to-do thing each afternoon: something to make, lea
 
 The scene changes with the seasons:
 
-- **Winter (December to February):** inside a log cabin, looking out a big frosty window at falling snow, with the fire going.
+- **Winter (November to February):** inside a log cabin, looking out a big frosty window at falling snow, with the fire going.
 - **Spring (March to May):** an orchard in bloom up close, balsamroot on the foothills and petals in the air.
-- **Summer and fall (June to November):** the lake.
+- **Summer (June to August):** the lake.
+- **Fall (September and October):** a hillside forest turning orange, red and gold, mixed with evergreens, with leaves drifting down.
 
 It also remembers what you've been spending your afternoons on over the last 30 days, and adds it to the scene: a reader by the fire (or on a blanket in the orchard), garland and string lights, handmade bunting or an embroidery hoop, boots and snowshoes or a tent, a knitting basket or birds at the feeder, a paddleboard waiting for summer or a kite. Whatever you've done most is featured, and anything else that's a good share of your time shows up too.
 
-To preview, add `?season=cabin` (or `spring`, `lake`) and/or `?scene=read` (or `make`, `wander`, `learn`, `nest`, `dream`, `all`) to the address, for example `?season=cabin&scene=all`.
+To preview, add `?season=cabin` (or `spring`, `lake`, `fall`) and/or `?scene=read` (or `make`, `wander`, `learn`, `nest`, `dream`, `all`) to the address, for example `?season=cabin&scene=all`.
 
 ## Tabs
 
