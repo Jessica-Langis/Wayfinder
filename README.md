@@ -4,6 +4,8 @@ One small adventure for this afternoon.
 
 Wayfinder hands you one ready-to-do thing each afternoon: something to make, learn, wander, tidy, read or plan. It only suggests ideas that use supplies you already have. A painted mountain-and-lake scene at the top follows the real clock, from afternoon gold to sunset to stars.
 
+The scene also remembers what you've been spending your afternoons on over the last 30 days: a reader by a campfire, a house with warm windows, handmade bunting, a tent, a flock of birds or a paddleboarder on the lake. Whatever you've done most is featured, and anything else that's a good share of your time shows up too. To preview a scene, add `?scene=read` to the address (or `make`, `wander`, `learn`, `nest`, `dream`, `all`).
+
 ## Tabs
 
 - **Today**: one card, filtered by how much time you have and whether you want to stay in or get out. Tap "I'm doing this," then "Done, log it." Mark how it went (*Again soon*, *Fine*, *Not for me*) and the deck shows that idea more or less often. Outdoor ideas only appear when there's enough daylight left from 2 PM on, and seasonal ones only in their months. "This week" shows afternoons logged against your weekly goal.
