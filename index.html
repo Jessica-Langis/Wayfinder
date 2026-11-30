@@ -1,5 +1,14 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Wayfinder</title>
+<meta name="description" content="One small adventure for this afternoon.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#111714">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wayfinder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -327,6 +336,15 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
         </form>
       </details>
       <div class="journal" id="customList"></div>
+    </section>
+    <section class="panel">
+      <div class="head"><h2>Backup</h2><span class="mono">Keep it, move it</span></div>
+      <p class="sub">Everything lives in this browser. Save a backup file now and then, and open it on your phone or computer to carry your journal, books and shelf across.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn primary" type="button" id="bk-export">Export backup</button>
+        <button class="btn" type="button" id="bk-import">Import backup</button>
+        <input type="file" id="bk-file" accept="application/json,.json" hidden>
+      </div>
     </section>
   </div>
 
@@ -789,6 +807,41 @@ $("bookform").addEventListener("submit",e=>{
   if(!state.current)draw();save();renderAll();
 });
 $("sparkform").addEventListener("submit",runSparks);
+
+// ---------- backup ----------
+const DEFAULTS=JSON.parse(JSON.stringify(state));
+function exportBackup(){
+  const data={app:"wayfinder",version:1,exported:new Date().toISOString(),state};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=el("a",{href:url,download:"wayfinder-backup-"+today()+".json"});
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast("Backup saved. Keep the file somewhere safe.");
+}
+function importBackup(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    let d;try{d=JSON.parse(r.result)}catch(e){toast("That file isn't a Wayfinder backup.");return}
+    const s=d&&d.app==="wayfinder"&&d.state?d.state:d;
+    if(!s||typeof s!=="object"||!Array.isArray(s.journal)||!Array.isArray(s.shelf)){toast("That file isn't a Wayfinder backup.");return}
+    const when=d.exported?" from "+new Date(d.exported).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"}):"";
+    if(!confirm("Replace everything on this device with the backup"+when+"? It has "+s.journal.length+" journal entries and "+((s.books||[]).length)+" books."))return;
+    for(const k of KEYS){
+      const def=DEFAULTS[k],v=s[k];
+      const ok=Array.isArray(def)&&k!=="sparks"?Array.isArray(v):def===null||typeof def==="object"?typeof v==="object":typeof v===typeof def;
+      state[k]=ok?v:JSON.parse(JSON.stringify(def));
+    }
+    if(!state.current||state.current.date!==today()||!findIdea(state.current.id))draw();
+    save();renderAll();dealCard();
+    toast("Backup restored.");
+  };
+  r.onerror=()=>toast("Couldn't read that file.");
+  r.readAsText(file);
+}
+$("bk-export").addEventListener("click",exportBackup);
+$("bk-import").addEventListener("click",()=>$("bk-file").click());
+$("bk-file").addEventListener("change",e=>{const f=e.target.files[0];if(f)importBackup(f);e.target.value=""});
 
 // ---------- living landscape ----------
 // Approximate Wenatchee-area sunrise/sunset by month, local clock time (DST included).

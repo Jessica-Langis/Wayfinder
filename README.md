@@ -20,6 +20,12 @@ It's a single static file with no build step. Open `index.html` in a browser, or
 
 Everything saves to the browser's `localStorage` on that device. Clearing site data erases it, and your phone and computer keep separate copies.
 
+To keep or move your data, use **Backup** at the bottom of the Supplies tab. *Export backup* downloads a `wayfinder-backup-YYYY-MM-DD.json` file; *Import backup* on another device replaces what's there with that file. Backup files are git-ignored so personal data doesn't end up in the repo.
+
+## On your phone
+
+Open the GitHub Pages address in Safari (iPhone) or Chrome (Android), then choose **Share → Add to Home Screen** (iPhone) or **⋮ → Add to Home screen / Install app** (Android). It opens full-screen with the mountain-and-sun icon. Note that on iPhone the home-screen app keeps its own storage, separate from Safari, so use Import backup once inside it.
+
 ## Notes
 
 - Sunrise and sunset times are approximate for the Wenatchee, WA area, by month.
