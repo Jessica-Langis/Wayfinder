@@ -961,6 +961,7 @@ loadLocal();
 if(!state.current||state.current.date!==today()||!findIdea(state.current.id))draw();
 route();renderAll();topo();dealCard();
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(topo,200)});
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 (async()=>{
   if(!window.claude||!window.claude.use){setSync("Saved on this device.");return}
