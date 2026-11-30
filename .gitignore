@@ -1,0 +1,16 @@
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Local-only notes and backups (never publish personal data)
+*.local.*
+wayfinder-backup-*.json
+
+# Node, in case tooling is ever added
+node_modules/
