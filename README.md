@@ -4,7 +4,15 @@ One small adventure for this afternoon.
 
 Wayfinder hands you one ready-to-do thing each afternoon: something to make, learn, wander, tidy, read or plan. It only suggests ideas that use supplies you already have. A painted mountain-and-lake scene at the top follows the real clock, from afternoon gold to sunset to stars.
 
-The scene also remembers what you've been spending your afternoons on over the last 30 days: a reader by a campfire, a house with warm windows, handmade bunting, a tent, a flock of birds or a paddleboarder on the lake. Whatever you've done most is featured, and anything else that's a good share of your time shows up too. To preview a scene, add `?scene=read` to the address (or `make`, `wander`, `learn`, `nest`, `dream`, `all`).
+The scene changes with the seasons:
+
+- **Winter (December to February):** inside a log cabin, looking out a big frosty window at falling snow, with the fire going.
+- **Spring (March to May):** an orchard in bloom up close, balsamroot on the foothills and petals in the air.
+- **Summer and fall (June to November):** the lake.
+
+It also remembers what you've been spending your afternoons on over the last 30 days, and adds it to the scene: a reader by the fire (or on a blanket in the orchard), garland and string lights, handmade bunting or an embroidery hoop, boots and snowshoes or a tent, a knitting basket or birds at the feeder, a paddleboard waiting for summer or a kite. Whatever you've done most is featured, and anything else that's a good share of your time shows up too.
+
+To preview, add `?season=cabin` (or `spring`, `lake`) and/or `?scene=read` (or `make`, `wander`, `learn`, `nest`, `dream`, `all`) to the address, for example `?season=cabin&scene=all`.
 
 ## Tabs
 
