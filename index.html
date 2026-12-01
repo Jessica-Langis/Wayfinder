@@ -5,6 +5,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#111714">
+<script>(function(){var f=null;try{f=new URLSearchParams(location.search).get("season")}catch(e){}var m=new Date().getMonth();
+var k=(f==="cabin"||f==="spring"||f==="lake"||f==="fall")?f:(m>=10||m<=1?"cabin":m<=4?"spring":m<=7?"lake":"fall");
+document.documentElement.setAttribute("data-season",k);
+var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc){var t=document.querySelector('meta[name="theme-color"]');if(t)t.content=tc}})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Wayfinder">
@@ -30,6 +34,55 @@
   --bg:#111714; --surface:#19211D; --ink:#E4EAE2; --muted:#9AA79E; --line:#2A3530; --topo:#24302A;
   --accent:#E3A73F; --accent-ink:#1B1406; --lake:#6DB2BE; --bad:#E58A76;
   --c-make:#E3A73F; --c-learn:#6DB2BE; --c-wander:#93C06A; --c-nest:#D98C72; --c-read:#B79BCB; --c-dream:#8FA9DD; --on-cat:#15110A;
+  color-scheme:dark;}
+/* Winter follows the sun too. By day: wool and cranberry, a linen page with the curtain red and cedar green from the cabin. */
+:root[data-season="cabin"]:not([data-theme="dark"]){
+  --bg:#F2EBE3; --surface:#FBF8F4; --ink:#2B211B; --muted:#75685D; --line:#E2D6CA; --topo:#E9DFD4;
+  --accent:#A63A30; --accent-ink:#FFFFFF; --lake:#2C6874; --bad:#A3412F;
+  --c-make:#9A6A0A; --c-learn:#1F6E80; --c-wander:#3E7A4E; --c-nest:#A8502E; --c-read:#74479A; --c-dream:#355DB0; --on-cat:#FFFFFF;
+  color-scheme:light;}
+/* From golden hour on: smoked walnut with firelight accents. */
+:root[data-season="cabin"][data-sky="night"]:not([data-theme="light"]){
+  --bg:#221E19; --surface:#2E2822; --ink:#EFE8DD; --muted:#B2A797; --line:#443B31; --topo:#332C25;
+  --accent:#E59B45; --accent-ink:#22140A; --lake:#86BCC2; --bad:#EE907A;
+  --c-make:#E59B45; --c-learn:#7DB6BD; --c-wander:#A6C178; --c-nest:#E08766; --c-read:#C8A3C6; --c-dream:#9DB1DE; --on-cat:#22140A;
+  color-scheme:dark;}
+/* Spring follows the sun. By day: apple and cherry blossom, petal-blush page, cherry accent, apple-leaf green. */
+:root[data-season="spring"]:not([data-theme="dark"]){
+  --bg:#F6ECEE; --surface:#FFF9FA; --ink:#34282C; --muted:#7A666C; --line:#EAD6DB; --topo:#EEDDE1;
+  --accent:#B84F72; --accent-ink:#FFFFFF; --lake:#2C6874; --bad:#A3412F;
+  --c-make:#A86A0C; --c-learn:#1F7486; --c-wander:#4A7F2A; --c-nest:#AD4E2C; --c-read:#8A4A8E; --c-dream:#3F62A8; --on-cat:#FFFFFF;
+  color-scheme:light;}
+:root:is([data-season="cabin"],[data-season="spring"],[data-season="lake"],[data-season="fall"]):not([data-theme="dark"]):not([data-sky="night"]) .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+/* After dark: the orchard grass turns to moss, and the blossoms stay as the accent. */
+:root[data-season="spring"][data-sky="night"]:not([data-theme="light"]){
+  --bg:#1A231D; --surface:#242E27; --ink:#EAF0E6; --muted:#A7B5A8; --line:#37453B; --topo:#28332B;
+  --accent:#EBA7BC; --accent-ink:#2A1520; --lake:#7DBEC4; --bad:#EE907A;
+  --c-make:#E3B25A; --c-learn:#7DBEC4; --c-wander:#9CCB78; --c-nest:#E39A80; --c-read:#CBA8D8; --c-dream:#9DB4E6; --on-cat:#18201A;
+  color-scheme:dark;}
+/* Summer follows the sun too. By day: glacier water, a pale blue-white page with lake teal and lake navy. */
+:root[data-season="lake"]:not([data-theme="dark"]){
+  --bg:#E9F1F2; --surface:#F8FBFB; --ink:#1B2A33; --muted:#5B6E78; --line:#D2E0E3; --topo:#D9E6E8;
+  --accent:#1B7A86; --accent-ink:#FFFFFF; --lake:#2C6874; --bad:#A3412F;
+  --c-make:#A8690C; --c-learn:#1F6E8C; --c-wander:#3F7A2A; --c-nest:#AD4E2C; --c-read:#74479A; --c-dream:#355DB0; --on-cat:#FFFFFF;
+  color-scheme:light;}
+/* From sundown on: the lake at night, deep blue-slate with a sunset-apricot accent. */
+:root[data-season="lake"][data-sky="night"]:not([data-theme="light"]){
+  --bg:#172029; --surface:#202B35; --ink:#E6EEF2; --muted:#A1B1BC; --line:#33424F; --topo:#24303B;
+  --accent:#F0A46A; --accent-ink:#2A1608; --lake:#7FC0CC; --bad:#EE907A;
+  --c-make:#E9C46A; --c-learn:#7FC0CC; --c-wander:#9CCB78; --c-nest:#E08A92; --c-read:#C6A8DA; --c-dream:#9DB4E6; --on-cat:#15202A;
+  color-scheme:dark;}
+/* Fall follows the sun. By day: harvest, a warm oat page with burnt orange and bark brown. */
+:root[data-season="fall"]:not([data-theme="dark"]){
+  --bg:#F3ECE0; --surface:#FBF7F0; --ink:#2E241C; --muted:#74665A; --line:#E3D7C5; --topo:#EADFCF;
+  --accent:#B4561C; --accent-ink:#FFFFFF; --lake:#2C6874; --bad:#A3412F;
+  --c-make:#9A6A0A; --c-learn:#1F7486; --c-wander:#4E7A26; --c-nest:#A8432A; --c-read:#74479A; --c-dream:#355DB0; --on-cat:#FFFFFF;
+  color-scheme:light;}
+/* From golden hour on: ember, a dark umber hillside with an ember-orange accent and maple gold. */
+:root[data-season="fall"][data-sky="night"]:not([data-theme="light"]){
+  --bg:#1C1B16; --surface:#27251E; --ink:#EEE8DC; --muted:#B0A894; --line:#3C392E; --topo:#2C2A22;
+  --accent:#E8834F; --accent-ink:#2A1206; --lake:#7FB8BF; --bad:#EE907A;
+  --c-make:#E7B84E; --c-learn:#7FB8BF; --c-wander:#A3C06E; --c-nest:#D9707A; --c-read:#C2A2CC; --c-dream:#9DB1DE; --on-cat:#1C1B16;
   color-scheme:dark;}
 
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
@@ -1415,9 +1468,16 @@ function paintMood(g,time,s,p,L){
   const sil=p.near.map(v=>Math.round(v*0.55));
   for(const c of m.show){const f=MOOD_DRAW[c];if(!f)continue;g.save();f(g,t,k0*(c===m.top?1.15:0.9),glow,sil,L,W,H,m);g.restore()}
 }
+// Preview another time of day with ?hour=13 (or 6.5 for 6:30).
+function previewHour(){let h=null;try{h=new URLSearchParams(location.search).get("hour")}catch(e){}h=parseFloat(h);return h>=0&&h<24?h:null}
 function updateSun(){
-  const d=new Date();scene.sun=sunState(d);scene.pal=palette(scene.sun.e);
+  const d=new Date(),ph=previewHour();if(ph!==null)d.setHours(Math.floor(ph),Math.round((ph%1)*60),0,0);scene.sun=sunState(d);scene.pal=palette(scene.sun.e);
   const s=scene.sun,chip=$("sunchip"),txt=$("suntext");
+  // The page turns to its evening colors once the sun is low (golden hour), not only after sunset.
+  const sky=s.e<0.06?"night":"day",root=document.documentElement;
+  if(root.getAttribute("data-sky")!==sky){root.setAttribute("data-sky",sky);
+    const tc={cabin:["#F2EBE3","#221E19"],spring:["#F6ECEE","#1A231D"],lake:["#E9F1F2","#172029"],fall:["#F3ECE0","#1C1B16"]}[scene.kind],tm=document.querySelector('meta[name="theme-color"]');
+    if(tm&&tc)tm.content=tc[sky==="night"?1:0]}
   if(s.h<s.rise){chip.classList.add("night");txt.textContent="Sunrise at "+fmtClock(s.rise)}
   else if(s.h>s.set){chip.classList.add("night");txt.textContent="Sun's down · sunrise "+fmtClock(sunTimes(new Date(d.getTime()+864e5)).rise)}
   else{chip.classList.remove("night");const left=(s.set-s.h);const hrs=Math.floor(left),mins=Math.round((left-hrs)*60);
