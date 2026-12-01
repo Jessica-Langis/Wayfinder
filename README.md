@@ -40,4 +40,4 @@ Open the GitHub Pages address in Safari (iPhone) or Chrome (Android), then choos
 ## Notes
 
 - Sunrise and sunset times are approximate for the Wenatchee, WA area, by month.
-- Trail and place suggestions are for Chelan County. Check conditions before you go.
+- Trail and place suggestions are for the local area. Check conditions before you go.
