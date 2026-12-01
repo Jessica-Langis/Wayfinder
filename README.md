@@ -11,15 +11,15 @@ The scene changes with the seasons:
 - **Summer (June to August):** the lake.
 - **Fall (September and October):** a hillside forest turning orange, red and gold, mixed with evergreens, with leaves drifting down.
 
-It also remembers what you've been spending your afternoons on over the last 30 days, and adds it to the scene: a reader by the fire (or on a blanket in the orchard), garland and string lights, handmade bunting or an embroidery hoop, boots and snowshoes or a tent, a knitting basket or birds at the feeder, a paddleboard waiting for summer or a kite. Whatever you've done most is featured, and anything else that's a good share of your time shows up too.
+It also remembers what you've been spending your afternoons on over the last 30 days, and adds it to the scene: a reader by the fire (or on a blanket in the orchard), garland and string lights, handmade bunting or an embroidery hoop, boots and snowshoes or a tent, a knitting basket or birds at the feeder, a paddleboard waiting for summer or a kite, a game controller and popcorn on the rug, or a pot of soup steaming on the hearth. Whatever you've done most is featured, and anything else that's a good share of your time shows up too.
 
-To preview, add `?season=cabin` (or `spring`, `lake`, `fall`) and/or `?scene=read` (or `make`, `wander`, `learn`, `nest`, `dream`, `all`) to the address, for example `?season=cabin&scene=all`.
+To preview, add `?season=cabin` (or `spring`, `lake`, `fall`) and/or `?scene=read` (or `make`, `wander`, `learn`, `nest`, `dream`, `play`, `cook`, `all`) to the address, for example `?season=cabin&scene=all`.
 
 ## Tabs
 
-- **Today**: one card, filtered by how much time you have and whether you want to stay in or get out. Tap "I'm doing this," then "Done, log it." Mark how it went (*Again soon*, *Fine*, *Not for me*) and the deck shows that idea more or less often. Outdoor ideas only appear when there's enough daylight left from 2 PM on, and seasonal ones only in their months. "This week" shows afternoons logged against your weekly goal.
+- **Today**: one card, filtered by how much time you have and whether you want to stay in or get out. Tap "I'm doing this," then "Done, log it." Mark how it went (*Again soon*, *Fine*, *Not for me*) and the deck shows that idea more or less often. Outdoor ideas only appear when there's enough daylight left from 2 PM on, and seasonal ones only in their months. "This week" shows afternoons logged against your weekly goal. Below the card, *My free time went to* logs whatever the afternoon actually went to (video games, chores, reading, cooking, crafting, or your own) with one tap. It counts toward the weekly goal and the scene; tap again to take it off.
 - **Studio**: *Design sparks* (type a theme, get three embroidery or vinyl ideas) and a *Settings book* for cut and press settings that worked.
-- **Reading**: nightstand with progress and saved lines, a shelf of finished books, and an up-next list.
+- **Reading**: nightstand with progress and saved lines, a shelf of finished books, and an up-next list. *Find your next book* asks Claude for five picks based on the genres you choose, how you rated finished books, and what you've said yes and no to. *Interested* adds a book to Up next; *Not for me* steers future picks away from it. Without the "Ask Claude" permission it falls back to a small built-in list.
 - **Journal**: a weekly rhythm ring (pick 2 to 5 afternoons a week; it resets Monday, no streaks), afternoons you logged, a 30-day strip, and totals.
 - **Supplies**: tick what's in the house; "Almost ready" shows what one purchase would unlock.
 

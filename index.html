@@ -20,7 +20,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
 :root{
   --bg:#ECEFE8; --surface:#F7F8F4; --ink:#1D2822; --muted:#5A675F; --line:#D2D8CD; --topo:#C9D1C3;
   --accent:#B8760C; --accent-ink:#FFFFFF; --lake:#2C6874; --bad:#A3412F;
-  --c-make:#B8760C; --c-learn:#1F7486; --c-wander:#447F24; --c-nest:#AD4E2C; --c-read:#74479A; --c-dream:#355DB0; --on-cat:#FFFFFF;
+  --c-make:#B8760C; --c-learn:#1F7486; --c-wander:#447F24; --c-nest:#AD4E2C; --c-read:#74479A; --c-dream:#355DB0; --c-play:#A83E6E; --c-cook:#5F6B12; --on-cat:#FFFFFF;
   --f-display:"Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
   --f-body:"Source Serif 4", Georgia, "Times New Roman", serif;
   --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -28,61 +28,61 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111714; --surface:#19211D; --ink:#E4EAE2; --muted:#9AA79E; --line:#2A3530; --topo:#24302A;
   --accent:#E3A73F; --accent-ink:#1B1406; --lake:#6DB2BE; --bad:#E58A76;
-  --c-make:#E3A73F; --c-learn:#6DB2BE; --c-wander:#93C06A; --c-nest:#D98C72; --c-read:#B79BCB; --c-dream:#8FA9DD; --on-cat:#15110A;
+  --c-make:#E3A73F; --c-learn:#6DB2BE; --c-wander:#93C06A; --c-nest:#D98C72; --c-read:#B79BCB; --c-dream:#8FA9DD; --c-play:#E592B6; --c-cook:#C2CC6E; --on-cat:#15110A;
   color-scheme:dark;}}
 :root[data-theme="dark"]{
   --bg:#111714; --surface:#19211D; --ink:#E4EAE2; --muted:#9AA79E; --line:#2A3530; --topo:#24302A;
   --accent:#E3A73F; --accent-ink:#1B1406; --lake:#6DB2BE; --bad:#E58A76;
-  --c-make:#E3A73F; --c-learn:#6DB2BE; --c-wander:#93C06A; --c-nest:#D98C72; --c-read:#B79BCB; --c-dream:#8FA9DD; --on-cat:#15110A;
+  --c-make:#E3A73F; --c-learn:#6DB2BE; --c-wander:#93C06A; --c-nest:#D98C72; --c-read:#B79BCB; --c-dream:#8FA9DD; --c-play:#E592B6; --c-cook:#C2CC6E; --on-cat:#15110A;
   color-scheme:dark;}
 /* Winter follows the sun too. By day: wool and cranberry, a linen page with the curtain red and cedar green from the cabin. */
 :root[data-season="cabin"]:not([data-theme="dark"]){
   --bg:#F2EBE3; --surface:#FBF8F4; --ink:#2B211B; --muted:#75685D; --line:#E2D6CA; --topo:#E9DFD4;
   --accent:#A63A30; --accent-ink:#FFFFFF; --lake:#2C6874; --bad:#A3412F;
-  --c-make:#9A6A0A; --c-learn:#1F6E80; --c-wander:#3E7A4E; --c-nest:#A8502E; --c-read:#74479A; --c-dream:#355DB0; --on-cat:#FFFFFF;
+  --c-make:#9A6A0A; --c-learn:#1F6E80; --c-wander:#3E7A4E; --c-nest:#A8502E; --c-read:#74479A; --c-dream:#355DB0; --c-play:#A83E6E; --c-cook:#5F6B12; --on-cat:#FFFFFF;
   color-scheme:light;}
 /* From golden hour on: smoked walnut with firelight accents. */
 :root[data-season="cabin"][data-sky="night"]:not([data-theme="light"]){
   --bg:#221E19; --surface:#2E2822; --ink:#EFE8DD; --muted:#B2A797; --line:#443B31; --topo:#332C25;
   --accent:#E59B45; --accent-ink:#22140A; --lake:#86BCC2; --bad:#EE907A;
-  --c-make:#E59B45; --c-learn:#7DB6BD; --c-wander:#A6C178; --c-nest:#E08766; --c-read:#C8A3C6; --c-dream:#9DB1DE; --on-cat:#22140A;
+  --c-make:#E59B45; --c-learn:#7DB6BD; --c-wander:#A6C178; --c-nest:#E08766; --c-read:#C8A3C6; --c-dream:#9DB1DE; --c-play:#E592B6; --c-cook:#C2CC6E; --on-cat:#22140A;
   color-scheme:dark;}
 /* Spring follows the sun. By day: apple and cherry blossom, petal-blush page, cherry accent, apple-leaf green. */
 :root[data-season="spring"]:not([data-theme="dark"]){
   --bg:#F6ECEE; --surface:#FFF9FA; --ink:#34282C; --muted:#7A666C; --line:#EAD6DB; --topo:#EEDDE1;
   --accent:#B84F72; --accent-ink:#FFFFFF; --lake:#2C6874; --bad:#A3412F;
-  --c-make:#A86A0C; --c-learn:#1F7486; --c-wander:#4A7F2A; --c-nest:#AD4E2C; --c-read:#8A4A8E; --c-dream:#3F62A8; --on-cat:#FFFFFF;
+  --c-make:#A86A0C; --c-learn:#1F7486; --c-wander:#4A7F2A; --c-nest:#AD4E2C; --c-read:#8A4A8E; --c-dream:#3F62A8; --c-play:#A83E6E; --c-cook:#5F6B12; --on-cat:#FFFFFF;
   color-scheme:light;}
 :root:is([data-season="cabin"],[data-season="spring"],[data-season="lake"],[data-season="fall"]):not([data-theme="dark"]):not([data-sky="night"]) .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
 /* After dark: the orchard grass turns to moss, and the blossoms stay as the accent. */
 :root[data-season="spring"][data-sky="night"]:not([data-theme="light"]){
   --bg:#1A231D; --surface:#242E27; --ink:#EAF0E6; --muted:#A7B5A8; --line:#37453B; --topo:#28332B;
   --accent:#EBA7BC; --accent-ink:#2A1520; --lake:#7DBEC4; --bad:#EE907A;
-  --c-make:#E3B25A; --c-learn:#7DBEC4; --c-wander:#9CCB78; --c-nest:#E39A80; --c-read:#CBA8D8; --c-dream:#9DB4E6; --on-cat:#18201A;
+  --c-make:#E3B25A; --c-learn:#7DBEC4; --c-wander:#9CCB78; --c-nest:#E39A80; --c-read:#CBA8D8; --c-dream:#9DB4E6; --c-play:#E592B6; --c-cook:#C2CC6E; --on-cat:#18201A;
   color-scheme:dark;}
 /* Summer follows the sun too. By day: glacier water, a pale blue-white page with lake teal and lake navy. */
 :root[data-season="lake"]:not([data-theme="dark"]){
   --bg:#E9F1F2; --surface:#F8FBFB; --ink:#1B2A33; --muted:#5B6E78; --line:#D2E0E3; --topo:#D9E6E8;
   --accent:#1B7A86; --accent-ink:#FFFFFF; --lake:#2C6874; --bad:#A3412F;
-  --c-make:#A8690C; --c-learn:#1F6E8C; --c-wander:#3F7A2A; --c-nest:#AD4E2C; --c-read:#74479A; --c-dream:#355DB0; --on-cat:#FFFFFF;
+  --c-make:#A8690C; --c-learn:#1F6E8C; --c-wander:#3F7A2A; --c-nest:#AD4E2C; --c-read:#74479A; --c-dream:#355DB0; --c-play:#A83E6E; --c-cook:#5F6B12; --on-cat:#FFFFFF;
   color-scheme:light;}
 /* From sundown on: the lake at night, deep blue-slate with a sunset-apricot accent. */
 :root[data-season="lake"][data-sky="night"]:not([data-theme="light"]){
   --bg:#172029; --surface:#202B35; --ink:#E6EEF2; --muted:#A1B1BC; --line:#33424F; --topo:#24303B;
   --accent:#F0A46A; --accent-ink:#2A1608; --lake:#7FC0CC; --bad:#EE907A;
-  --c-make:#E9C46A; --c-learn:#7FC0CC; --c-wander:#9CCB78; --c-nest:#E08A92; --c-read:#C6A8DA; --c-dream:#9DB4E6; --on-cat:#15202A;
+  --c-make:#E9C46A; --c-learn:#7FC0CC; --c-wander:#9CCB78; --c-nest:#E08A92; --c-read:#C6A8DA; --c-dream:#9DB4E6; --c-play:#E592B6; --c-cook:#C2CC6E; --on-cat:#15202A;
   color-scheme:dark;}
 /* Fall follows the sun. By day: harvest, a warm oat page with burnt orange and bark brown. */
 :root[data-season="fall"]:not([data-theme="dark"]){
   --bg:#F3ECE0; --surface:#FBF7F0; --ink:#2E241C; --muted:#74665A; --line:#E3D7C5; --topo:#EADFCF;
   --accent:#B4561C; --accent-ink:#FFFFFF; --lake:#2C6874; --bad:#A3412F;
-  --c-make:#9A6A0A; --c-learn:#1F7486; --c-wander:#4E7A26; --c-nest:#A8432A; --c-read:#74479A; --c-dream:#355DB0; --on-cat:#FFFFFF;
+  --c-make:#9A6A0A; --c-learn:#1F7486; --c-wander:#4E7A26; --c-nest:#A8432A; --c-read:#74479A; --c-dream:#355DB0; --c-play:#A83E6E; --c-cook:#5F6B12; --on-cat:#FFFFFF;
   color-scheme:light;}
 /* From golden hour on: ember, a dark umber hillside with an ember-orange accent and maple gold. */
 :root[data-season="fall"][data-sky="night"]:not([data-theme="light"]){
   --bg:#1C1B16; --surface:#27251E; --ink:#EEE8DC; --muted:#B0A894; --line:#3C392E; --topo:#2C2A22;
   --accent:#E8834F; --accent-ink:#2A1206; --lake:#7FB8BF; --bad:#EE907A;
-  --c-make:#E7B84E; --c-learn:#7FB8BF; --c-wander:#A3C06E; --c-nest:#D9707A; --c-read:#C2A2CC; --c-dream:#9DB1DE; --on-cat:#1C1B16;
+  --c-make:#E7B84E; --c-learn:#7FB8BF; --c-wander:#A3C06E; --c-nest:#D9707A; --c-read:#C2A2CC; --c-dream:#9DB1DE; --c-play:#E592B6; --c-cook:#C2CC6E; --on-cat:#1C1B16;
   color-scheme:dark;}
 
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
@@ -229,6 +229,15 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
 
 /* Reading */
 .nightstand{display:grid;gap:12px}
+.ftchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:999px;font-family:var(--f-display);font-weight:600;font-size:15px;display:inline-flex;gap:8px;align-items:center}
+.ftchip::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--cat)}
+.ftchip[aria-pressed="true"]{background:var(--cat);border-color:var(--cat);color:var(--on-cat)}
+.ftchip[aria-pressed="true"]::before{background:var(--on-cat)}
+.sugg{display:grid;gap:6px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.sugg .tt{font-family:var(--f-display);font-weight:700;font-size:17px}
+.sugg .au{color:var(--muted);font-size:14px}
+.sugg .why{color:var(--muted);font-size:14px;font-style:italic}
+.sugg .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
 .book{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px}
 .book .tt{font-family:var(--f-display);font-weight:700;font-size:20px}
 .book .au{color:var(--muted);font-style:italic}
@@ -293,6 +302,22 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
       <div class="fgroup"><span class="mono">This week</span><a class="seg weekmini" id="weekmini" href="#journal"></a></div>
     </div>
     <article class="card" id="card" aria-live="polite"></article>
+    <section class="panel" id="freetime" aria-labelledby="ft-h">
+      <div class="head"><h2 id="ft-h">My free time went to</h2><span class="mono">Counts toward this week</span></div>
+      <p class="sub">Did something else with your time? Tap it and it still counts, here and in the scene up top. Tap again to take it off.</p>
+      <div class="shelf" id="ft-chips" role="group" aria-label="What your free time went to today"></div>
+      <details class="box" id="ftbox">
+        <summary>Something else</summary>
+        <form class="form" id="ftform">
+          <div class="grid2">
+            <label class="f" for="ft-label">What was it<input type="text" id="ft-label" required maxlength="30" placeholder="Baking, a long bath, a puzzle"></label>
+            <label class="f" for="ft-cat">Counts in the scene as<select id="ft-cat"></select></label>
+          </div>
+          <div><button class="btn primary" type="submit">Add and log it</button></div>
+          <div class="rows" id="ft-custom"></div>
+        </form>
+      </details>
+    </section>
   </div>
 
   <!-- STUDIO -->
@@ -352,6 +377,16 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
     <section class="panel">
       <div class="head"><h2>The shelf</h2><span class="mono" id="shelfCount"></span></div>
       <div class="bookshelf" id="bookshelf" aria-label="Finished books"></div>
+    </section>
+    <section class="panel" id="finder">
+      <div class="head"><h2>Find your next book</h2><span class="mono" id="finderCount"></span></div>
+      <p class="sub">Pick what you're in the mood for. Mark each suggestion Interested or Not for me, and rate books when you finish them. Every answer tunes the next round.</p>
+      <div class="shelf" id="genreTogs" role="group" aria-label="Genres"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <div class="seg" id="seriesSeg" role="group" aria-label="Kind of book"></div>
+        <button class="btn primary" type="button" id="findGo">Suggest 5 books</button><span class="thinking" id="findStatus" aria-live="polite"></span>
+      </div>
+      <div class="rows" id="suggestions"></div>
     </section>
     <section class="panel">
       <div class="head"><h2>Up next</h2><span class="mono">Want to read</span></div>
@@ -434,7 +469,8 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
 const CATS={
   make:{label:"Make",color:"--c-make"}, learn:{label:"Learn",color:"--c-learn"},
   wander:{label:"Wander",color:"--c-wander"}, nest:{label:"Nest",color:"--c-nest"},
-  read:{label:"Read",color:"--c-read"}, dream:{label:"Dream",color:"--c-dream"}
+  read:{label:"Read",color:"--c-read"}, dream:{label:"Dream",color:"--c-dream"},
+  play:{label:"Play",color:"--c-play"}, cook:{label:"Cook",color:"--c-cook"}
 };
 const SUPPLIES=[
   ["emb","Embroidery machine"],["stab","Stabilizer"],["ethread","Machine thread"],["blanks","Blanks & fabric (towels, totes, felt)"],
@@ -465,6 +501,11 @@ const DECK=[
  {id:"m10",cat:"make",t:"An embroidered bookmark",mins:40,where:"home",needs:["emb","stab","ethread","blanks"],why:"Pairs with the reading habit you want back.",steps:["Hoop a felt strip about 2 by 7 inches on tear-away","Stitch a small fern, initials, or a quote","Finish the edge with a satin border","Put it in the book you're reading"],pair:"the book it's for, open beside you"},
  {id:"m11",cat:"make",t:"Spark something new in the Studio",mins:60,where:"home",needs:["emb","stab","ethread","blanks"],why:"Out of ideas? Type a word into Design sparks and pick one of three.",steps:["Open the Studio tab","Type a theme: a season, a place, a feeling","Pick the spark you like and tap \"Make this today\""],pair:"whatever mood you typed in",studio:true},
  {id:"m12",cat:"make",t:"Test-cut a material for the settings book",mins:30,where:"home",needs:["vinyl","adh"],why:"Ten minutes of testing now saves a ruined sheet on a project you care about.",steps:["Pick the vinyl you use least confidently","Cut a small test shape at your usual setting","Weed it: too hard means more pressure, cut backing means less","Save what worked in the Studio's settings book"],pair:"a scrap pile you don't mind wasting"},
+ {id:"m13",cat:"make",t:"Wind five bobbins",mins:15,where:"home",needs:["emb","ethread"],why:"Mindless and satisfying. The next time you sit down at the machine, you just start.",steps:["Pull the five thread colors you reach for most","Wind a bobbin of each","Drop them in a small dish by the machine","Put the spools back where they live"],pair:"a podcast, or nothing at all"},
+ {id:"m14",cat:"make",t:"Monogram one towel for you",mins:30,where:"home",needs:["emb","stab","ethread","blanks"],why:"One hoop, one color, one towel that's clearly yours.",steps:["Pick a single initial in a font you like","Hoop a hand towel with stabilizer, corner placement","Stitch in one color","Trim and hang it in your bathroom"],pair:"coffee"},
+ {id:"m15",cat:"make",t:"A tiny dagger-and-rose patch",mins:30,where:"home",needs:["emb","stab","ethread","blanks"],why:"For your book bag. A little nod to the anti-heroes on your nightstand.",steps:["Find a simple dagger-and-rose design, about 2.5 inches","Stitch it on twill or felt with a satin border","Cut it out close to the edge","Stitch or iron it onto a bag or e-reader case"],pair:"an audiobook with a villain you like"},
+ {id:"m16",cat:"make",t:"Label the pantry bins",mins:30,where:"home",needs:["vinyl","adh","bins"],why:"Making and organizing in one go. The pantry looks finished the moment they're on.",steps:["List what lives in each bin","Cut the labels in one simple font","Weed and apply with transfer tape","Line the bins up and step back"],pair:"the radio"},
+ {id:"m17",cat:"make",t:"A \"one more chapter\" decal",mins:30,where:"home",needs:["vinyl","adh"],why:"For the mug, the lamp base or the shelf by your reading spot.",steps:["Set \"one more chapter\" in a font you like","Cut it small in adhesive vinyl and weed it","Apply it to your reading mug or a shelf edge","Let it sit a day before washing"],pair:"your current book, waiting"},
 
  {id:"l1",cat:"learn",t:"Cast on and knit 20 rows",mins:45,where:"home",needs:["yarn","needles"],why:"Garter stitch is the whole first lesson. You'll know if you like it by row 20.",steps:["Watch one short long-tail cast-on video","Cast on 20 stitches","Knit every row for 20 rows, no purling","Leave it on the needle so tomorrow starts mid-project"],pair:"something easy to half-watch"},
  {id:"l2",cat:"learn",t:"Learn the purl stitch",mins:45,where:"home",needs:["yarn","needles"],why:"Knit plus purl is every pattern you'll ever want.",steps:["On your practice swatch, purl one full row","Knit the next row, purl the next","Do 10 rows of that and you've made stockinette","Notice which side looks like little Vs"],pair:"a quiet room"},
@@ -473,6 +514,7 @@ const DECK=[
  {id:"l5",cat:"learn",t:"Make a font sampler for your machine",mins:60,where:"home",needs:["emb","stab","ethread","blanks"],why:"You'll stop guessing which built-in font looks right at small sizes.",steps:["Hoop a scrap with stabilizer","Stitch \"Chelan\" in every built-in font at one size","Write each font's name beside it with a fabric pen","Pin it near the machine"],pair:"a podcast"},
  {id:"l6",cat:"learn",t:"Name the trees in your neighborhood",mins:40,where:"out",needs:["boots","journal"],why:"Ponderosa bark smells like vanilla up close. Douglas fir cones have little mouse tails. That's a start.",steps:["Walk your street or nearest park","Find 5 different conifers or bare trees","Sketch a needle, cone or bark pattern for each","Look them up when you get home and label your sketches"],pair:"no phone, just the notebook"},
  {id:"l7",cat:"learn",t:"Window bird count",mins:30,where:"home",needs:["journal"],why:"A way to be outside in your head while you're inside.",steps:["Sit by the window with the best view of trees or a feeder","Note every bird for 20 minutes: shape, color, what it's doing","Try Cornell's Merlin app for anything you can't name","Start a running list in the back of the notebook"],pair:"a hot drink and a blanket"},
+ {id:"l8",cat:"learn",t:"Bind off your knitting swatch",mins:20,where:"home",needs:["yarn","needles"],why:"The last step of the first lesson. Your practice rows become a finished thing.",steps:["Watch one short bind-off video","Knit two stitches, then lift the first over the second","Repeat to the end and pull the yarn through the last loop","Weave in the tail. That's a coaster now"],pair:"something easy to half-watch"},
 
  {id:"w1",cat:"wander",t:"Twenty minutes, no phone",mins:30,where:"out",needs:["boots"],why:"A short loop around the block counts. The goal is fresh air, not distance.",steps:["Leave the phone on the counter","Walk a loop you don't usually walk","Find three things: something green, something moving, something you'd photograph","Come home and write the three down"],pair:"cold air and nothing else"},
  {id:"w2",months:[10,11,0,1],sunset:true,cat:"wander",t:"Catch the sunset",mins:45,where:"out",needs:["boots"],why:"This time of year the sun drops around 4:10. Your free hours line up with it exactly.",steps:["Head out about 3:45","Find any spot with a view west, even a parking lot edge","Watch until the hills go blue","Walk home in the cold"],pair:"a thermos of coffee"},
@@ -491,12 +533,23 @@ const DECK=[
  {id:"n4",cat:"nest",t:"Cut in one wall's edges",mins:90,where:"home",needs:["paint","brush","tape"],why:"Edges are the slow part. Do one wall and the rest gets less daunting.",steps:["Pick one wall, smallest first","Tape where you need it, or freehand with the angled brush","Cut in along the ceiling and the trim","Pull tape while the paint's still a little wet"],pair:"an audiobook"},
  {id:"n5",cat:"nest",t:"One four-foot square of the garage",mins:60,where:"home",needs:["bags","bins"],why:"\"Garage eventually\" starts with one square on the floor.",steps:["Pick one corner, four feet by four feet","Pull everything out of it","Bag the trash, bin what stays, label the bins","Sweep the square and stand back"],pair:"a space heater and good music"},
  {id:"n6",cat:"nest",t:"Reset your craft corner",mins:30,where:"home",needs:[],why:"So next time you sit down, you're making, not clearing.",steps:["Clear the table to bare surface","Wind loose thread, roll up vinyl scraps","Put the next project's supplies out, ready","Turn on a good light and leave it that way"],pair:"a candle"},
+ {id:"n7",cat:"nest",t:"Entryway reset, timer on",mins:15,where:"home",needs:[],why:"The first thing you see coming home. Fifteen minutes and it stops yelling at you.",steps:["Set a 15-minute timer","Shoes paired or put away, coats hung","Clear the bench, table or floor of anything that doesn't live there","Stop when the timer goes, wherever you are"],pair:"one loud song"},
+ {id:"n8",cat:"nest",t:"One drawer",mins:20,where:"home",needs:["bags"],why:"Any drawer. Small enough to finish, satisfying every time you open it after.",steps:["Pick the drawer that bugs you most","Dump it out on a towel","Toss, donate, or put back only what belongs","Wipe it out before you refill it"],pair:"a podcast"},
+ {id:"n9",cat:"nest",t:"One linen closet shelf",mins:30,where:"home",needs:["bags"],why:"Folded and stacked by set. The kind of shelf that makes you feel like an adult.",steps:["Pull everything off one shelf","Retire anything thin, stained or missing its match","Fold sheets as sets tucked inside a pillowcase","Stack towels by size and close the door on it"],pair:"a candle and music"},
+ {id:"n10",cat:"nest",t:"One donate bag out the door",mins:15,where:"home",needs:["bags"],why:"Not a purge. One bag, out of the house, today.",steps:["Grab one bag","Walk the house and fill it with things you already knew could go","Tie it shut without second-guessing","Put it in the car right now"],pair:"no overthinking"},
+ {id:"n11",cat:"nest",t:"Set up your nightstand for reading",mins:20,where:"home",needs:[],why:"Book, light, lip balm, nothing else. Reading in bed gets easier when the spot is ready.",steps:["Clear the nightstand completely","Put back the current book and a good light","Add one small comfort: lip balm, a coaster, a bookmark","Everything else finds a new home"],pair:"a lamp you like"},
+ {id:"n12",cat:"nest",t:"Clear the kitchen counter",mins:15,where:"home",needs:[],why:"The surface everything lands on. Clear it once and the whole kitchen feels lighter.",steps:["Pull everything that doesn't belong on the counter into one pile","Put each thing where it actually lives","Wipe the counter down","Leave only what you use every day"],pair:"a timer and the radio"},
+ {id:"n13",cat:"nest",t:"Sort vinyl scraps by color",mins:20,where:"home",needs:["vinyl","bins"],why:"Scraps turn into small projects once you can actually find them.",steps:["Gather every loose vinyl scrap","Toss anything smaller than a playing card","Sort by color and type into a bin or folder","Label it so it stays that way"],pair:"music with no lyrics"},
 
- {id:"r1",cat:"read",t:"Fifty pages in the best light",mins:60,where:"home",needs:["book"],why:"Reading is on your list of things you loved. Treat it like a real plan.",steps:["Find the spot in the house with the best afternoon light","Blanket, drink, phone in another room","Read 50 pages","Log your page when you're done so the shelf keeps up"],pair:"tea, not coffee, this late"},
  {id:"r2",months:[9,10,11,0,1,2,3],cat:"read",t:"Read on the porch, bundled",mins:40,where:"home",needs:["book","boots"],why:"Outside counts even if you don't go anywhere.",steps:["Coat, hat, blanket","Sit out front or back for 20 to 30 minutes","Read until your hands are cold","Come in to something warm"],pair:"a thermos"},
  {id:"r3",cat:"read",t:"Collect three lines you love",mins:30,where:"home",needs:["book"],why:"Lines you liked, saved with the book. Years from now it's a map of what you were reading.",steps:["Flip back through your current book","Pick three lines that stuck","Save each one with its page in the Reading tab","Add the best one to a notebook or the fridge"],pair:"a good pen"},
- {id:"r4",cat:"read",t:"Pick your next book",mins:30,where:"home",needs:[],why:"Finishing is easier when the next one is already waiting.",steps:["Look at your Up next list in the Reading tab","Read the first page of two or three","Pick one and move it to the nightstand","Put it where you'll see it tomorrow"],pair:"the library app or your own shelves"},
 
+ {id:"r6",open:true,cat:"read",t:"Curl up with your book",mins:20,where:"home",needs:["book"],why:"No page count, no timer. Read until the house needs you or the book lets you go.",steps:["Blanket, something warm to drink, phone in another room","Pick up right where you left off","Keep going as long as it holds you","Log your page when you surface"],pair:"a lamp and a mug of tea"},
+ {id:"r7",open:true,cat:"read",t:"Start a new book",mins:20,where:"home",needs:[],why:"The first chapter is where a book hooks you or doesn't. Give a new one its shot.",steps:["Open your Up next list in the Reading tab","Read the first page of the top two or three","Move the one that grabs you to the nightstand","Read as far into it as you like"],pair:"your coziest spot",books:true},
+ {id:"r8",open:true,cat:"read",t:"Finish the one you're in",mins:30,where:"home",needs:["book"],why:"That last stretch where you can't put it down. Clear the decks and let it run.",steps:["Check how much is left on the nightstand","Get comfortable somewhere nobody will find you","Read to the end if it carries you","Tap \"Finished it\" and rate it, so your next suggestions get sharper"],pair:"snacks within reach"},
+ {id:"r9",cat:"read",t:"Find a series to sink into",mins:20,where:"home",needs:[],why:"A good series means you never have to hunt for the next book. Find one with a few books already out.",steps:["Open book suggestions with \"Series starters\" on","Mark each one Interested or Not for me","Read the first page of the one that grabs you","Book one lands on your Up next list"],pair:"a hot drink",books:"series"},
+ {id:"r10",cat:"read",t:"Get a fresh round of book suggestions",mins:15,where:"home",needs:[],why:"Every yes and no sharpens the next batch. Five new picks, tuned to what you actually like.",steps:["Open book suggestions in the Reading tab","Mark each one Interested or Not for me","Rate anything you've finished but haven't rated","Leave the best one at the top of Up next"],pair:"the couch",books:true},
+ {id:"r11",cat:"read",t:"Line up the next in the series",mins:15,where:"home",needs:[],why:"If the last one ended on a hook, don't let it cool off.",steps:["Look at the last book on your shelf","Check whether there's a sequel out","Add it to Up next, or put a library hold on it","Start it the day it lands"],pair:"the library app"},
  {id:"r5",months:[5,6,7,8],cat:"read",t:"Read by the water",mins:90,where:"out",needs:["book","car"],why:"Same book, better chair. A shady spot by the lake counts as an adventure.",steps:["Pack a towel, water and the book","Find shade at a park on the lake or the river","Read 30 pages, then put your feet in","Log your page when you're home"],pair:"something cold to drink"},
 
  {id:"d1",months:[10,11,0,1,2,3],cat:"dream",t:"Plan the first paddle of 2027",mins:45,where:"home",needs:["journal"],why:"Winter is when you plan summer. Pick the day before wrestling season fills next year.",steps:["List the lakes you'd paddle: Lake Wenatchee, Fish Lake, a calm-morning Lake Chelan","Pick one and a rough month, early summer mornings are calmest","Check what your board needs: fin, leash, pump, PFD","Write the date on the family calendar as a hold"],pair:"photos from an old summer"},
@@ -510,7 +563,9 @@ const WHERES=[["any","Either"],["home","Stay in"],["out","Get out"]];
 const SPINE_COLORS=["#5B7B4A","#8C4F3A","#3E6273","#9A7424","#6C527F","#47604F","#7E5D44","#4B5D8A"];
 
 // ---------- state ----------
-let state={shelf:DEFAULT_SHELF.slice(),journal:[],custom:[],current:null,time:180,where:"any",skips:0,skipDay:"",books:[],settings:[],sparks:[],ratings:{},weekGoal:3};
+let state={shelf:DEFAULT_SHELF.slice(),journal:[],custom:[],current:null,time:180,where:"any",skips:0,skipDay:"",books:[],settings:[],sparks:[],ratings:{},weekGoal:3,
+  freeTypes:[{id:"games",label:"Video games",cat:"play"},{id:"chores",label:"Chores",cat:"nest"},{id:"reading",label:"Reading",cat:"read"},{id:"cooking",label:"Cooking",cat:"cook"},{id:"crafting",label:"Crafting",cat:"make"}],
+  bookPrefs:{genres:["thriller","action","romance","antihero"],series:false},bookNo:[],bookSuggest:[]};
 const KEYS=Object.keys(state);
 let dbRef=null,saveTimer=null,sampleFn=null,sparkCtl=null;
 const LS="trailhead.v1";
@@ -557,12 +612,14 @@ function eligible(){
   const recent=new Set(state.journal.filter(j=>daysAgo(j.date)<10).map(j=>j.id));
   return allIdeas().filter(i=>i.needs.every(n=>shelf.has(n))&&i.mins<=state.time&&(state.where==="any"||i.where===state.where)&&!recent.has(i.id)&&inSeason(i)&&enoughLight(i));
 }
+// Reading comes around most; the rest share evenly, with knitting kept small by its card count.
+const CAT_WEIGHT={read:3.2,wander:0.9,dream:0.8};
 function draw(excludeId){
   let pool=eligible().filter(i=>i.id!==excludeId);
   if(!pool.length)pool=eligible();
   if(!pool.length){state.current=null;return}
   const lastCats=state.journal.slice(0,5).map(j=>j.cat);
-  const w=pool.map(i=>{let x=i.cat==="nest"?0.6:1;x*=Math.pow(0.6,lastCats.filter(c=>c===i.cat).length);if(i.custom)x*=1.4;const fl=(state.ratings||{})[i.id];if(fl==="again")x*=1.7;else if(fl==="nope")x*=0.2;return x});
+  const w=pool.map(i=>{let x=CAT_WEIGHT[i.cat]||1;x*=Math.pow(0.6,lastCats.filter(c=>c===i.cat).length);if(i.custom)x*=1.4;const fl=(state.ratings||{})[i.id];if(fl==="again")x*=1.7;else if(fl==="nope")x*=0.2;return x});
   let r=Math.random()*w.reduce((a,b)=>a+b,0),pick=pool[0];
   for(let k=0;k<pool.length;k++){r-=w[k];if(r<=0){pick=pool[k];break}}
   state.current={id:pick.id,date:today(),started:null};
@@ -574,7 +631,9 @@ const GLYPHS={
  wander:'<path d="M2 20 9 8l4 6 3-4 6 10z"/><path d="M7.4 10.7 9 12l1.6-1.4"/>',
  nest:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
  read:'<path d="M3 5.5h6.5A2.5 2.5 0 0 1 12 8v12a2 2 0 0 0-2-2H3z"/><path d="M21 5.5h-6.5A2.5 2.5 0 0 0 12 8v12a2 2 0 0 1 2-2h7z"/>',
- dream:'<path d="M12 3l2.5 5.5 6 .7-4.5 4.1 1.3 5.9L12 16.3 6.7 19.2 8 13.3 3.5 9.2l6-.7z"/>'
+ dream:'<path d="M12 3l2.5 5.5 6 .7-4.5 4.1 1.3 5.9L12 16.3 6.7 19.2 8 13.3 3.5 9.2l6-.7z"/>',
+ play:'<path d="M7 8h10a4.5 4.5 0 0 1 4.4 5.4l-.6 3a2.4 2.4 0 0 1-4.2 1.1L15 15.5H9l-1.6 2a2.4 2.4 0 0 1-4.2-1.1l-.6-3A4.5 4.5 0 0 1 7 8z"/><path d="M8 10.5v3M6.5 12h3"/><path d="M15.5 11h.01M17.5 13h.01"/>',
+ cook:'<path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20M9 4.5c0 1.4 1 1.4 1 2.8M13.5 4.5c0 1.4 1 1.4 1 2.8"/>'
 };
 function glyph(cat){const sp=document.createElement("span");sp.style.display="inline-flex";sp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(GLYPHS[cat]||GLYPHS.dream)+'</svg>';return sp}
 function dealCard(){const cd=$("card");if(reduceMotion)return;cd.classList.remove("deal");void cd.offsetWidth;cd.classList.add("deal")}
@@ -615,10 +674,11 @@ function renderCard(){
   const sets=settingsFor(cur.needs);
   if(cur.needs.includes("htv")||cur.needs.includes("adh"))extra.push(el("div",null,el("strong",null,"Settings book: "),
     el("button",{class:"linkish",type:"button",onclick:()=>{$("setSearch").value=cur.needs.includes("htv")?"heat":"vinyl";renderSettings();go("studio");setTimeout(()=>$("settingsPanel").scrollIntoView({behavior:"smooth"}),50)}},sets.length?`${sets.length} saved setting${sets.length>1?"s":""} for this material`:"nothing saved yet for this material")));
+  if(cur.books)extra.push(el("div",null,el("button",{class:"linkish",type:"button",onclick:()=>openFinder(cur.books==="series")},"Open book suggestions")));
   if(cur.studio)extra.push(el("div",null,el("button",{class:"linkish",type:"button",onclick:()=>{go("studio");$("s-theme").focus()}},"Open Design sparks")));
   if(cur.cat==="read"){const rb=readingBooks();if(rb.length)extra.push(el("div",null,el("strong",null,"On the nightstand: "),rb.map(b=>b.title).join(", ")))}
   const kids=[
-    el("div",{class:"card-top"},el("span",{class:"chip"},glyph(cur.cat),c.label),el("span",{class:"mono"},fmtMins(cur.mins)+" · "+(cur.where==="out"?"Out":"At home"))),
+    el("div",{class:"card-top"},el("span",{class:"chip"},glyph(cur.cat),c.label),el("span",{class:"mono"},(cur.open?"Open-ended":fmtMins(cur.mins))+" · "+(cur.where==="out"?"Out":"At home"))),
     el("div",{class:"card-body"},
       el("span",{class:"mark","aria-hidden":"true"},glyph(cur.cat)),
       el("h2",null,cur.t),
@@ -809,7 +869,7 @@ function renderReading(){
       b.pages?el("div",null,bar,el("div",{class:"mono",style:"margin-top:4px"},`Page ${b.page||0} of ${b.pages} · ${pct}%`)):el("div",{class:"mono"},"Page "+(b.page||0)),
       el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;align-items:center"},pg,
         el("button",{class:"btn small",type:"button",onclick:()=>{const p=parseInt(pg.value,10);if(p>=0){b.page=b.pages?Math.min(p,b.pages):p;if(b.pages&&b.page>=b.pages){b.status="done";b.finished=today()}save();renderAll()}}},"Update page"),
-        el("button",{class:"btn small",type:"button",onclick:()=>{b.status="done";b.finished=today();if(b.pages)b.page=b.pages;save();renderAll()}},"Finished it")),
+        el("button",{class:"btn small",type:"button",onclick:()=>{b.status="done";b.finished=today();if(b.pages)b.page=b.pages;save();renderAll();showShelfNote(b,null);$("shelfnote").scrollIntoView({behavior:"smooth",block:"center"})}},"Finished it")),
       (b.lines||[]).length?el("ul",{class:"quotes"},b.lines.map(l=>el("li",null,l.text,l.page?el("span",null,"p. "+l.page):null))):null,
       el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},el("div",{style:"flex:1 1 220px;min-width:0"},qt),qp,
         el("button",{class:"btn small",type:"button",onclick:()=>{const t=qt.value.trim();if(!t)return;(b.lines=b.lines||[]).push({text:t.slice(0,280),page:qp.value||""});save();renderReading()}},"Save line")));
@@ -833,8 +893,143 @@ function showShelfNote(b,q){
   const n=el("div",{class:"book",id:"shelfnote"},el("div",{class:"tt"},b.title),b.author?el("div",{class:"au"},b.author):null,
     el("div",{class:"mono"},b.finished?"Finished "+new Date(b.finished+"T12:00").toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"}):"Finished"),
     q?el("ul",{class:"quotes"},el("li",null,q.text,q.page?el("span",null,"p. "+q.page):null)):el("p",{class:"sub"},"No saved lines from this one."),
+    el("div",{class:"fgroup"},el("span",{class:"mono"},"How was it? This tunes your suggestions"),
+      el("div",{class:"seg",role:"group","aria-label":"Rate this book"},BOOK_RATES.map(([v,l])=>el("button",{type:"button","aria-pressed":String(b.rating===v),onclick:e=>{b.rating=b.rating===v?"":v;save();[...e.currentTarget.parentNode.children].forEach((x,i)=>x.setAttribute("aria-pressed",String(BOOK_RATES[i][0]===b.rating)))}},l)))),
     el("div",null,el("button",{class:"btn small",type:"button",onclick:()=>{b.status="reading";save();renderAll()}},"Move back to nightstand")));
   $("bookshelf").after(n);
+}
+
+// ---------- READING: book finder ----------
+// Claude suggests five books from your taste: genres you picked, how you rated what you finished,
+// what you said yes to and what you passed on. Without Claude, a small built-in list stands in.
+const BOOK_RATES=[["loved","Loved it"],["liked","Liked it"],["meh","Not for me"]];
+const GENRES=[["thriller","Thriller"],["action","Action"],["romance","Romance"],["antihero","Anti-heroes"],["romantasy","Romantasy"],["darkfantasy","Dark fantasy"],["mystery","Mystery"],["scifi","Sci-fi"]];
+const LOCAL_BOOKS=[
+  ["The Silent Patient","Alex Michaelides","","A painter shoots her husband and never speaks again. Her therapist is determined to find out why.",["thriller","mystery"]],
+  ["Gone Girl","Gillian Flynn","","A wife vanishes on their anniversary, and nobody in this marriage is who they seem.",["thriller","antihero"]],
+  ["The Housemaid","Freida McFadden","The Housemaid","A live-in maid with a past takes a job with a family whose secrets are darker than hers.",["thriller"]],
+  ["Killing Floor","Lee Child","Jack Reacher","A drifter and ex-military cop gets arrested in a small Georgia town, and the town regrets it.",["action","thriller"]],
+  ["I Am Pilgrim","Terry Hayes","","A retired intelligence agent hunts a lone terrorist across half the world.",["action","thriller"]],
+  ["The Bourne Identity","Robert Ludlum","Jason Bourne","A man is pulled from the sea with no memory and a bank account number under his skin.",["action","thriller"]],
+  ["Darkly Dreaming Dexter","Jeff Lindsay","Dexter","A blood-spatter analyst who's also a serial killer, with a very strict code.",["antihero","thriller"]],
+  ["You","Caroline Kepnes","You","A charming bookstore clerk narrates his obsession with a customer, and he's very persuasive.",["antihero","thriller"]],
+  ["Vicious","V.E. Schwab","Villains","Two college friends give themselves powers and become sworn enemies. Neither one is the good guy.",["antihero","action","scifi"]],
+  ["Six of Crows","Leigh Bardugo","Six of Crows","A crew of criminals takes on an impossible heist for a fortune.",["antihero","action","darkfantasy"]],
+  ["The Cruel Prince","Holly Black","The Folk of the Air","A mortal girl raised in the faerie court schemes her way toward power, and toward a cruel prince.",["antihero","romantasy","darkfantasy"]],
+  ["Fourth Wing","Rebecca Yarros","The Empyrean","A war college for dragon riders, where cadets die and enemies get very close.",["romantasy","romance","action"]],
+  ["A Court of Thorns and Roses","Sarah J. Maas","A Court of Thorns and Roses","A huntress kills a wolf in the woods and is dragged into a faerie lord's court as payment.",["romantasy","romance"]],
+  ["Throne of Glass","Sarah J. Maas","Throne of Glass","A young assassin fights her way out of a prison mine by competing to become the king's champion.",["antihero","action","romantasy"]],
+  ["Red Rising","Pierce Brown","Red Rising","A miner infiltrates the ruling caste of a brutal future society to tear it down from inside.",["action","scifi"]],
+  ["Mistborn: The Final Empire","Brandon Sanderson","Mistborn","A street thief joins a crew planning to overthrow an immortal emperor.",["action","darkfantasy"]],
+  ["Ninth House","Leigh Bardugo","Alex Stern","A survivor who can see ghosts polices the secret societies at Yale.",["darkfantasy","mystery","antihero"]],
+  ["The Bridge Kingdom","Danielle L. Jensen","The Bridge Kingdom","A princess trained as a spy marries the enemy king she's been sent to destroy.",["romantasy","romance","antihero"]],
+  ["Kingdom of the Wicked","Kerri Maniscalco","Kingdom of the Wicked","A witch summons a prince of hell to avenge her murdered twin.",["romantasy","romance","antihero"]],
+  ["Twisted Love","Ana Huang","Twisted","A cold, guarded man agrees to look after his best friend's sister.",["romance"]],
+  ["Things We Never Got Over","Lucy Score","Knockemout","A runaway bride lands in a small town with a very grumpy barber.",["romance"]],
+  ["The Love Hypothesis","Ali Hazelwood","","A grad student fake-dates the department's most intimidating professor.",["romance"]],
+  ["Powerless","Lauren Roberts","Powerless","An ordinary girl hiding among people with powers is thrown into deadly trials beside the prince.",["romantasy","romance","action"]],
+  ["The Girl with the Dragon Tattoo","Stieg Larsson","Millennium","A disgraced journalist and a ferocious hacker dig into a decades-old disappearance.",["thriller","mystery","antihero"]],
+  ["The Thursday Murder Club","Richard Osman","Thursday Murder Club","Four retirees who meet to discuss cold cases get a fresh murder of their own.",["mystery"]],
+  ["The Woman in Cabin 10","Ruth Ware","","A travel journalist on a small luxury cruise sees a woman thrown overboard. Nobody is missing.",["thriller","mystery"]],
+  ["Dark Matter","Blake Crouch","","A physics teacher is kidnapped and wakes up in a life he didn't choose.",["thriller","scifi"]]
+];
+const normT=t=>(t||"").toLowerCase().replace(/^(the|a|an) /,"").replace(/[^a-z0-9]+/g," ").trim();
+function knownTitles(){return new Set(state.books.map(b=>normT(b.title)).concat(state.bookNo.map(b=>normT(b.title))))}
+function localSuggest(){
+  const want=new Set(state.bookPrefs.genres),known=knownTitles(),shown=new Set(state.bookSuggest.map(b=>normT(b.title)));
+  let pool=LOCAL_BOOKS.filter(b=>!known.has(normT(b[0]))&&!shown.has(normT(b[0]))&&(!state.bookPrefs.series||b[2]));
+  pool=pool.map(b=>({b,score:b[4].filter(g=>want.has(g)).length+Math.random()*0.9})).filter(x=>!want.size||x.score>=1).sort((a,b)=>b.score-a.score);
+  return pool.slice(0,5).map(({b})=>({title:b[0],author:b[1],series:b[2],pitch:b[3],why:""}));
+}
+function tasteProfile(){
+  const fmt=b=>b.title+(b.author?" by "+b.author:"");
+  const done=state.books.filter(b=>b.status==="done");
+  const by=r=>done.filter(b=>b.rating===r).map(fmt);
+  return {genres:state.bookPrefs.genres.map(g=>(GENRES.find(x=>x[0]===g)||[g,g])[1]),
+    loved:by("loved"),liked:by("liked"),meh:by("meh"),unrated:done.filter(b=>!b.rating).map(fmt),
+    queued:state.books.filter(b=>b.status!=="done").map(fmt),no:state.bookNo.map(fmt)};
+}
+let findCtl=null;
+async function runFinder(){
+  const btn=$("findGo"),st=$("findStatus");
+  const local=()=>{const list=localSuggest();state.bookSuggest=list;return list};
+  if(!sampleFn){const l=local();st.textContent=l.length?"From the built-in list. Fresher picks need \"Ask Claude\" turned on.":"You've been through the built-in list. Turn on \"Ask Claude\" for more.";save();renderFinder();return}
+  btn.disabled=true;st.textContent="Looking through the stacks…";
+  if(findCtl)findCtl.abort();findCtl=new AbortController();
+  const tp=tasteProfile(),L=a=>a.length?a.slice(0,40).join("; "):"none yet";
+  const prompt=`You recommend novels to one reader who reads for fun to recharge, mostly fiction.
+Genres they want right now: ${tp.genres.join(", ")||"anything in thriller, action, romance or anti-hero fiction"}.
+Books they loved: ${L(tp.loved)}
+Books they liked: ${L(tp.liked)}
+Books they finished and didn't care for: ${L(tp.meh)}
+Finished, not rated: ${L(tp.unrated)}
+Already reading or on their list (never suggest these): ${L(tp.queued)}
+Suggestions they turned down (never suggest these, and steer away from what they have in common): ${L(tp.no)}
+Suggest exactly 5 real, published novels you are confident exist, with the correct author. ${state.bookPrefs.series?"Every pick must be book one of a series with at least three books already published.":"Mix standalones with first books of series."} Favor books close to what they loved; vary authors.
+Reply with JSON only: an array of 5 objects with keys "title", "author", "series" (series name, or "" if standalone), "pitch" (one spoiler-free sentence), "why" (under 15 words: why it fits this reader).`;
+  try{
+    const out=await sampleFn.json(prompt,{modelTier:"quick",signal:findCtl.signal,cache:false});
+    const known=knownTitles();
+    const s=v=>typeof v==="string"?v.trim():"";
+    const list=(Array.isArray(out)?out:(out&&(out.books||out.suggestions))||[]).map(x=>x&&typeof x==="object"?{title:s(x.title).slice(0,100),author:s(x.author).slice(0,60),series:s(x.series).slice(0,60),pitch:s(x.pitch).slice(0,240),why:s(x.why).slice(0,120)}:null)
+      .filter(x=>x&&x.title&&!known.has(normT(x.title))).slice(0,5);
+    if(!list.length)throw {code:"empty"};
+    state.bookSuggest=list;st.textContent="";
+  }catch(err){
+    if(err&&err.code==="aborted")return;
+    local();
+    st.textContent=err&&err.code==="not_granted"?"Using the built-in list. Allow \"Ask Claude\" in the page's permissions for picks tuned to you.":err&&err.code==="rate_limited"?"Claude is busy, so these are from the built-in list. Try again in a bit.":"Couldn't reach Claude, so these are from the built-in list.";
+  }finally{btn.disabled=false}
+  save();renderFinder();
+}
+function answerSuggestion(x,yes){
+  state.bookSuggest=state.bookSuggest.filter(b=>b!==x);
+  if(yes){state.books.push({id:uid("b"),title:x.title,author:x.author,pages:0,page:0,status:"want",lines:[],finished:"",added:today(),series:x.series||""});toast("Added to Up next.")}
+  else{state.bookNo.unshift({title:x.title,author:x.author});state.bookNo=state.bookNo.slice(0,200);toast("Noted. Fewer like that.")}
+  save();renderAll();
+}
+function renderFinder(){
+  const p=state.bookPrefs,gs=new Set(p.genres);
+  $("genreTogs").replaceChildren(...GENRES.map(([k,l])=>el("button",{class:"tog",type:"button","aria-pressed":String(gs.has(k)),onclick:()=>{p.genres=gs.has(k)?p.genres.filter(x=>x!==k):p.genres.concat(k);save();renderFinder()}},l)));
+  $("seriesSeg").replaceChildren(...[[false,"Any book"],[true,"Series starters"]].map(([v,l])=>el("button",{type:"button","aria-pressed":String(!!p.series===v),onclick:()=>{p.series=v;save();renderFinder()}},l)));
+  const rated=state.books.filter(b=>b.rating).length;
+  $("finderCount").textContent=rated||state.bookNo.length?`${rated} rated · ${state.bookNo.length} passed`:"";
+  const box=$("suggestions");
+  if(!state.bookSuggest.length){box.replaceChildren();return}
+  box.replaceChildren(...state.bookSuggest.map(x=>el("div",{class:"sugg"},
+    el("div",null,el("div",{class:"tt"},x.title),el("div",{class:"au"},[x.author?"by "+x.author:"",x.series?"Book 1 of "+x.series:"Standalone"].filter(Boolean).join(" · "))),
+    x.pitch?el("p",{class:"sub",style:"margin:0"},x.pitch):null,
+    x.why?el("div",{class:"why"},x.why):null,
+    el("div",{class:"acts"},
+      el("button",{class:"btn primary small",type:"button",onclick:()=>answerSuggestion(x,true)},"Interested"),
+      el("button",{class:"btn small",type:"button",onclick:()=>answerSuggestion(x,false)},"Not for me")))));
+}
+function openFinder(series){
+  if(series){state.bookPrefs.series=true;save()}
+  renderFinder();go("reading");setTimeout(()=>$("finder").scrollIntoView({behavior:"smooth"}),60);
+}
+
+// ---------- TODAY: free time ----------
+// Whatever the afternoon actually went to. Counts toward the week and shows up in the scene.
+function renderFreeTime(){
+  const td=today(),logged=new Set(state.journal.filter(j=>j.free&&j.date===td).map(j=>j.id));
+  $("ft-chips").replaceChildren(...state.freeTypes.map(f=>{
+    const b=el("button",{class:"ftchip",type:"button","aria-pressed":String(logged.has("ft-"+f.id)),onclick:()=>toggleFree(f)},f.label);
+    b.style.setProperty("--cat",`var(${(CATS[f.cat]||CATS.nest).color})`);return b}));
+  const mine=state.freeTypes.filter(f=>f.custom);
+  $("ft-custom").replaceChildren(...mine.map(f=>el("div",{class:"row-card"},el("div",null,el("div",{class:"need"},f.label),el("div",{class:"unl"},"Counts as "+(CATS[f.cat]||CATS.nest).label)),
+    el("button",{class:"btn small",type:"button",onclick:()=>{state.freeTypes=state.freeTypes.filter(x=>x!==f);save();renderFreeTime()}},"Remove"))));
+}
+function toggleFree(f){
+  const id="ft-"+f.id,td=today();
+  const i=state.journal.findIndex(j=>j.free&&j.id===id&&j.date===td);
+  if(i>=0){state.journal.splice(i,1);save();renderAll();toast("Took that off today.");return}
+  const before=weekCount(0);
+  state.journal.unshift({id,t:f.label,cat:f.cat,date:td,note:"",free:true});
+  state.journal=state.journal.slice(0,400);
+  const after=weekCount(0);
+  save();renderAll();
+  toast(after>before&&after===state.weekGoal?"That's "+after+" this week. Rhythm kept.":after>before?"Logged. That afternoon counts.":"Logged. It's in the scene too.");
 }
 
 // ---------- RHYTHM ----------
@@ -911,6 +1106,7 @@ function renderCustom(){
 }
 function renderStatic(){
   const sel=$("a-cat");if(!sel.options.length)Object.entries(CATS).forEach(([k,v])=>sel.append(el("option",{value:k},v.label)));
+  const fc=$("ft-cat");if(!fc.options.length)Object.entries(CATS).forEach(([k,v])=>fc.append(el("option",{value:k},v.label)));
   const st=$("st-type");if(!st.options.length)SET_TYPES.forEach(t=>st.append(el("option",{value:t},t)));
   const box=$("a-needs");if(!box.childElementCount)SUPPLIES.forEach(([k,l])=>box.append(el("button",{class:"tog",type:"button","data-k":k,"aria-pressed":"false",onclick:e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true")}},l)));
 }
@@ -921,7 +1117,7 @@ function renderHeader(){
   const h=d.getHours();
   $("greet").textContent=h<12?"Morning's for work. Here's the small adventure waiting for this afternoon.":h<18?"Here's your afternoon. One small adventure, and you already have everything it needs.":"Evening's for the family. This one keeps till tomorrow afternoon.";
 }
-function renderAll(){renderHeader();renderRhythm();renderFilters();renderCard();renderSparks();renderSettings();renderReading();renderJournal();renderShelf();renderAlmost();renderCustom();renderStatic()}
+function renderAll(){renderHeader();renderRhythm();renderFilters();renderCard();renderFreeTime();renderSparks();renderSettings();renderReading();renderFinder();renderJournal();renderShelf();renderAlmost();renderCustom();renderStatic()}
 
 // ---------- forms ----------
 $("addform").addEventListener("submit",e=>{
@@ -947,6 +1143,12 @@ $("bookform").addEventListener("submit",e=>{
   if(!state.current)draw();save();renderAll();
 });
 $("sparkform").addEventListener("submit",runSparks);
+$("findGo").addEventListener("click",runFinder);
+$("ftform").addEventListener("submit",e=>{
+  e.preventDefault();const t=$("ft-label").value.trim();if(!t)return;
+  const f={id:uid("x"),label:t.slice(0,30),cat:$("ft-cat").value,custom:true};
+  state.freeTypes.push(f);e.target.reset();$("ftbox").open=false;toggleFree(f);
+});
 
 // ---------- backup ----------
 const DEFAULTS=JSON.parse(JSON.stringify(state));
@@ -1536,17 +1738,57 @@ const CABIN_DRAW={
   }
 };
 
+// Games by the fire: a controller and a bowl of popcorn on the rug.
+CABIN_DRAW.play={
+  spot(c){const {k,floorY}=c,W=scene.W,H=scene.H,rx=W*0.52,ry=floorY+(H-floorY)*0.55,rw=Math.min(W*0.3,300*k),rh=(H-floorY)*0.38;return {x:rx-rw*0.4,y:ry-rh*0.42,k:k*1.5}},
+  solid(g,t,c,z){const {x,y,k}=this.spot(c),u=k*z;
+    g.fillStyle="rgba(20,10,6,.3)";g.beginPath();g.ellipse(x,y+5*u,14*u,2.6*u,0,0,6.283);g.fill();
+    // controller
+    g.fillStyle="rgb(46,48,58)";g.beginPath();g.ellipse(x-6*u,y+1*u,5.5*u,4.6*u,0.3,0,6.283);g.ellipse(x+6*u,y+1*u,5.5*u,4.6*u,-0.3,0,6.283);g.fill();
+    RR(g,x-8*u,y-3.6*u,16*u,6*u,2.6*u);g.fill();
+    g.fillStyle="rgb(96,100,112)";g.beginPath();g.arc(x-5*u,y,1.6*u,0,6.283);g.arc(x+3*u,y+2*u,1.6*u,0,6.283);g.fill();
+    [[x+6.5*u,y-1.8*u,"rgb(214,92,86)"],[x+8.4*u,y,"rgb(96,156,214)"],[x+4.6*u,y,"rgb(232,190,80)"],[x+6.5*u,y+1.8*u,"rgb(110,180,110)"]].forEach(([a,b,col])=>{g.fillStyle=col;g.beginPath();g.arc(a,b,0.8*u,0,6.283);g.fill()});
+    // popcorn
+    const px=x+22*u;g.fillStyle="rgb(250,244,226)";for(const [dx,dy,r] of [[-4,-4,2.4],[0,-5.4,2.6],[4,-4,2.3],[-2,-3,2.2],[2.4,-2.6,2.2]]){g.beginPath();g.arc(px+dx*u,y+dy*u,r*u,0,6.283);g.fill()}
+    g.fillStyle="rgb(196,58,50)";g.beginPath();g.moveTo(px-7*u,y-3*u);g.lineTo(px+7*u,y-3*u);g.lineTo(px+5*u,y+4*u);g.lineTo(px-5*u,y+4*u);g.closePath();g.fill();
+    g.fillStyle="rgb(250,244,226)";g.fillRect(px-6.4*u,y-1*u,12.8*u,1.2*u);
+  },
+  glow(g,t,c,z,m,night){const {x,y,k}=this.spot(c),u=k*z;
+    g.fillStyle=`rgba(120,190,255,${0.55+0.35*Math.sin(t/700)})`;g.beginPath();g.arc(x,y-2.4*u,0.9*u,0,6.283);g.fill();
+    if(night>0.1){const r=g.createRadialGradient(x,y-2*u,0,x,y-2*u,10*u);r.addColorStop(0,`rgba(120,190,255,${0.35*night})`);r.addColorStop(1,"rgba(120,190,255,0)");g.fillStyle=r;g.fillRect(x-10*u,y-12*u,20*u,20*u)}
+  }
+};
+// Soup on the hearth: a cast-iron pot by the fire, steaming.
+CABIN_DRAW.cook={
+  spot(c){const {k,fx,fw,floorY}=c;return {x:fx+fw*0.88,y:floorY,k:k*1.35}},
+  solid(g,t,c,z){const {x,y,k}=this.spot(c),u=k*z;
+    g.fillStyle="rgba(20,10,6,.35)";g.beginPath();g.ellipse(x,y+1*u,15*u,2.6*u,0,0,6.283);g.fill();
+    g.fillStyle="rgb(38,36,38)";RR(g,x-12*u,y-15*u,24*u,15*u,5*u);g.fill();
+    g.fillRect(x-14.5*u,y-13*u,3*u,3*u);g.fillRect(x+11.5*u,y-13*u,3*u,3*u);
+    g.fillStyle="rgb(54,52,56)";g.beginPath();g.ellipse(x,y-15*u,13*u,3*u,0,Math.PI,0);g.fill();g.fillRect(x-2.5*u,y-20*u,5*u,2.4*u);
+    g.fillStyle="rgba(255,255,255,.12)";g.fillRect(x-9*u,y-11*u,2*u,7*u);
+    // wooden spoon leaning on the pot
+    g.strokeStyle="rgb(196,150,98)";g.lineWidth=1.6*u;g.lineCap="round";g.beginPath();g.moveTo(x+8*u,y-16*u);g.lineTo(x+18*u,y-30*u);g.stroke();g.lineCap="butt";
+    g.fillStyle="rgb(196,150,98)";g.beginPath();g.ellipse(x+7*u,y-14.5*u,2*u,3*u,0.6,0,6.283);g.fill();
+  },
+  glow(g,t,c,z,m,night){const {x,y,k}=this.spot(c),u=k*z;
+    for(let i=0;i<4;i++){const f=((t/2000)+i/4)%1;g.fillStyle=`rgba(245,240,235,${0.34*(1-f)})`;g.beginPath();
+      g.arc(x-3*u+Math.sin(f*6+i)*4*u+f*5*u,y-22*u-f*34*u,(2.4+f*6)*u,0,6.283);g.fill()}
+  }
+};
+
 // ---------- the scene remembers ----------
 // What you've spent your afternoons on lately shows up on the lakeshore.
 // Last 30 days of the journal, weighted by each idea's length and how recent it was.
-// Preview any scene with ?scene=read (or make, wander, learn, nest, dream, all).
+// Preview any scene with ?scene=read (or make, wander, learn, nest, dream, play, cook, all).
 const MOOD_LINES={read:"Lately: a lot of reading by the fire",make:"Lately: making things for you",wander:"Lately: plenty of fresh air",
-  learn:"Lately: learning something new",nest:"Lately: making the house yours",dream:"Lately: dreaming up summer"};
+  learn:"Lately: learning something new",nest:"Lately: making the house yours",dream:"Lately: dreaming up summer",
+  play:"Lately: a few good hours of games",cook:"Lately: something good cooking"};
 const MOOD_SEASON={
-  cabin:{read:"Lately: curled up with a good book",make:"Lately: making ornaments by the fire",wander:"Lately: boots by the door, plenty of fresh air",learn:"Lately: stargazing and learning something new",nest:"Lately: trimming the tree",dream:"Lately: dreaming up summer and the year ahead"},
+  cabin:{read:"Lately: curled up with a good book",make:"Lately: making ornaments by the fire",wander:"Lately: boots by the door, plenty of fresh air",learn:"Lately: stargazing and learning something new",nest:"Lately: trimming the tree",dream:"Lately: dreaming up summer and the year ahead",play:"Lately: games by the fire",cook:"Lately: soup on the hearth"},
   spring:{read:"Lately: picnics and a good book",make:"Lately: making things in the sunshine",wander:"Lately: out on the bike, plenty of fresh air",learn:"Lately: learning something new, with the birds",nest:"Lately: planting tulips",dream:"Lately: dreaming big"},
-  lake:{read:"Lately: reading on the dock",make:"Lately: making things in the sunshine",wander:"Lately: out on the water, plenty of fresh air",learn:"Lately: learning something new, with the loons",nest:"Lately: making the lake feel like home",dream:"Lately: dreaming of the next paddle"},
-  fall:{read:"Lately: cozy by the fire pit with a good book",make:"Lately: carving and making things",wander:"Lately: crunching through the leaves",learn:"Lately: learning something new, with the owls",nest:"Lately: pumpkins and hay bales",dream:"Lately: dreaming big"}
+  lake:{read:"Lately: reading on the dock",make:"Lately: making things in the sunshine",wander:"Lately: out on the water, plenty of fresh air",learn:"Lately: learning something new, with the loons",nest:"Lately: making the lake feel like home",dream:"Lately: dreaming of the next paddle",cook:"Lately: dinner on the grill"},
+  fall:{read:"Lately: cozy by the fire pit with a good book",make:"Lately: carving and making things",wander:"Lately: crunching through the leaves",learn:"Lately: learning something new, with the owls",nest:"Lately: pumpkins and hay bales",dream:"Lately: dreaming big",cook:"Lately: chili weather"}
 };
 const FLAGS=["#E3A73F","#6DB2BE","#93C06A","#D98C72","#B79BCB","#8FA9DD"];
 function computeMood(){
@@ -2016,6 +2258,50 @@ const FALL_DRAW={
     if(glow>0.3){const fy=y+R*1.15,r=g.createRadialGradient(x,fy,0,x,fy,9*k);r.addColorStop(0,`rgba(255,180,80,${0.7*glow*(0.6+0.4*Math.sin(t/200))})`);r.addColorStop(1,"rgba(255,180,80,0)");g.fillStyle=r;g.fillRect(x-9*k,fy-9*k,18*k,18*k)}
   }
 };
+// Play and Cook props, shared by the outdoor scenes. D lights a color for the hour.
+function propHandheld(g,t,k,glow,D,x,y){
+  // a folded plaid blanket
+  g.fillStyle=D([62,104,140]);g.beginPath();g.moveTo(x-18*k,y);g.lineTo(x+18*k,y);g.lineTo(x+14*k,y-5*k);g.lineTo(x-14*k,y-5*k);g.closePath();g.fill();
+  g.strokeStyle=D([236,226,204],0.55);g.lineWidth=0.9*k;for(const f of [-0.5,0,0.5]){g.beginPath();g.moveTo(x+f*34*k,y);g.lineTo(x+f*27*k,y-5*k);g.stroke()}
+  g.beginPath();g.moveTo(x-16*k,y-2.5*k);g.lineTo(x+16*k,y-2.5*k);g.stroke();
+  // a handheld game, screen on
+  const bx=x-10*k,by=y-15*k;
+  if(glow>0.15){const r=g.createRadialGradient(x,by+4*k,0,x,by+4*k,26*k);r.addColorStop(0,`rgba(130,200,255,${0.35*glow})`);r.addColorStop(1,"rgba(130,200,255,0)");g.fillStyle=r;g.fillRect(x-26*k,by-22*k,52*k,52*k)}
+  g.fillStyle=D([44,46,56]);RR(g,bx,by,20*k,10*k,3.5*k);g.fill();
+  g.fillStyle=`rgba(150,215,255,${0.75+0.25*glow})`;g.fillRect(bx+5*k,by+1.8*k,10*k,6.4*k);
+  const px=bx+6*k+((t/400)%1)*7*k;g.fillStyle="rgba(255,226,120,.95)";g.fillRect(px,by+5.4*k,1.6*k,1.6*k);
+  g.fillStyle="rgba(120,200,120,.9)";g.fillRect(bx+5*k,by+7.2*k,10*k,1*k);
+  g.fillStyle=D([210,90,90]);g.beginPath();g.arc(bx+17.4*k,by+4*k,0.9*k,0,6.283);g.fill();
+  g.fillStyle=D([90,150,210]);g.beginPath();g.arc(bx+16.2*k,by+6.2*k,0.9*k,0,6.283);g.fill();
+  g.fillStyle=D([150,150,160]);g.fillRect(bx+1.6*k,by+4.4*k,2.4*k,0.8*k);g.fillRect(bx+2.4*k,by+3.6*k,0.8*k,2.4*k);
+  // a mug beside it
+  g.fillStyle=D([214,120,72]);RR(g,x+9*k,y-11*k,5*k,6*k,1*k);g.fill();
+  g.strokeStyle=D([214,120,72]);g.lineWidth=1*k;g.beginPath();g.arc(x+14.4*k,y-8*k,1.6*k,-1.4,1.4);g.stroke();
+}
+function propGrill(g,t,k,glow,D,x,y){
+  // smoke
+  for(let i=0;i<4;i++){const f=((t/2200)+i/4)%1;g.fillStyle=`rgba(232,232,236,${0.32*(1-f)})`;g.beginPath();
+    g.arc(x+Math.sin(f*5+i)*4*k+f*6*k,y-26*k-f*36*k,(2.5+f*6)*k,0,6.283);g.fill()}
+  // legs
+  g.strokeStyle=D([46,46,50]);g.lineWidth=1.4*k;g.beginPath();
+  g.moveTo(x-6*k,y-12*k);g.lineTo(x-9*k,y);g.moveTo(x+6*k,y-12*k);g.lineTo(x+9*k,y);g.moveTo(x,y-11*k);g.lineTo(x,y);g.stroke();
+  // bowl and lid, lid propped open a crack
+  g.fillStyle=D([48,48,54]);g.beginPath();g.ellipse(x,y-17*k,10*k,7*k,0,0,Math.PI);g.closePath();g.fill();
+  if(glow>0.1){g.fillStyle=`rgba(255,140,60,${0.5+0.4*glow*(0.7+0.3*Math.sin(t/160))})`;g.fillRect(x-8*k,y-18.5*k,16*k,1.6*k)}
+  g.save();g.translate(x-10*k,y-18*k);g.rotate(-0.22);g.fillStyle=D([58,58,66]);g.beginPath();g.ellipse(10*k,0,10*k,7*k,0,Math.PI,0);g.closePath();g.fill();
+  g.fillStyle=D([150,150,158]);g.fillRect(9*k,-8.6*k,2*k,2*k);g.restore();
+  g.fillStyle=D([120,120,128]);g.fillRect(x-1*k,y-11*k,2*k,1.4*k);
+  if(glow>0.3){const r=g.createRadialGradient(x,y-18*k,0,x,y-18*k,20*k);r.addColorStop(0,`rgba(255,160,70,${0.35*glow})`);r.addColorStop(1,"rgba(255,160,70,0)");g.fillStyle=r;g.fillRect(x-20*k,y-38*k,40*k,40*k)}
+}
+const OUT_SPOT={spring:{play:0.43,cook:0.765},fall:{play:0.41,cook:0.75},lake:{play:0.165,cook:0.345},plain:{play:0.45,cook:0.62}};
+function outProp(which){return function(g,t,k,glow,D,L,W,H,m,dk){
+  const spot=OUT_SPOT[scene.kind]||OUT_SPOT.plain,x=W*spot[which];
+  const y=scene.kind==="lake"&&dk?dk.dy-5*k:groundAt(x,L);
+  (which==="play"?propHandheld:propGrill)(g,t,k,glow,D,x,y);
+}}
+for(const set of [SPRING_DRAW,FALL_DRAW,LAKE_DRAW]){set.play=outProp("play");set.cook=outProp("cook")}
+MOOD_DRAW.play=(g,t,k,glow,sil,L,W,H,m)=>outProp("play")(g,t,k,glow,(c,a)=>rgb(mix(c,sil,0.55),a),L,W,H,m);
+MOOD_DRAW.cook=(g,t,k,glow,sil,L,W,H,m)=>outProp("cook")(g,t,k,glow,(c,a)=>rgb(mix(c,sil,0.55),a),L,W,H,m);
 function paintMood(g,time,s,p,L){
   const m=scene.mood;if(!m)return;
   const {W,H}=scene,k0=H/470,t=reduceMotion?0:time;
@@ -2061,6 +2347,9 @@ let toastT;function toast(t){const el2=$("toast");el2.textContent=t;el2.classLis
 loadLocal();
 if(!state.ratings||typeof state.ratings!=="object"||Array.isArray(state.ratings))state.ratings={};
 if(!GOALS.includes(state.weekGoal))state.weekGoal=3;
+if(!Array.isArray(state.freeTypes))state.freeTypes=JSON.parse(JSON.stringify(DEFAULTS.freeTypes));
+if(!state.bookPrefs||!Array.isArray(state.bookPrefs.genres))state.bookPrefs=JSON.parse(JSON.stringify(DEFAULTS.bookPrefs));
+if(!Array.isArray(state.bookNo))state.bookNo=[];if(!Array.isArray(state.bookSuggest))state.bookSuggest=[];
 if(!state.current||state.current.date!==today()||!findIdea(state.current.id)||(!state.current.started&&!enoughLight(findIdea(state.current.id))))draw();
 route();renderAll();topo();dealCard();
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(topo,200)});
