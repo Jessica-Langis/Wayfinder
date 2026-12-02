@@ -124,6 +124,8 @@ nav.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)
 .seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface);gap:2px;width:fit-content;max-width:100%}
 .seg button{border:0;background:transparent;color:var(--ink);padding:6px 13px;border-radius:999px;font-family:var(--f-display);font-weight:600;font-size:14px}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg.surprise{font-family:var(--f-display);font-weight:600;font-size:14px;color:var(--ink);padding:9px 14px;cursor:pointer}
+.wxnote{font-size:14px;color:var(--muted)}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 2px 0 var(--line),0 24px 50px -30px rgba(0,0,0,.55);transform-origin:50% 100%}
 .card.deal{animation:deal .55s cubic-bezier(.2,.9,.25,1.15)}
@@ -163,7 +165,7 @@ nav.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)
 .status{padding:0 20px 4px;font-family:var(--f-mono);font-size:12px;color:var(--accent);letter-spacing:.04em}
 .lognote{display:grid;gap:10px;padding:0 20px 20px}
 label.f{display:grid;gap:4px;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-input[type=text],input[type=number],input[type=search],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;box-sizing:border-box;font-family:var(--f-body);text-transform:none;letter-spacing:0}
+input[type=text],input[type=number],input[type=search],input[type=date],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;box-sizing:border-box;font-family:var(--f-body);text-transform:none;letter-spacing:0}
 textarea{min-height:80px;resize:vertical}
 .empty{padding:28px 20px;color:var(--muted)}
 .skipnote{font-size:14px;color:var(--muted);padding:0 20px 16px;margin:0}
@@ -206,6 +208,24 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
 .grid2 > *,.grid3 > *{min-width:0}
 .foot{color:var(--muted);font-size:13px;font-family:var(--f-mono)}
 .rc-wrap{display:flex;justify-content:center}
+.challenge{display:grid;gap:10px}.challenge .rt{font-family:var(--f-display);font-weight:700;font-size:19px}
+.cshelf{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:3px;padding:8px 10px 0;border-bottom:5px solid var(--c-nest);min-height:60px}
+.cslot{flex:1 1 0;min-width:3px;max-width:26px;border-radius:2px 2px 0 0;border:1.5px dashed var(--muted);opacity:.55;background:transparent;padding:0}
+.cslot.on{opacity:1;border:0;background:var(--spine);cursor:pointer;box-shadow:inset -2px 0 0 rgba(0,0,0,.18),inset 0 8px 0 -6px rgba(255,255,255,.35)}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--muted)}
+.ccrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.ccsw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.ccsw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.ccic{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px;cursor:pointer}
+.ccic svg{width:100%;height:100%}.ccic[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#greet.quote{font-style:italic}
+.fsum{display:none;width:100%;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--f-display);font-weight:600;font-size:15px;cursor:pointer}
+.fsum-a{color:var(--muted);font-weight:500}
+.compact .fsum{display:flex}.compact .filters{display:none}.compact.fopen .filters{display:flex}
+.compact .hero{height:clamp(300px,30vw,340px)}.compact #greet{display:none}.compact .hero h1{font-size:clamp(38px,8vw,56px)}
+@media (max-width:520px){.compact .hero{height:330px}}
+.petsw{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px;border:1px solid var(--line);vertical-align:-1px}
+#pet-coatrow{display:grid;gap:0}#pet-coatrow[hidden]{display:none}#pet-namerow[hidden]{display:none}
 #rc-card{width:100%;max-width:420px;height:auto;aspect-ratio:600/760;border-radius:6px;box-shadow:0 14px 34px -18px rgba(0,0,0,.55),0 2px 6px -2px rgba(0,0,0,.25);transform:rotate(-0.6deg);background:var(--surface)}
 .rc-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .rc-bar .btn:disabled{opacity:.4;cursor:default}
@@ -304,9 +324,12 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
 
   <!-- TODAY -->
   <div class="view" id="v-today">
-    <div class="filters">
+    <button class="fsum" id="fsum" type="button" aria-controls="filters"><span id="fsum-t"></span><span class="fsum-a">Adjust</span></button>
+    <div class="filters" id="filters">
       <div class="fgroup"><span class="mono">Time I have</span><div class="seg" id="f-time" role="group" aria-label="Time available"></div></div>
       <div class="fgroup"><span class="mono">Where</span><div class="seg" id="f-where" role="group" aria-label="Where"></div></div>
+      <div class="fgroup"><span class="mono">Energy</span><div class="seg" id="f-energy" role="group" aria-label="Energy today"></div></div>
+      <div class="fgroup"><span class="mono">Feeling lucky</span><button class="seg surprise" type="button" id="surprise">Surprise me</button></div>
       <div class="fgroup"><span class="mono">This week</span><a class="seg weekmini" id="weekmini" href="#journal"></a></div>
     </div>
     <a class="rcnudge" id="rc-nudge" href="#journal" hidden></a>
@@ -384,8 +407,13 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
       <div class="nightstand" id="nightstand"></div>
     </section>
     <section class="panel">
+      <div class="head"><h2>This year's shelf</h2><span class="mono">Reading challenge</span></div>
+      <div class="challenge" id="challenge"></div>
+    </section>
+    <section class="panel">
       <div class="head"><h2>The shelf</h2><span class="mono" id="shelfCount"></span></div>
       <div class="bookshelf" id="bookshelf" aria-label="Finished books"></div>
+      <label class="chk"><input type="checkbox" id="heroLines"> Show one of my saved lines up top every other day</label>
     </section>
     <section class="panel" id="finder">
       <div class="head"><h2>Find your next book</h2><span class="mono" id="finderCount"></span></div>
@@ -469,6 +497,41 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
         </form>
       </details>
       <div class="journal" id="customList"></div>
+    </section>
+    <section class="panel" id="yours">
+      <div class="head"><h2>Make it yours</h2><span class="mono">How it talks and looks</span></div>
+      <div class="fgroup"><span class="mono">Greeting</span><div class="seg" id="tone-seg" role="group" aria-label="Greeting tone"></div><p class="sub" id="tone-sample"></p></div>
+      <div class="fgroup"><span class="mono">Compact Today</span><div class="seg" id="compact-seg" role="group" aria-label="Compact view"></div><p class="sub">A shorter top and tucked-away filters, so today's card comes first. Auto turns it on when you open Wayfinder from your home screen.</p></div>
+    </section>
+    <section class="panel" id="places">
+      <div class="head"><h2>Your places</h2><span class="mono">Shows up on outdoor cards</span></div>
+      <p class="sub">Favorite trails, lakes, parks and spots. Outdoor ideas will suggest one by name, matched to the idea when they can.</p>
+      <form class="form" id="pl-form" style="padding:0">
+        <div class="grid2">
+          <label class="f" for="pl-name">Place<input type="text" id="pl-name" required maxlength="50" placeholder="Rainbow Falls trail"></label>
+          <label class="f" for="pl-kind">Kind<select id="pl-kind"></select></label>
+        </div>
+        <div><button class="btn primary" type="submit">Add place</button></div>
+      </form>
+      <div class="rows" id="pl-list"></div>
+    </section>
+    <section class="panel" id="cats">
+      <div class="head"><h2>Your own categories</h2><span class="mono">With a sign in the scene</span></div>
+      <p class="sub">Add a kind of afternoon that's yours, like Garden, Music or Photos. Use it for your own ideas and free-time chips, and it gets a little sign in the scene when it's a big part of your month.</p>
+      <form class="form" id="cc-form" style="padding:0">
+        <label class="f" for="cc-name">Name<input type="text" id="cc-name" required maxlength="20" placeholder="Garden"></label>
+        <div><span class="mono">Color</span><div class="ccrow" id="cc-colors" role="group" aria-label="Color"></div></div>
+        <div><span class="mono">Icon</span><div class="ccrow" id="cc-icons" role="group" aria-label="Icon"></div></div>
+        <div><button class="btn primary" type="submit">Add category</button></div>
+      </form>
+      <div class="rows" id="cc-list"></div>
+    </section>
+    <section class="panel" id="petpanel">
+      <div class="head"><h2>A pet in the scene</h2><span class="mono">Keeps you company</span></div>
+      <p class="sub">It naps by the fire in winter, lounges in the meadow, sits on the dock in summer, and curls up asleep after dark. A fox stays wild: in winter it waits in the snow outside the window. Tap your pet to say hi.</p>
+      <div class="seg" id="pet-kind" role="group" aria-label="Pet"></div>
+      <div id="pet-coatrow" hidden><span class="mono">Coat</span><div class="seg" id="pet-coat" role="group" aria-label="Coat" style="margin-top:6px"></div></div>
+      <label class="f" id="pet-namerow" for="pet-name" hidden>Name (optional)<input type="text" id="pet-name" maxlength="24" placeholder="Maple"></label>
     </section>
     <section class="panel" id="bdpanel">
       <div class="head"><h2>Special days</h2><span class="mono">In the scene</span></div>
@@ -603,7 +666,7 @@ const WHERES=[["any","Either"],["home","Stay in"],["out","Get out"]];
 const SPINE_COLORS=["#5B7B4A","#8C4F3A","#3E6273","#9A7424","#6C527F","#47604F","#7E5D44","#4B5D8A"];
 
 // ---------- state ----------
-let state={birthday:"",recapSeen:"",shelf:DEFAULT_SHELF.slice(),journal:[],custom:[],current:null,time:180,where:"any",skips:0,skipDay:"",books:[],settings:[],sparks:[],ratings:{},weekGoal:3,
+let state={readGoal:0,heroLines:true,places:[],customCats:[],tone:"cozy",compact:"auto",energy:{date:"",level:""},pet:{kind:"",coat:0,name:""},birthday:"",recapSeen:"",shelf:DEFAULT_SHELF.slice(),journal:[],custom:[],current:null,time:180,where:"any",skips:0,skipDay:"",books:[],settings:[],sparks:[],ratings:{},weekGoal:3,
   freeTypes:[{id:"games",label:"Video games",cat:"play"},{id:"chores",label:"Chores",cat:"nest"},{id:"reading",label:"Reading",cat:"read"},{id:"cooking",label:"Cooking",cat:"cook"},{id:"crafting",label:"Crafting",cat:"make"}],
   bookPrefs:{genres:["thriller","action","romance","antihero"],series:false},bookNo:[],bookSuggest:[]};
 const KEYS=Object.keys(state);
@@ -647,10 +710,23 @@ function enoughLight(i){
   if(i.sunset)return left>=20&&left<=150;
   return i.mins<=left+10;
 }
+// Energy for today: low leans short, cozy and at home; up for it leans long and outdoors.
+const ENERGY=[["low","Low"],["ok","Okay"],["up","Up for it"]];
+function energyNow(){const e=state.energy||{};return e.date===today()?e.level:""}
+function energyWeight(i){const e=energyNow();if(!e||e==="ok")return 1;let x=1;
+  if(e==="low"){if(i.mins>60)x*=0.25;else if(i.mins<=30)x*=1.8;if(i.where==="out")x*=0.5;if(["read","play","cook","nest"].includes(i.cat))x*=1.4;if(["wander","learn"].includes(i.cat))x*=0.7}
+  else{if(i.where==="out")x*=1.6;if(i.mins>=60)x*=1.4;if(["wander","make","dream"].includes(i.cat))x*=1.3;if(i.cat==="play")x*=0.7}
+  return x}
+// Weather: on a wet or wild day outdoor ideas sit out (unless you picked "Get out"); a fair, mild day nudges them up.
+function badWeather(){const w=scene.wx;if(!w)return null;
+  if(w.kind==="storm")return "Storms today";if(w.kind==="rain")return "Rain today";if(w.kind==="snow"&&w.heavy)return "Heavy snow today";
+  if(w.temp!=null&&w.temp<22)return "Bitter cold today";if(w.temp!=null&&w.temp>95)return "Scorching today";return null}
+function niceWeather(){const w=scene.wx;return !!w&&(w.kind==="clear"||w.kind==="partly")&&(w.temp==null||(w.temp>=55&&w.temp<=85))&&!w.wind}
 function eligible(){
   const shelf=owned();
   const recent=new Set(state.journal.filter(j=>daysAgo(j.date)<10).map(j=>j.id));
-  return allIdeas().filter(i=>i.needs.every(n=>shelf.has(n))&&i.mins<=state.time&&(state.where==="any"||i.where===state.where)&&!recent.has(i.id)&&inSeason(i)&&enoughLight(i));
+  const wet=badWeather()&&state.where!=="out";
+  return allIdeas().filter(i=>i.needs.every(n=>shelf.has(n))&&i.mins<=state.time&&(state.where==="any"||i.where===state.where)&&!recent.has(i.id)&&inSeason(i)&&enoughLight(i)&&!(wet&&i.where==="out"));
 }
 // Reading comes around most; the rest share evenly, with knitting kept small by its card count.
 const CAT_WEIGHT={read:3.2,wander:0.9,dream:0.8};
@@ -659,7 +735,7 @@ function draw(excludeId){
   if(!pool.length)pool=eligible();
   if(!pool.length){state.current=null;return}
   const lastCats=state.journal.slice(0,5).map(j=>j.cat);
-  const w=pool.map(i=>{let x=CAT_WEIGHT[i.cat]||1;x*=Math.pow(0.6,lastCats.filter(c=>c===i.cat).length);if(i.custom)x*=1.4;const fl=(state.ratings||{})[i.id];if(fl==="again")x*=1.7;else if(fl==="nope")x*=0.2;return x});
+  const w=pool.map(i=>{let x=CAT_WEIGHT[i.cat]||1;x*=Math.pow(0.6,lastCats.filter(c=>c===i.cat).length);if(i.custom)x*=1.4;x*=energyWeight(i);if(i.where==="out"&&niceWeather())x*=1.4;const fl=(state.ratings||{})[i.id];if(fl==="again")x*=1.7;else if(fl==="nope")x*=0.2;return x});
   let r=Math.random()*w.reduce((a,b)=>a+b,0),pick=pool[0];
   for(let k=0;k<pool.length;k++){r-=w[k];if(r<=0){pick=pool[k];break}}
   state.current={id:pick.id,date:today(),started:null};
@@ -676,6 +752,14 @@ const GLYPHS={
  cook:'<path d="M4 11h16v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 11h20M9 4.5c0 1.4 1 1.4 1 2.8M13.5 4.5c0 1.4 1 1.4 1 2.8"/>'
 };
 function glyph(cat){const sp=document.createElement("span");sp.style.display="inline-flex";sp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(GLYPHS[cat]||GLYPHS.dream)+'</svg>';return sp}
+// Surprise me: anything you have the things for, any length, in or out (weather and daylight permitting).
+function surprise(){
+  const shelf=owned(),recent=new Set(state.journal.filter(j=>daysAgo(j.date)<10).map(j=>j.id)),wet=badWeather(),cur=state.current&&state.current.id;
+  let pool=allIdeas().filter(i=>i.needs.every(n=>shelf.has(n))&&!recent.has(i.id)&&inSeason(i)&&enoughLight(i)&&i.id!==cur&&!(wet&&i.where==="out"));
+  if(!pool.length){toast("Nothing new to surprise you with right now.");return}
+  const pick=pool[Math.floor(Math.random()*pool.length)];state.current={id:pick.id,date:today(),started:null,surprise:true};save();renderAll();dealCard();
+  const cd=$("card");if(cd.scrollIntoView)cd.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});toast("Surprise! "+pick.t+".");
+}
 function dealCard(){const cd=$("card");if(reduceMotion)return;cd.classList.remove("deal");void cd.offsetWidth;cd.classList.add("deal")}
 
 // ---------- routing ----------
@@ -692,6 +776,7 @@ window.addEventListener("hashchange",route);
 // ---------- TODAY ----------
 function renderFilters(){
   $("f-time").replaceChildren(...TIMES.map(([v,l])=>el("button",{type:"button","aria-pressed":String(state.time===v),onclick:()=>{state.time=v;draw();save();renderAll();dealCard()}},l)));
+  $("f-energy").replaceChildren(...ENERGY.map(([v,l])=>el("button",{type:"button","aria-pressed":String(energyNow()===v),onclick:()=>{state.energy={date:today(),level:energyNow()===v?"":v};if(!(state.current&&state.current.started))draw();save();renderAll();dealCard()}},l)));
   $("f-where").replaceChildren(...WHERES.map(([v,l])=>el("button",{type:"button","aria-pressed":String(state.where===v),onclick:()=>{state.where=v;draw();save();renderAll();dealCard()}},l)));
 }
 function settingsFor(needs){
@@ -711,6 +796,11 @@ function renderCard(){
   }
   const c=CATS[cur.cat];card.style.setProperty("--cat",`var(${c.color})`);
   const extra=[];
+  const bw=badWeather();
+  if(bw&&cur.where==="out")extra.push(el("div",{class:"wxnote"},bw+" out there. Dress for it, or switch Where to Stay in."));
+  else if(bw&&state.where!=="out")extra.push(el("div",{class:"wxnote"},bw+", so outdoor ideas are sitting this one out."));
+  if(state.current.surprise)extra.push(el("div",{class:"wxnote"},"A surprise pick, outside your usual filters."));
+  const pl=placeFor(cur);if(pl)extra.push(el("div",null,el("strong",null,"One of your places: "),pl.name+" ("+pl.kind.toLowerCase()+")"));
   if(cur.pair)extra.push(el("div",null,el("strong",null,"Pairs well with: "),cur.pair));
   const sets=settingsFor(cur.needs);
   if(cur.needs.includes("htv")||cur.needs.includes("adh"))extra.push(el("div",null,el("strong",null,"Settings book: "),
@@ -756,6 +846,12 @@ function renderCard(){
   }
   card.replaceChildren(...kids);
 }
+// After logging, that category's decoration pops into the scene the next time the hero is on screen.
+function popScene(cat){scene.pop={cat,t0:null};popIfVisible()}
+function popIfVisible(){if(!scene.pop||scene.pop.t0!=null||document.hidden)return;const r=$("hero").getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)scene.pop.t0=performance.now()}
+function popScale(c){const pp=scene.pop;if(!pp||pp.cat!==c||pp.t0==null||reduceMotion)return 1;const a=(performance.now()-pp.t0)/900;if(a>=1){scene.pop=null;return 1}
+  const c1=1.70158,c3=c1+1;return Math.max(0.02,1+c3*Math.pow(a-1,3)+c1*Math.pow(a-1,2))}
+if(window.IntersectionObserver)new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)popIfVisible()},{threshold:0.4}).observe(document.getElementById("hero"));
 const FEELS=[["again","Again soon"],["fine","Fine"],["nope","Not for me"]];
 function logDone(note,bookId,page,feel){
   const cur=findIdea(state.current.id);if(!cur)return;
@@ -773,7 +869,7 @@ function logDone(note,bookId,page,feel){
     feel==="nope"?"Logged. That one will come around less.":
     feel==="again"?"Logged. You'll see that one again soon.":
     cur.cat==="wander"?"Logged. Fresh air counts.":cur.cat==="make"?"Logged. You made something for you.":"Logged. That afternoon was yours.");
-  setTimeout(()=>{cd.classList.remove("cheer");draw(cur.id);save();renderAll();dealCard()},reduceMotion?0:600);
+  setTimeout(()=>{cd.classList.remove("cheer");draw(cur.id);save();renderAll();popScene(cur.cat);dealCard()},reduceMotion?0:600);
 }
 
 // ---------- STUDIO: sparks ----------
@@ -1066,7 +1162,7 @@ function toggleFree(f){
   const i=state.journal.findIndex(j=>j.free&&j.id===id&&j.date===td);
   if(i>=0){state.journal.splice(i,1);save();renderAll();toast("Took that off today.");return}
   const before=weekCount(0);
-  state.journal.unshift({id,t:f.label,cat:f.cat,date:td,note:"",free:true});
+  state.journal.unshift({id,t:f.label,cat:f.cat,date:td,note:"",free:true});setTimeout(()=>popScene(f.cat),0);
   state.journal=state.journal.slice(0,400);
   const after=weekCount(0);
   save();renderAll();
@@ -1146,8 +1242,8 @@ function renderCustom(){
       el("div",null,el("button",{class:"btn small",type:"button",style:"margin-top:6px",onclick:()=>{state.custom=state.custom.filter(x=>x.id!==c.id);if(state.current&&state.current.id===c.id)draw();save();renderAll()}},"Remove"))))));
 }
 function renderStatic(){
-  const sel=$("a-cat");if(!sel.options.length)Object.entries(CATS).forEach(([k,v])=>sel.append(el("option",{value:k},v.label)));
-  const fc=$("ft-cat");if(!fc.options.length)Object.entries(CATS).forEach(([k,v])=>fc.append(el("option",{value:k},v.label)));
+  const vc=visibleCats();
+  for(const id of ["a-cat","ft-cat"]){const sel=$(id);if(sel.options.length!==vc.length){const keep=sel.value;sel.replaceChildren(...vc.map(([k,v])=>el("option",{value:k},v.label)));if(keep&&CATS[keep]&&!CATS[keep].hidden)sel.value=keep}}
   const st=$("st-type");if(!st.options.length)SET_TYPES.forEach(t=>st.append(el("option",{value:t},t)));
   const box=$("a-needs");if(!box.childElementCount)SUPPLIES.forEach(([k,l])=>box.append(el("button",{class:"tog",type:"button","data-k":k,"aria-pressed":"false",onclick:e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true")}},l)));
 }
@@ -1156,9 +1252,10 @@ function renderHeader(){
   $("today").textContent=d.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});
   computeMood();
   const h=d.getHours(),hd=holDate();scene.hol=holidaysOn(hd);scene.streak=streakDays();const hg=holidayGreeting(scene.hol,hd);
-  $("greet").textContent=hg?hg:h<12?"Morning's for work. Here's the small adventure waiting for this afternoon.":h<18?"Here's your afternoon. One small adventure, and you already have everything it needs.":"Evening's for the family. This one keeps till tomorrow afternoon.";
+  const hl=hg?null:heroLine(),gr=$("greet");gr.classList.toggle("quote",!!hl);
+  gr.textContent=hg?hg:hl?"“"+hl.t+"” — "+hl.b:toneGreeting(h);
 }
-function renderAll(){renderHeader();renderRhythm();renderFilters();renderCard();renderFreeTime();renderSparks();renderSettings();renderReading();renderFinder();renderJournal();renderShelf();renderAlmost();renderCustom();renderStatic();renderRecap();renderRecapNudge();renderBirthday()}
+function renderAll(){registerCustomCats();applyCompact();renderHeader();renderRhythm();renderFilters();renderCard();renderFreeTime();renderSparks();renderSettings();renderReading();renderFinder();renderJournal();renderShelf();renderAlmost();renderCustom();renderStatic();renderRecap();renderRecapNudge();renderBirthday();renderPetPanel();renderChallenge();renderPlaces();renderCustomCats();renderYours()}
 
 // ---------- forms ----------
 $("addform").addEventListener("submit",e=>{
@@ -1351,7 +1448,7 @@ function addBurst(kind,x,y,extra){
   const r=mulberry(Math.floor(performance.now())%100000),parts=[];
   const n={petal:22,leaf:20,spark:18,birds:5}[kind]||0;
   for(let i=0;i<n;i++)parts.push([r()*2-1,r()*2-1,r(),r()*6.28,Math.floor(r()*6)]);
-  scene.bursts.push(Object.assign({kind,x,y,t0:performance.now(),dur:{petal:2600,leaf:3000,spark:1600,ring:1800,star:1300,birds:4200,hoo:1700,pulse:1400}[kind]||1500,parts,seed:r()},extra||{}));
+  scene.bursts.push(Object.assign({kind,x,y,t0:performance.now(),dur:{petal:2600,leaf:3000,spark:1600,ring:1800,star:1300,birds:4200,hoo:1700,pulse:1400,hearts:1600}[kind]||1500,parts,seed:r()},extra||{}));
   if(scene.bursts.length>14)scene.bursts.shift();
 }
 function paintTapFx(g,time){
@@ -1380,6 +1477,8 @@ function paintTapFx(g,time){
         g.globalAlpha=fade;g.beginPath();g.moveTo(x-w,y-w*0.3*(1+f));g.quadraticCurveTo(x-w*0.4,y-w*0.45,x,y);g.quadraticCurveTo(x+w*0.4,y-w*0.45,x+w,y-w*0.3*(1+f));g.stroke()})}
     else if(b.kind==="hoo"){g.globalAlpha=fade;g.fillStyle="rgba(255,250,236,.95)";g.font=`italic 600 ${Math.round(14*ks)}px "Source Serif 4", Georgia, serif`;g.textAlign="center";
       g.fillText("hoo",b.x+6*ks,b.y-a*28*ks);if(a>0.35){g.globalAlpha=fade*Math.min(1,(a-0.35)/0.1);g.fillText("hoo",b.x+34*ks,b.y-6*ks-(a-0.35)*28*ks)}}
+    else if(b.kind==="hearts"){for(let i=0;i<3;i++){const f=a*1.3-i*0.15;if(f<=0||f>1)continue;const hx=b.x+(i-1)*9*ks+Math.sin(f*6+i)*3*ks,hy=b.y-f*36*ks,sz=(3.2+i*0.6)*ks;
+      g.globalAlpha=1-f;g.fillStyle="#E8607A";g.beginPath();g.moveTo(hx,hy+sz);g.bezierCurveTo(hx-sz*1.6,hy,hx-sz*0.9,hy-sz*1.1,hx,hy-sz*0.35);g.bezierCurveTo(hx+sz*0.9,hy-sz*1.1,hx+sz*1.6,hy,hx,hy+sz);g.fill()}}
     else if(b.kind==="pulse"){const r=b.r*(1+a*1.6),gr=g.createRadialGradient(b.x,b.y,b.r*0.6,b.x,b.y,r);
       gr.addColorStop(0,`rgba(255,236,180,${0.55*(1-a)})`);gr.addColorStop(1,"rgba(255,236,180,0)");g.fillStyle=gr;g.fillRect(b.x-r,b.y-r,r*2,r*2)}
     g.restore()}
@@ -1394,9 +1493,10 @@ function sceneTap(e){
   if(best){scene.fx[best.id]=now;buzz();
     if(best.id==="fire")addBurst("spark",best.x,best.y);
     else if(best.id==="sun")addBurst("pulse",best.x,best.y,{r:best.r*0.6});
-    else if(best.id==="moon")addBurst("star",x-60,Math.max(10,y-70),{dir:-1});
+    else if(best.id==="moon"){addBurst("star",x-60,Math.max(10,y-70),{dir:-1});toast(moonNote())}
     else if(best.id==="loon")addBurst("ring",best.x,best.y+4);
     else if(best.id==="owl")addBurst("hoo",best.x,best.y-10);
+    else if(best.id==="pet"){const pn=petNow();if(pn){if(!(scene.sun&&petAsleep(scene.sun)))addBurst("hearts",best.x,best.y-10);toast(petNote(pn))}}
     else if(best.id==="lantern"){addBurst("pulse",best.x,best.y,{r:18});toast(lanternNote())}
     return}
   const kind=scene.kind,night=scene.sun&&scene.sun.e<0.02;
@@ -1424,16 +1524,15 @@ function paintSceneBase(time){
   // stars
   if(s.e<0.02){const a=Math.min(1,(-s.e+0.02)/0.2);g.fillStyle="#FFFFFF";for(const st of scene.stars){g.globalAlpha=a*(0.55+0.45*Math.sin(time/900+st[3]));g.fillRect(st[0],st[1],st[2],st[2])}g.globalAlpha=1}
   // sun or moon
-  let sx=null,sy=null;
+  let sx=null,sy=null;scene.moonAt=null;
   if(s.e>-0.06){sx=W*(0.1+0.8*s.t);sy=L-(L-H*0.12)*Math.max(0,s.e+0.04)/1.04-H*0.02;
     const glow=g.createRadialGradient(sx,sy,0,sx,sy,Math.max(W,H)*0.45);
     const warm=s.e<0.25?[255,170,90]:[255,236,190];
     glow.addColorStop(0,rgb(warm,0.55));glow.addColorStop(0.25,rgb(warm,0.18));glow.addColorStop(1,rgb(warm,0));g.fillStyle=glow;g.fillRect(0,0,W,H);
     g.fillStyle=s.e<0.12?"#FFD08A":"#FFF6DE";g.beginPath();g.arc(sx,sy,Math.max(14,W*0.022),0,6.283);g.fill();
     scene.hot.push({id:"sun",x:sx,y:sy,r:Math.max(34,W*0.04)});
-  }else{const mx=W*0.82,my=H*(W<600?0.5:0.2),mr=Math.max(12,W*0.018);scene.hot.push({id:"moon",x:mx,y:my,r:Math.max(30,mr*2.6)});
-    const mg=g.createRadialGradient(mx,my,0,mx,my,mr*6);mg.addColorStop(0,"rgba(220,228,255,.25)");mg.addColorStop(1,"rgba(220,228,255,0)");g.fillStyle=mg;g.fillRect(0,0,W,H);
-    g.save();g.beginPath();g.rect(0,0,W,H);g.arc(mx+mr*0.45,my-mr*0.2,mr*0.9,0,6.283);g.clip("evenodd");g.fillStyle="#EEEAD8";g.beginPath();g.arc(mx,my,mr,0,6.283);g.fill();g.restore()}
+  }else{const mx=W*0.82,my=H*(W<600?0.5:0.2),mr=Math.max(13,W*0.02),mp=moonPhase();scene.hot.push({id:"moon",x:mx,y:my,r:Math.max(30,mr*2.6)});
+    paintMoon(g,mx,my,mr,mp);scene.moonAt={x:mx,lit:moonLit(mp)}}
   const wks=Math.max(0.75,Math.min(1.2,W/900));
   paintWxSky(g,W,H,L,p,s,time,wks);
   paintHolidaySky(g,W,H,L,s,time,false);
@@ -1453,9 +1552,9 @@ function paintSceneBase(time){
   else if(fall){g.fillStyle=rgb(mix(near,[24,40,30],0.5));g.beginPath();for(const [x,y,h,w] of scene.conifers){g.moveTo(x,y-h);g.lineTo(x+w,y);g.lineTo(x-w,y);g.closePath()}g.fill();
     paintClusters(g,scene.hillTrees,near,nf,0.3,FALL)}
   else{g.beginPath();for(const [x,y,h,w] of scene.trees){g.moveTo(x,y-h);g.lineTo(x+w,y);g.lineTo(x-w,y);g.closePath()}g.fill()}
-  if(spring){paintSpringFront(g,time,s,p,L,near,nf);paintMood(g,time,s,p,L);paintHolidayFront(g,time,s,p,L);paintStreakOutdoor(g,time,s,p,L);paintPetals(g,time,nf);paintWxFront(g,W,H,p,s,time,null,wks);
+  if(spring){paintSpringFront(g,time,s,p,L,near,nf);paintMood(g,time,s,p,L);paintHolidayFront(g,time,s,p,L);paintStreakOutdoor(g,time,s,p,L);paintPetOutdoor(g,time,s,p,L);paintPetals(g,time,nf);paintWxFront(g,W,H,p,s,time,null,wks);
     const sc=g.createLinearGradient(0,0,0,H*0.62);sc.addColorStop(0,"rgba(5,10,25,.38)");sc.addColorStop(1,"rgba(5,10,25,0)");g.fillStyle=sc;g.fillRect(0,0,W,H*0.62);return}
-  if(fall){paintFallFront(g,s,p,L,near,nf);paintMood(g,time,s,p,L);paintHolidayFront(g,time,s,p,L);paintStreakOutdoor(g,time,s,p,L);paintLeaves(g,time,near,nf);paintWxFront(g,W,H,p,s,time,null,wks);
+  if(fall){paintFallFront(g,s,p,L,near,nf);paintMood(g,time,s,p,L);paintHolidayFront(g,time,s,p,L);paintStreakOutdoor(g,time,s,p,L);paintPetOutdoor(g,time,s,p,L);paintLeaves(g,time,near,nf);paintWxFront(g,W,H,p,s,time,null,wks);
     const sc=g.createLinearGradient(0,0,0,H*0.62);sc.addColorStop(0,"rgba(5,10,25,.38)");sc.addColorStop(1,"rgba(5,10,25,0)");g.fillStyle=sc;g.fillRect(0,0,W,H*0.62);return}
   // lake
   const lk=g.createLinearGradient(0,L,0,H);lk.addColorStop(0,rgb(p.bot.map((v,i)=>Math.round(v*0.75+p.near[i]*0.25))));lk.addColorStop(1,rgb(p.near));g.fillStyle=lk;g.fillRect(0,L,W,H-L);
@@ -1463,10 +1562,11 @@ function paintSceneBase(time){
   g.save();g.globalAlpha=0.45;g.beginPath();g.moveTo(0,L);for(const q of scene.near)g.lineTo(q[0],L+(L-q[1])*0.5+2);g.lineTo(W,L);g.closePath();g.fillStyle=rgb(p.near);g.fill();g.restore();
   // sun path on water
   if(sx!==null&&s.e>-0.04){for(let k=0;k<14;k++){const y=L+6+k*(H-L)/14;const w=(18+k*5)*(0.6+0.4*Math.sin(time/500+k*1.7));g.fillStyle=s.e<0.15?`rgba(255,196,120,${0.5-k*0.03})`:`rgba(255,250,230,${0.4-k*0.025})`;g.fillRect(sx-w/2,y,w,1.6)}}
+  if(sx===null&&scene.moonAt&&scene.moonAt.lit>0.08){const ml=scene.moonAt.lit;for(let k=0;k<14;k++){const y=L+6+k*(H-L)/14;const w=(10+k*4)*(0.6+0.4*Math.sin(time/600+k*1.7))*(0.5+0.6*ml);g.fillStyle=`rgba(225,232,255,${(0.42-k*0.026)*ml})`;g.fillRect(scene.moonAt.x-w/2,y,w,1.4)}}
   // shimmer
   g.fillStyle="rgba(255,255,255,.12)";for(let k=0;k<9;k++){const y=L+10+k*(H-L)/9;const x=((time/40+k*137)%(W+200))-100;g.fillRect(x,y,60+k*8,1)}
   paintMood(g,time,s,p,L);
-  paintHolidayFront(g,time,s,p,L);paintStreakOutdoor(g,time,s,p,L);
+  paintHolidayFront(g,time,s,p,L);paintStreakOutdoor(g,time,s,p,L);paintPetOutdoor(g,time,s,p,L);
   paintWxFront(g,W,H,p,s,time,L,wks);
   // text scrim
   const sc=g.createLinearGradient(0,0,0,H*0.62);sc.addColorStop(0,"rgba(5,10,25,.38)");sc.addColorStop(1,"rgba(5,10,25,0)");g.fillStyle=sc;g.fillRect(0,0,W,H*0.62);
@@ -1532,7 +1632,7 @@ function paintWindowView(g,c,s,p,t,mood){
   if(s.e>-0.06){const sx=gw*(0.1+0.8*s.t),sy=gh*0.8-gh*0.68*Math.max(0,s.e+0.04)/1.04,wm=s.e<0.25?[255,170,90]:[255,236,190];
     const gl=g.createRadialGradient(sx,sy,0,sx,sy,gw*0.6);gl.addColorStop(0,rgb(wm,0.55));gl.addColorStop(0.3,rgb(wm,0.15));gl.addColorStop(1,rgb(wm,0));g.fillStyle=gl;g.fillRect(0,0,gw,gh);
     g.fillStyle=s.e<0.12?"#FFD08A":"#FFF6DE";g.beginPath();g.arc(sx,sy,Math.max(8,gw*0.04),0,6.283);g.fill()}
-  else{const mx=gw*0.72,my=gh*0.2,mr=Math.max(7,gw*0.035);g.save();g.beginPath();g.rect(0,0,gw,gh);g.arc(mx+mr*0.45,my-mr*0.2,mr*0.9,0,6.283);g.clip("evenodd");g.fillStyle="#EEEAD8";g.beginPath();g.arc(mx,my,mr,0,6.283);g.fill();g.restore()}
+  else{const mx=gw*0.72,my=gh*0.2,mr=Math.max(8,gw*0.04);paintMoon(g,mx,my,mr,moonPhase(),0.8)}
   paintWxSky(g,gw,gh,gh*0.84,p,s,t,0.55);
   fillRidge(g,c.far,gh);g.fillStyle=rgb(p.far);g.fill();
   g.save();fillRidge(g,c.far,gh);g.clip();const top=Math.min(...c.far.map(q=>q[1]));const sg=g.createLinearGradient(0,top,0,top+gh*0.3);
@@ -1553,6 +1653,7 @@ function paintWindowView(g,c,s,p,t,mood){
   if(!wxk||wxk==="snow"){g.fillStyle="rgba(255,255,255,.85)";const reps=wxk==="snow"?(scene.wx.heavy?3:2):1,push=wxk?scene.wx.wind*0.04:0;
     for(let rr=0;rr<reps;rr++)for(const [x0,y0,r,sp,ph] of c.flakes){const y=(y0+rr*gh*0.5+t*sp*(1+rr*0.3))%gh,x=((x0+rr*gw*0.37+Math.sin(t/1300+ph)*6*k+t*push)%gw+gw)%gw;g.beginPath();g.arc(x,y,r*(wxk==="snow"?1.25:1),0,6.283);g.fill()}}
   else paintWxFront(g,gw,gh,p,s,t,null,0.6);
+  paintPetWindow(g,c,gw,gh,t,s);
   paintStreakWindow(g,gw,gh,t);
   paintHolidaySky(g,gw,gh,gh*0.84,s,t,true);
   paintGlassRain(g,gw,gh,t,k);
@@ -1589,6 +1690,7 @@ function paintCabin(time){
   curtain(wx-22*k,1);curtain(wx+ww+22*k,-1);
   paintHolidayWindow(g,c,t,night);
   paintStreakCabin(g,c,t,night);
+  paintSillBooks(g,c);
   // mug on the sill
   const mx=wx+ww*0.84,my=wy+wh;
   g.fillStyle="rgb(230,222,205)";RR(g,mx-5*k,my-11*k,10*k,11*k,2*k);g.fill();g.strokeStyle="rgb(230,222,205)";g.lineWidth=1.8*k;g.beginPath();g.arc(mx+6*k,my-6*k,3*k,-1.3,1.3);g.stroke();
@@ -1612,7 +1714,9 @@ function paintCabin(time){
   g.strokeStyle="rgba(240,220,190,.6)";g.lineWidth=1.4*k;for(const f of [0.35,0.7]){g.beginPath();g.moveTo(cx+30*k+26*k*f,floorY-56*k+4*k*f);g.lineTo(cx+36*k+16*k*f,floorY-16*k+4*k*f);g.stroke()}
   if(m)paintCabinPicture(g,c,m,t);
   // things from lately
-  if(m)for(const name of m.show){const f=CABIN_DRAW[name];if(f){g.save();f.solid(g,t,c,name===m.top?1.1:1,m,night);g.restore()}}
+  if(m)for(const name of m.show){const f=CABIN_DRAW[name];if(f){g.save();f.solid(g,t,c,(name===m.top?1.1:1)*popScale(name),m,night);g.restore()}}
+  if(m&&m.show.some(x=>CATS[x]&&CATS[x].custom)){g.save();CUSTOM_CABIN.solid(g,t,c,1,m);g.restore()}
+  paintPetCabin(g,c,t,s);
   // dusk: the room dims, except the window
   g.save();g.beginPath();g.rect(0,0,W,H);g.rect(gx,gy,gw,gh);g.clip("evenodd");g.fillStyle=`rgba(14,8,18,${dk})`;g.fillRect(0,0,W,H);g.restore();
   // firelight
@@ -1623,7 +1727,7 @@ function paintCabin(time){
   g.fillStyle="rgb(60,38,24)";g.save();g.translate(fcx,floorY-4*k);g.rotate(0.12);g.fillRect(-ow*0.36,-3*k,ow*0.72,6*k);g.rotate(-0.24);g.fillRect(-ow*0.36,-8*k,ow*0.72,6*k);g.restore();
   ["#FF8A3D","#FFB347","#FFD36E"].forEach((col,i)=>{for(const dx of [-0.18,0,0.18]){const hh=(oh*0.42-i*oh*0.09+oh*0.06*Math.sin(t/110+i*2+dx*9))*fl*flare,w2=ow*(0.13-i*0.03)*(1+0.25*(flare-1));
     const bx=fcx+dx*ow;g.fillStyle=col;g.beginPath();g.moveTo(bx-w2,floorY-8*k);g.quadraticCurveTo(bx-w2*0.6,floorY-8*k-hh*0.6,bx+Math.sin(t/150+i+dx*5)*2*k,floorY-8*k-hh);g.quadraticCurveTo(bx+w2*0.6,floorY-8*k-hh*0.6,bx+w2,floorY-8*k);g.closePath();g.fill()}});
-  if(m)for(const name of m.show){const f=CABIN_DRAW[name];if(f&&f.glow){g.save();f.glow(g,t,c,name===m.top?1.1:1,m,night);g.restore()}}
+  if(m)for(const name of m.show){const f=CABIN_DRAW[name];if(f&&f.glow){g.save();f.glow(g,t,c,(name===m.top?1.1:1)*popScale(name),m,night);g.restore()}}
   // afternoon sun on the floor
   if(s.e>0.03){const a=0.1*Math.min(1,s.e*4),sh=(0.5-s.t)*160*k;g.fillStyle=`rgba(255,226,170,${a})`;g.beginPath();
     g.moveTo(gx+sh*0.5,floorY+3*k);g.lineTo(gx+gw+sh*0.5,floorY+3*k);g.lineTo(gx+gw+sh*1.4,H);g.lineTo(gx+sh*1.4,H);g.closePath();g.fill()}
@@ -2592,12 +2696,12 @@ function paintMood(g,time,s,p,L){
   const glow=Math.max(0,Math.min(1,(0.2-s.e)/0.3));
   const sil=p.near.map(v=>Math.round(v*0.55));
   if(scene.kind==="lake"){const D=(c,a)=>rgb(mix(c,sil,glow*0.5),a);m._sil=sil;const kb=k0*1.35,dk=lakeDock(g,kb,D,W,H,m);
-    for(const c of m.show){const f=LAKE_DRAW[c];if(!f)continue;g.save();f(g,t,k0*(c===m.top?1.55:1.35),glow,D,L,W,H,m,dk);g.restore()}return}
+    for(const c of m.show){const f=LAKE_DRAW[c]||(CATS[c]&&CATS[c].custom?customDraw("lake",c,m):null);if(!f)continue;g.save();f(g,t,k0*(c===m.top?1.55:1.35)*popScale(c),glow,D,L,W,H,m,dk);g.restore()}return}
   if(scene.kind==="fall"){const D=(c,a)=>rgb(mix(c,sil,glow*0.5),a);m._sil=sil;
-    for(const c of m.show){const f=FALL_DRAW[c];if(!f)continue;g.save();f(g,t,k0*(c===m.top?1.55:1.35),glow,D,L,W,H,m);g.restore()}return}
+    for(const c of m.show){const f=FALL_DRAW[c]||(CATS[c]&&CATS[c].custom?customDraw("fall",c,m):null);if(!f)continue;g.save();f(g,t,k0*(c===m.top?1.55:1.35)*popScale(c),glow,D,L,W,H,m);g.restore()}return}
   if(scene.kind==="spring"){const D=(c,a)=>rgb(mix(c,sil,glow*0.5),a);m._sil=sil;
-    for(const c of m.show){const f=SPRING_DRAW[c];if(!f)continue;g.save();f(g,t,k0*(c===m.top?1.55:1.35),glow,D,L,W,H,m);g.restore()}return}
-  for(const c of m.show){const f=MOOD_DRAW[c];if(!f)continue;g.save();f(g,t,k0*(c===m.top?1.15:0.9),glow,sil,L,W,H,m);g.restore()}
+    for(const c of m.show){const f=SPRING_DRAW[c]||(CATS[c]&&CATS[c].custom?customDraw("spring",c,m):null);if(!f)continue;g.save();f(g,t,k0*(c===m.top?1.55:1.35)*popScale(c),glow,D,L,W,H,m);g.restore()}return}
+  for(const c of m.show){const f=MOOD_DRAW[c]||(CATS[c]&&CATS[c].custom?customDraw("plain",c,m):null);if(!f)continue;g.save();f(g,t,k0*(c===m.top?1.15:0.9),glow,sil,L,W,H,m);g.restore()}
 }
 // Preview another time of day with ?hour=13 (or 6.5 for 6:30).
 function previewHour(){let h=null;try{h=new URLSearchParams(location.search).get("hour")}catch(e){}h=parseFloat(h);return h>=0&&h<24?h:null}
@@ -2618,11 +2722,13 @@ const WX_WORDS={clear:"clear",partly:"partly cloudy",cloudy:"cloudy",fog:"foggy"
 function wxPreview(){let k=null,w=null;try{const q=new URLSearchParams(location.search);k=q.get("weather");w=q.get("wind")}catch(e){}
   return k&&WX_WORDS[k]?{kind:k,wind:w==="1"?1:0,temp:null,heavy:k==="storm"}:null}
 function applyWx(){
+  const wasBad=!!badWeather();
   const pv=wxPreview(),st=wxLoad();let wx=pv;
   if(!wx&&st.on&&st.cur&&Date.now()-(st.at||0)<3*3600e3){const c=st.cur,kind=wxKind(c.code);
     wx={kind,wind:clamp01((c.wind-12)/18),temp:c.temp,heavy:[65,67,75,82,86,99].includes(c.code)||kind==="storm"}}
   scene.wx=wx;
   if(scene.sun)updateSun();
+  if(!wasBad&&badWeather()&&state.current&&!state.current.started&&state.where!=="out"){const c=findIdea(state.current.id);if(c&&c.where==="out"){draw(c.id);save();renderAll()}}
   renderWxPanel();
 }
 async function wxRefresh(force){
@@ -3072,6 +3178,269 @@ function lanternNote(){const n=scene.streak||0;
   if(n>=3)return n+" days in a row. The birds have settled in.";
   return n+" days in a row. The lantern's lit. It glows brighter the more days you show up.";
 }
+// ---------- the real moon ----------
+// Phase from the date: 0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter.
+// Counted from the new moon of 6 Jan 2000, 18:14 UTC; good to within a few hours.
+// Preview with ?moon=0.5 (any 0-1), or ?date=2026-12-24.
+const SYNODIC=29.530588853;
+function moonPhase(){
+  let q=null;try{q=new URLSearchParams(location.search).get("moon")}catch(e){}
+  if(q!=null&&!isNaN(+q))return ((+q%1)+1)%1;
+  let d=holDate();if(!/[?&]date=/.test(location.search))d=new Date();
+  const days=(d.getTime()-Date.UTC(2000,0,6,18,14))/864e5;return ((days/SYNODIC)%1+1)%1;
+}
+function moonLit(p){return (1-Math.cos(p*6.2832))/2}
+function moonName(p){
+  if(p<0.03||p>0.97)return "New moon";if(p<0.22)return "Waxing crescent";if(p<0.28)return "First quarter";if(p<0.47)return "Waxing gibbous";
+  if(p<0.53)return "Full moon";if(p<0.72)return "Waning gibbous";if(p<0.78)return "Last quarter";return "Waning crescent";
+}
+function moonNote(){const p=moonPhase(),lit=Math.round(moonLit(p)*100),toFull=Math.round(((0.5-p+1)%1)*SYNODIC),toNew=Math.round(((1-p)%1)*SYNODIC);
+  const name=moonName(p);
+  if(name==="Full moon")return "Full moon tonight, "+lit+"% lit.";
+  if(name==="New moon")return "New moon tonight. Darkest skies of the month for stars.";
+  return name+", "+lit+"% lit. "+(p<0.5?"Full moon in "+toFull+(toFull===1?" day.":" days."):"New moon in "+toNew+(toNew===1?" day.":" days."));
+}
+// Draw the moon with its real phase: lit on the right while waxing, the left while waning.
+function paintMoon(g,x,y,r,p,glowMul){
+  const lit=moonLit(p);
+  const R=r*(5+3*lit),mg=g.createRadialGradient(x,y,0,x,y,R);mg.addColorStop(0,`rgba(220,228,255,${(0.06+0.3*lit)*(glowMul||1)})`);mg.addColorStop(1,"rgba(220,228,255,0)");g.fillStyle=mg;g.fillRect(x-R,y-R,R*2,R*2);
+  // the unlit part, faint earthshine
+  g.fillStyle="rgba(200,206,230,.14)";g.beginPath();g.arc(x,y,r,0,6.283);g.fill();
+  if(lit<0.01)return;
+  // lit shape: the limb on the lit side, closed by the terminator, whose offset follows cos(phase)
+  const waxing=p<0.5,c=Math.cos(p*6.2832);
+  g.fillStyle="#EEEAD8";g.beginPath();
+  const side=waxing?1:-1;
+  for(let i=0;i<=40;i++){const a=-Math.PI/2+i/40*Math.PI;g.lineTo(x+side*Math.cos(a)*r,y+Math.sin(a)*r)}
+  for(let i=40;i>=0;i--){const a=-Math.PI/2+i/40*Math.PI;g.lineTo(x+side*c*Math.cos(a)*r,y+Math.sin(a)*r)}
+  g.closePath();g.fill();
+  // a few soft seas, only where it's lit
+  g.save();g.clip();g.fillStyle="rgba(150,150,140,.22)";
+  for(const [dx,dy,rr] of [[-0.3,-0.25,0.28],[0.2,0.15,0.22],[-0.05,0.4,0.16],[0.35,-0.3,0.12]]){g.beginPath();g.arc(x+dx*r,y+dy*r,rr*r,0,6.283);g.fill()}
+  g.restore();
+}
+// ---------- a pet in the scene ----------
+// Pick a cat, a dog or a fox in Supplies > A pet in the scene. It naps by the fire in the cabin,
+// lounges in the meadow, keeps you company on the dock, and curls up asleep once it's dark.
+// The fox is a wild friend: in winter it sits in the snow outside the window. Tap it to say hi.
+// Preview with ?pet=cat (or dog, fox) and &coat=0..3.
+const PET_COATS={
+  cat:[["Orange tabby",[226,140,64],[250,226,196],[190,104,40]],["Black",[44,42,46],[70,66,72],[30,28,32]],["Gray",[140,142,150],[220,220,226],[110,112,120]],["Calico",[240,232,220],[255,250,244],[214,120,60]]],
+  dog:[["Golden",[214,164,92],[244,220,176],[186,132,66]],["Black",[46,42,42],[90,84,80],[30,28,28]],["Brown",[132,88,56],[210,170,130],[104,66,40]],["White",[236,232,224],[255,252,246],[200,192,180]]],
+  fox:[["Red fox",[214,106,44],[250,244,236],[40,30,28]]]
+};
+function petNow(){let k=null,c=null;try{const q=new URLSearchParams(location.search);k=q.get("pet");c=q.get("coat")}catch(e){}
+  if(k&&PET_COATS[k])return {kind:k,coat:+c||0,name:(state.pet&&state.pet.name)||""};
+  const p=state.pet||{};return p.kind&&PET_COATS[p.kind]?{kind:p.kind,coat:p.coat||0,name:p.name||""}:null}
+function petColors(p){const set=PET_COATS[p.kind];return set[Math.min(set.length-1,Math.max(0,p.coat|0))]}
+// Draw the pet facing right (dir -1 for left). u is its scale. asleep curls it up.
+function paintPet(g,p,x,y,u,dir,t,asleep,D){
+  D=D||((c,a)=>rgb(c,a));const [,base,belly,mark]=petColors(p),tap=tapBump("pet",1400),k=p.kind;
+  g.save();g.translate(x,y);g.scale(dir,1);
+  g.fillStyle="rgba(20,14,10,.18)";g.beginPath();g.ellipse(0,0,15*u,2.6*u,0,0,6.283);g.fill();
+  if(asleep){
+    // curled into a ball, tail wrapped round, slow breathing
+    const br=1+0.04*Math.sin(t/900);g.save();g.scale(1,br);
+    g.fillStyle=D(base);g.beginPath();g.ellipse(0,-6*u,13*u,7*u,0,0,6.283);g.fill();
+    if(k==="cat"&&p.coat===3){g.fillStyle=D(mark);g.beginPath();g.ellipse(-4*u,-9*u,5*u,3*u,0.3,0,6.283);g.fill();g.fillStyle=D([50,44,44]);g.beginPath();g.ellipse(5*u,-5*u,4*u,2.6*u,-0.2,0,6.283);g.fill()}
+    else if(k==="cat"&&p.coat===0){g.strokeStyle=D(mark);g.lineWidth=1.3*u;for(const dx of [-6,-2,2]){g.beginPath();g.moveTo(dx*u,-12.6*u);g.quadraticCurveTo((dx+1)*u,-9*u,dx*u,-6*u);g.stroke()}}
+    g.fillStyle=D(base);g.beginPath();g.ellipse(9*u,-5*u,6*u,4.6*u,0.1,0,6.283);g.fill();
+    if(k==="cat"||k==="fox"){g.beginPath();g.moveTo(6*u,-8.6*u);g.lineTo(7.4*u,-13.4*u);g.lineTo(10*u,-9*u);g.closePath();g.moveTo(10.6*u,-9*u);g.lineTo(13.4*u,-12.6*u);g.lineTo(13.6*u,-7.6*u);g.closePath();g.fill()}
+    else{g.fillStyle=D(mark);g.beginPath();g.ellipse(7*u,-6.6*u,3*u,4.4*u,0.5,0,6.283);g.fill()}
+    // tail over the nose
+    g.fillStyle=D(k==="fox"?base:base);g.beginPath();g.moveTo(-12*u,-4*u);g.quadraticCurveTo(-6*u,2*u,6*u,-0.6*u);g.quadraticCurveTo(13*u,-1.4*u,14*u,-3.4*u);g.quadraticCurveTo(8*u,-2.6*u,0,-1.6*u);g.closePath();g.fill();
+    if(k==="fox"){g.fillStyle=D(belly);g.beginPath();g.ellipse(13*u,-2.8*u,2.6*u,1.6*u,0,0,6.283);g.fill()}
+    g.strokeStyle=D([40,30,30]);g.lineWidth=0.8*u;g.beginPath();g.arc(10.6*u,-5.4*u,1.4*u,0.2,2.6);g.stroke();
+    g.restore();
+    // drifting z's
+    const a=(t%3000)/3000;g.scale(dir,1);g.fillStyle=`rgba(255,255,255,${0.75*(1-a)})`;g.font=`600 ${Math.round(6*u+a*3*u)}px "Familjen Grotesk", Arial, sans-serif`;g.fillText("z",dir*(10*u)+a*6*u,-16*u-a*12*u);
+    g.restore();return}
+  const hop=tap>0&&k==="dog"?Math.abs(Math.sin(tap*9))*3*u:0;g.translate(0,-hop);
+  // tail: cats swish slowly, dogs wag (fast when greeted), foxes sweep a big brush
+  const sw=k==="dog"?Math.sin(t/(tap>0?60:180))*0.5:Math.sin(t/900)*0.35;
+  g.save();g.translate(-8*u,-6*u);g.rotate(sw);g.fillStyle=D(base);
+  if(k==="fox"){g.beginPath();g.ellipse(-8*u,-2*u,9*u,4.4*u,-0.5,0,6.283);g.fill();g.fillStyle=D(belly);g.beginPath();g.ellipse(-15*u,-6.2*u,3*u,2.4*u,-0.5,0,6.283);g.fill()}
+  else if(k==="cat"){g.strokeStyle=D(p.coat===3?mark:base);g.lineWidth=2.6*u;g.lineCap="round";g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-8*u,-2*u,-7*u,-12*u);g.stroke();g.lineCap="butt"}
+  else{g.strokeStyle=D(base);g.lineWidth=2.4*u;g.lineCap="round";g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-5*u,-4*u,-6*u,-10*u);g.stroke();g.lineCap="butt"}
+  g.restore();
+  // body, sitting
+  g.fillStyle=D(base);g.beginPath();g.ellipse(-2*u,-8*u,9*u,8.4*u,0,0,6.283);g.fill();
+  g.beginPath();g.ellipse(3*u,-13*u,5.4*u,8*u,0.2,0,6.283);g.fill();
+  g.fillStyle=D(belly);g.beginPath();g.ellipse(5*u,-11*u,3.4*u,6*u,0.2,0,6.283);g.fill();
+  if(k==="cat"&&p.coat===3){g.fillStyle=D(mark);g.beginPath();g.ellipse(-5*u,-11*u,4.4*u,3.6*u,0.3,0,6.283);g.fill();g.fillStyle=D([50,44,44]);g.beginPath();g.ellipse(-3*u,-4*u,3.6*u,2.4*u,0,0,6.283);g.fill()}
+  if(k==="cat"&&p.coat===0){g.strokeStyle=D(mark);g.lineWidth=1.3*u;for(const dy of [-12,-8,-4]){g.beginPath();g.moveTo(-9*u,dy*u);g.quadraticCurveTo(-5*u,(dy-1)*u,-2*u,dy*u);g.stroke()}}
+  // legs
+  g.fillStyle=D(k==="fox"?mark:base);g.fillRect(2*u,-3*u,2.6*u,3*u);g.fillRect(6*u,-3*u,2.6*u,3*u);
+  if(k!=="fox"){g.fillStyle=D(belly);g.fillRect(2*u,-1*u,2.6*u,1*u);g.fillRect(6*u,-1*u,2.6*u,1*u)}
+  // head
+  const hx=6*u,hy=-22*u,tilt=Math.sin(t/2600)*0.08+(tap>0&&k==="cat"?Math.sin(tap*Math.PI)*0.25:0);
+  g.save();g.translate(hx,hy);g.rotate(tilt);g.fillStyle=D(base);
+  if(k==="dog"){g.beginPath();g.ellipse(0,0,6*u,5.6*u,0,0,6.283);g.fill();g.beginPath();g.ellipse(5*u,2*u,4*u,3*u,0,0,6.283);g.fill();
+    g.fillStyle=D(mark);g.beginPath();g.ellipse(-3.4*u,1.6*u,2.4*u,5*u,0.35+Math.sin(t/700)*0.05,0,6.283);g.fill();
+    g.fillStyle=D([30,26,26]);g.beginPath();g.arc(8.4*u,1.2*u,1.3*u,0,6.283);g.fill();
+    if(tap>0){g.fillStyle=D([226,96,110]);g.beginPath();g.ellipse(6.4*u,5.2*u,1.4*u,2.2*u,0,0,6.283);g.fill()}
+    g.fillStyle=D([200,50,50]);g.fillRect(-4*u,5.4*u,8*u,1.8*u)}
+  else{g.beginPath();g.ellipse(0,0,6*u,5.4*u,0,0,6.283);g.fill();
+    if(k==="fox"){g.beginPath();g.moveTo(3*u,-1*u);g.lineTo(10.6*u,2.2*u);g.lineTo(3*u,4.4*u);g.closePath();g.fill();g.fillStyle=D(belly);g.beginPath();g.moveTo(2*u,2.6*u);g.lineTo(10*u,2.6*u);g.lineTo(2*u,5.6*u);g.closePath();g.fill();
+      g.fillStyle=D([30,26,26]);g.beginPath();g.arc(10.4*u,2.2*u,1*u,0,6.283);g.fill()}
+    g.fillStyle=D(base);g.beginPath();g.moveTo(-4.6*u,-2*u);g.lineTo(-3.4*u,-9.6*u);g.lineTo(0.4*u,-4.4*u);g.closePath();g.moveTo(1*u,-4.6*u);g.lineTo(4.4*u,-9.4*u);g.lineTo(5*u,-2.4*u);g.closePath();g.fill();
+    g.fillStyle=D(k==="fox"?[40,30,28]:[236,170,170],0.8);g.beginPath();g.moveTo(-3.8*u,-3*u);g.lineTo(-3.2*u,-7.6*u);g.lineTo(-1*u,-4.6*u);g.closePath();g.fill();
+    if(k==="cat"){g.fillStyle=D([226,140,140]);g.beginPath();g.arc(5.4*u,1.2*u,0.8*u,0,6.283);g.fill();g.strokeStyle=D([255,255,255],0.6);g.lineWidth=0.4*u;
+      for(const dy of [0.8,2]){g.beginPath();g.moveTo(5*u,dy*u);g.lineTo(10*u,(dy-0.6)*u);g.stroke()}}}
+  // eye, blinking now and then
+  const blink=(t%4300)<140||(tap>0&&k==="cat"&&tap<0.5);
+  if(blink){g.strokeStyle=D([30,26,26]);g.lineWidth=0.8*u;g.beginPath();g.moveTo(1.4*u,-0.6*u);g.lineTo(3.8*u,-0.6*u);g.stroke()}
+  else{g.fillStyle=D(k==="cat"?[120,180,80]:[40,30,26]);g.beginPath();g.ellipse(2.6*u,-0.8*u,1.2*u,1.4*u,0,0,6.283);g.fill();g.fillStyle=D([20,18,18]);g.beginPath();g.ellipse(2.8*u,-0.8*u,0.5*u,1.2*u,0,0,6.283);g.fill()}
+  g.restore();g.restore();
+}
+function petHit(x,y,u){scene.hot.push({id:"pet",x,y:y-12*u,r:Math.max(26,18*u)})}
+function petAsleep(s){return s.e<0.02}
+function petNote(p){const n=p.name||({cat:"The cat",dog:"The dog",fox:"The fox"})[p.kind],asleep=scene.sun&&petAsleep(scene.sun);
+  if(asleep)return n+" is fast asleep. Shh.";
+  return p.kind==="cat"?n+" blinks slowly at you. That's a cat hello.":p.kind==="dog"?n+" is so happy you're here.":n+" tilts its head, then goes back to watching the trees.";
+}
+// Outdoors: lounging in the near meadow, or at the end of the dock.
+function paintPetOutdoor(g,t,s,p,L){
+  const pet=petNow();if(!pet)return;const {W,H}=scene,kk=Math.min(H/470,Math.max(0.7,W/540))*1.35,glow=clamp01((0.2-s.e)/0.3),sil=p.near.map(v=>Math.round(v*0.55)),D=(c,a)=>rgb(mix(c,sil,glow*0.5),a),tt=reduceMotion?0:t;
+  let x,y,u=kk*0.95;
+  if(scene.kind==="lake"){if(!scene.mood)return;x=W*0.385;y=H*0.825-5*kk;u=kk*0.8}
+  else{x=W*0.6;y=L+(H-L)*0.6;u=kk*1.05}
+  paintPet(g,pet,x,y,u,-1,tt,petAsleep(s),D);petHit(x,y,u);
+}
+// Cabin: by the fire. The fox stays outside, in the snow below the window.
+function paintPetCabin(g,c,t,s){
+  const pet=petNow();if(!pet||pet.kind==="fox")return;const {k,fx,fw,floorY}=c,u=k*1.25,x=fx+fw+16*k,y=floorY+14*k;
+  paintPet(g,pet,x,y,u,-1,reduceMotion?0:t,petAsleep(s));petHit(x,y,u);
+}
+function paintPetWindow(g,c,gw,gh,t,s){
+  const pet=petNow();if(!pet||pet.kind!=="fox")return;const u=Math.max(1,gw/220),x=gw*0.36,y=gh*0.9;
+  paintPet(g,pet,x,y,u,1,reduceMotion?0:t,petAsleep(s));petHit(c.gx+x,c.gy+y,u);
+}
+function renderPetPanel(){
+  const box=$("pet-kind");if(!box)return;const p=state.pet||{kind:"",coat:0,name:""};
+  box.replaceChildren(...[["","None"],["cat","Cat"],["dog","Dog"],["fox","Fox"]].map(([v,l])=>el("button",{type:"button","aria-pressed":String((p.kind||"")===v),onclick:()=>{state.pet=Object.assign({},p,{kind:v,coat:0});save();renderPetPanel();topo()}},l)));
+  const coats=p.kind&&PET_COATS[p.kind]&&PET_COATS[p.kind].length>1?PET_COATS[p.kind]:[];
+  $("pet-coatrow").hidden=!coats.length;$("pet-namerow").hidden=!p.kind;
+  $("pet-coat").replaceChildren(...coats.map(([l,b],i)=>el("button",{type:"button","aria-pressed":String((p.coat|0)===i),onclick:()=>{state.pet=Object.assign({},p,{coat:i});save();renderPetPanel();topo()}},
+    el("i",{class:"petsw",style:"background:"+rgb(b)}),l)));
+  const n=$("pet-name");if(document.activeElement!==n)n.value=p.name||"";
+}
+// ---------- reading: this year's shelf ----------
+// A yearly goal shown as a shelf with a slot for each book. Kind about pace: never "behind".
+const READ_GOALS=[6,12,24,36,52];
+function booksThisYear(){const yr=String(new Date().getFullYear());return state.books.filter(b=>b.status==="done"&&(b.finished||"").slice(0,4)===yr).sort((a,b)=>(a.finished||"").localeCompare(b.finished||""))}
+function renderChallenge(){
+  const hl=$("heroLines");if(hl)hl.checked=state.heroLines!==false;
+  const box=$("challenge");if(!box)return;const goal=state.readGoal|0,done=booksThisYear(),yr=new Date().getFullYear();
+  const seg=el("div",{class:"seg",role:"group","aria-label":"Books this year"},[["0","Off"]].concat(READ_GOALS.map(g=>[String(g),String(g)])).map(([v,l])=>el("button",{type:"button","aria-pressed":String(String(goal)===v),onclick:()=>{state.readGoal=+v;save();renderChallenge()}},l)));
+  if(!goal){box.replaceChildren(el("p",{class:"sub"},"Set a number of books for "+yr+" and this shelf fills a slot each time you finish one."),seg);return}
+  const now=new Date(),start=new Date(yr,0,1),frac=(now-start)/(new Date(yr+1,0,1)-start),pace=goal*frac,n=done.length;
+  const msg=n>=goal?(n===goal?"Shelf full. That's "+goal+" books this year.":n+" books this year, past your "+goal+". Keep going if you like."):
+    n>=pace+1?"A little ahead of pace. Lovely.":n>=pace-1?"Right on pace.":"Plenty of year left, and any book counts.";
+  const slots=[];const sw=goal>24?14:goal>12?20:26;
+  for(let i=0;i<Math.max(goal,n);i++){const b=done[i];const s=el(b?"button":"div",{class:"cslot"+(b?" on":""),type:b?"button":null,title:b?b.title+" · finished "+new Date(b.finished+"T12:00").toLocaleDateString([], {month:"short",day:"numeric"}):"","aria-label":b?b.title:"Empty slot"});
+    s.style.maxWidth=sw+"px";s.style.height=(b?Math.max(46,Math.min(72,40+(b.pages||250)/12)):52)+"px";if(b){s.style.setProperty("--spine",spineColor(b));s.addEventListener("click",()=>{const q=(b.lines||[])[0];showShelfNote(b,q)})}slots.push(s)}
+  const bar=el("div",{class:"bar"},el("i"));bar.firstChild.style.width=Math.min(100,Math.round(100*n/goal))+"%";
+  box.replaceChildren(el("div",{class:"rt"},n+" of "+goal+" books in "+yr),el("p",{class:"sub"},msg),bar,el("div",{class:"cshelf"},slots),seg);
+}
+// Books finished this year stand on the cabin window sill, a spine for each (up to 14).
+function paintSillBooks(g,c){
+  const bs=booksThisYear().slice(-10);if(!bs.length)return;const {k,wx,wy,ww,wh}=c,y=wy+wh;let x=wx+ww*0.6;
+  bs.forEach((b,i)=>{const w=(3.6+hash(b.title)%3*0.8)*k,h=(14+hash(b.title+"h")%6)*k,col=spineColor(b),lean=i===bs.length-1&&bs.length<10;
+    g.save();g.translate(x,y);if(lean){g.translate(w,0);g.rotate(0.22);g.translate(-w,0)}
+    g.fillStyle=col;g.fillRect(0,-h,w,h);g.fillStyle="rgba(255,255,255,.28)";g.fillRect(0,-h*0.8,w,1*k);g.fillRect(0,-h*0.3,w,0.8*k);
+    g.fillStyle="rgba(0,0,0,.18)";g.fillRect(w-0.7*k,-h,0.7*k,h);g.restore();x+=w+0.5*k+(lean?3*k:0)});
+}
+// A saved line from your books stands in for the greeting every other day (short ones only).
+function heroLine(){
+  if(state.heroLines===false)return null;const doy=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/864e5);if(doy%2)return null;
+  const all=[];for(const b of state.books)for(const l of (b.lines||[]))if(l.text&&l.text.length<=120)all.push({t:l.text,b:b.title});
+  if(!all.length)return null;return all[hash(today())%all.length];
+}
+
+// ---------- personal: your places ----------
+const PLACE_KINDS=["Trail","Lake","Park","Viewpoint","Café","Other"];
+function placeFor(idea){
+  const ps=state.places||[];if(!ps.length||idea.where!=="out")return null;const t=(idea.t+" "+(idea.why||"")).toLowerCase();
+  const want=/lake|paddle|swim|kayak|shore|water/.test(t)?"Lake":/coffee|cafe|café|bakery/.test(t)?"Café":/hike|trail|walk|snowshoe|wander|ridge/.test(t)?"Trail":/view|sunset|sunrise|stars|moon/.test(t)?"Viewpoint":/park|picnic|bench/.test(t)?"Park":"";
+  const pool=ps.filter(p=>p.kind===want);const list=pool.length?pool:ps;return list[hash(today()+idea.id)%list.length];
+}
+function renderPlaces(){
+  const list=$("pl-list");if(!list)return;const ps=state.places||[];
+  list.replaceChildren(...(ps.length?ps.map(p=>el("div",{class:"row-card"},el("div",null,el("div",{class:"need"},p.name),el("div",{class:"unl"},p.kind)),
+    el("button",{class:"btn small",type:"button",onclick:()=>{state.places=ps.filter(x=>x!==p);save();renderPlaces();renderCard()}},"Remove"))):[el("p",{class:"sub"},"No places yet.")]));
+}
+
+// ---------- personal: your own categories ----------
+const CC_COLORS=["#2E7D6B","#B5527A","#C27C1A","#5A6FB5","#8A5A3C","#7A9A2E","#9B4DB0","#C0473A"];
+const CC_ICONS={
+  music:'<path d="M9 18V5l11-2v13"/><path d="M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0z"/><path d="M20 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0z"/>',
+  garden:'<path d="M12 21v-8"/><path d="M12 13c-3 0-5-2-5-5 3 0 5 2 5 5zM12 13c3 0 5-2 5-5-3 0-5 2-5 5z"/><path d="M14.5 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M15.5 13.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0z"/>',
+  puzzle:'<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4z"/>',
+  paw:'<path d="M12 13c-3 0-5 3-5 5s2 2 5 2 5 0 5-2-2-5-5-5z"/><path d="M8.6 8.6a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0zM18.6 8.6a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0zM13.6 5.6a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0z"/>',
+  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  paint:'<path d="M14 4l6 6-8 8H6v-6z"/><path d="M6 18l-2 2"/>',
+  fitness:'<path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/>',
+  leaf:'<path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14z"/><path d="M5 19l8-8"/>',
+  star:'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>'
+};
+const ICON_PATHS={};function iconPaths(name){if(!ICON_PATHS[name]){const src=CC_ICONS[name]||GLYPHS[name]||"";ICON_PATHS[name]=[...src.matchAll(/d="([^"]+)"/g)].map(m=>new Path2D(m[1]))}return ICON_PATHS[name]}
+function registerCustomCats(){
+  for(const c of (state.customCats||[])){
+    CATS[c.id]={label:c.label,color:"--c-"+c.id,custom:true,hidden:!!c.hidden};
+    document.documentElement.style.setProperty("--c-"+c.id,c.color);
+    GLYPHS[c.id]=CC_ICONS[c.icon]||CC_ICONS.star;CAT_HEX[c.id]=c.color;
+    MOOD_LINES[c.id]="Lately: plenty of "+c.label.toLowerCase();
+  }
+}
+function visibleCats(){return Object.entries(CATS).filter(([k,v])=>!v.hidden)}
+// A little garden sign with the category's icon on it.
+function paintCatSign(g,x,y,u,cat,D,t){
+  D=D||((c,a)=>rgb(c,a));const col=hex(CAT_HEX[cat]||"#888888"),sw=Math.sin((t||0)/1600+x)*0.04;
+  g.save();g.translate(x,y);g.rotate(sw);
+  g.fillStyle=D([120,86,58]);g.fillRect(-1.3*u,-22*u,2.6*u,22*u);
+  g.fillStyle=D(col);g.beginPath();g.arc(0,-28*u,9*u,0,6.283);g.fill();
+  g.strokeStyle=D([255,255,255],0.85);g.lineWidth=1.2*u;g.beginPath();g.arc(0,-28*u,9*u,0,6.283);g.stroke();
+  g.save();g.translate(-6*u,-34*u);g.scale(u/2,u/2);g.strokeStyle="#FFFFFF";g.lineWidth=2;g.lineCap="round";g.lineJoin="round";for(const p of iconPaths(cat))g.stroke(p);g.restore();
+  g.restore();
+}
+const SIGN_SPOTS={spring:[0.17,0.655,0.905],fall:[0.17,0.63,0.905],lake:[0.215,0.07,0.31],plain:[0.3,0.6,0.85]};
+function customDraw(kind,c,m){const i=m.show.filter(x=>CATS[x]&&CATS[x].custom).indexOf(c);const spots=SIGN_SPOTS[kind]||SIGN_SPOTS.plain;
+  return function(g,t,k,glow,D,L,W,H,mm,dk){const x=W*spots[i%spots.length],y=kind==="lake"?(dk?dk.dy-5*k:H*0.82):groundAt(x,L);paintCatSign(g,x,y,k*0.75,c,typeof D==="function"?D:null,t)}}
+const CUSTOM_CABIN={solid(g,t,c,z,m){const cust=m.show.filter(x=>CATS[x]&&CATS[x].custom);cust.forEach((cat,i)=>{const x=c.wx+c.ww*(0.3+0.1*i),y=c.wy+c.wh;paintCatSign(g,x,y,c.k*0.7*z,cat,null,t)})}};
+function renderCustomCats(){
+  const list=$("cc-list");if(!list)return;const cs=(state.customCats||[]).filter(c=>!c.hidden);
+  list.replaceChildren(...(cs.length?cs.map(c=>{const ch=el("span",{class:"chip",style:"--cat:"+c.color},glyph(c.id),c.label);
+    return el("div",{class:"row-card"},ch,el("button",{class:"btn small",type:"button",onclick:()=>{c.hidden=true;registerCustomCats();save();renderAll()}},"Remove"))}):[el("p",{class:"sub"},"None yet.")]));
+  const cr=$("cc-colors");if(!cr.childElementCount)CC_COLORS.forEach((h,i)=>cr.append(el("button",{type:"button",class:"ccsw","aria-pressed":String(i===0),"aria-label":"Color "+(i+1),style:"background:"+h,"data-v":h,onclick:e=>{[...cr.children].forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)))}})));
+  const ir=$("cc-icons");if(!ir.childElementCount)Object.keys(CC_ICONS).forEach((n,i)=>{const b=el("button",{type:"button",class:"ccic","aria-pressed":String(i===0),"aria-label":n,"data-v":n,onclick:e=>{[...ir.children].forEach(x=>x.setAttribute("aria-pressed",String(x===e.currentTarget)))}});
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+CC_ICONS[n]+'</svg>';ir.append(b)});
+}
+
+// ---------- personal: greeting tone ----------
+const TONES={
+  cozy:["Morning's for work. Here's the small adventure waiting for this afternoon.","Here's your afternoon. One small adventure, and you already have everything it needs.","Evening's for the family. This one keeps till tomorrow afternoon."],
+  playful:["Work first, fun later. This afternoon's adventure is already picked out.","Adventure time! One small thing, and you've got everything you need.","Clocking out? Save this one for tomorrow's fun."],
+  calm:["The morning is for work. Something gentle is waiting for the afternoon.","A quiet afternoon. One small thing, no rush.","The day is winding down. This one can wait until tomorrow."],
+  brief:["Today's adventure, for this afternoon.","One small adventure. You have what you need.","Tomorrow afternoon's adventure."]
+};
+function toneGreeting(h){const set=TONES[state.tone]||TONES.cozy;return h<12?set[0]:h<18?set[1]:set[2]}
+
+// ---------- personal: compact view ----------
+// "Auto" turns it on when Wayfinder is opened from the home screen.
+function compactOn(){const m=state.compact||"auto";if(m==="on")return true;if(m==="off")return false;
+  try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true||/[?&]compact=1/.test(location.search)}catch(e){return false}}
+function applyCompact(){const on=compactOn(),was=document.documentElement.classList.contains("compact");document.documentElement.classList.toggle("compact",on);
+  const fs=$("fsum");if(fs){const t=(TIMES.find(x=>x[0]===state.time)||[0,""])[1],w=(WHERES.find(x=>x[0]===state.where)||[0,""])[1],e=(ENERGY.find(x=>x[0]===energyNow())||[0,""])[1];
+    $("fsum-t").textContent=[t,w,e].filter(Boolean).join(" · ")}
+  if(on!==was&&scene.ctx)setTimeout(topo,50)}
+function renderYours(){
+  const tb=$("tone-seg");if(!tb)return;
+  tb.replaceChildren(...[["cozy","Cozy"],["playful","Playful"],["calm","Calm"],["brief","Brief"]].map(([v,l])=>el("button",{type:"button","aria-pressed":String((state.tone||"cozy")===v),onclick:()=>{state.tone=v;save();renderAll()}},l)));
+  $("tone-sample").textContent="“"+toneGreeting(14)+"”";
+  $("compact-seg").replaceChildren(...[["auto","Auto"],["on","Always"],["off","Never"]].map(([v,l])=>el("button",{type:"button","aria-pressed":String((state.compact||"auto")===v),onclick:()=>{state.compact=v;save();renderAll()}},l)));
+}
 function updateSun(){
   const d=new Date(),ph=previewHour();if(ph!==null)d.setHours(Math.floor(ph),Math.round((ph%1)*60),0,0);scene.sun=sunState(d);scene.pal=palette(scene.sun.e);
   const s=scene.sun,chip=$("sunchip"),txt=$("suntext");
@@ -3094,9 +3463,19 @@ function loop(now){
   if(!reduceMotion)scene.raf=requestAnimationFrame(loop);
 }
 function topo(){buildScene();updateSun();paintScene(performance.now());if(!reduceMotion&&!scene.raf)scene.raf=requestAnimationFrame(loop)}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){updateSun();topo();wxRefresh()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){updateSun();topo();wxRefresh();popIfVisible()}});
 setInterval(()=>{updateSun();wxRefresh();if(reduceMotion)paintScene(0)},60000);
 $("hero").addEventListener("click",sceneTap);$("hero").addEventListener("pointermove",sceneHover);
+$("surprise").addEventListener("click",surprise);
+$("fsum").addEventListener("click",()=>{const o=document.documentElement.classList.toggle("fopen");$("fsum").querySelector(".fsum-a").textContent=o?"Done":"Adjust"});
+$("heroLines").addEventListener("change",e=>{state.heroLines=e.target.checked;save();renderHeader()});
+$("pl-kind").replaceChildren(...PLACE_KINDS.map(k=>el("option",{value:k},k)));
+$("pl-form").addEventListener("submit",e=>{e.preventDefault();const n=$("pl-name").value.trim().slice(0,50);if(!n)return;state.places=(state.places||[]).concat([{id:uid("pl"),name:n,kind:$("pl-kind").value}]);e.target.reset();save();renderPlaces();renderCard();toast("Added "+n+".")});
+$("cc-form").addEventListener("submit",e=>{e.preventDefault();const n=$("cc-name").value.trim().slice(0,20);if(!n)return;
+  const col=($("cc-colors").querySelector('[aria-pressed="true"]')||{}).dataset,ic=($("cc-icons").querySelector('[aria-pressed="true"]')||{}).dataset;
+  const id="cc"+Date.now().toString(36);state.customCats=(state.customCats||[]).concat([{id,label:n,color:(col&&col.v)||CC_COLORS[0],icon:(ic&&ic.v)||"star"}]);
+  e.target.reset();registerCustomCats();save();renderAll();toast(n+" is ready. Pick it when you add an idea or a free-time chip.")});
+$("pet-name").addEventListener("input",e=>{state.pet=Object.assign({kind:"",coat:0},state.pet||{},{name:e.target.value.trim().slice(0,24)});save()});
 $("bd-input").addEventListener("change",e=>{const v=e.target.value;state.birthday=v?v.slice(5):"";save();renderAll();topo()});
 $("bd-clear").addEventListener("click",()=>{state.birthday="";save();renderAll();topo()});
 $("wx-on").addEventListener("click",wxUseLocation);
