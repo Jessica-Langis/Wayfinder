@@ -6,30 +6,41 @@
 //  Sheet. Wayfinder talks to it from Basecamp → Vision board.
 //
 //  This file lives in a public GitHub repo, so the real folder ID,
-//  sheet ID and passphrase are NOT written here. They go in this
-//  project's Script Properties instead.
+//  sheet ID, client ID and email list are NOT written here. They go in
+//  this project's Script Properties instead.
 //
 //  First-time setup
 //    1. Open the Google Sheet → Extensions → Apps Script. Delete what's
 //       in Code.gs and paste this whole file in. Save.
 //    2. Project Settings (gear icon) → Script Properties → Add:
-//         FOLDER_ID   the Drive folder's ID (the part of its link after
-//                     /folders/, without any ?… on the end)
-//         KEY         a passphrase you make up. Wayfinder asks for it
-//                     once on each device.
-//         SHEET_ID    optional. Only needed if this script is NOT opened
-//                     from the sheet itself (step 1).
+//         FOLDER_ID       the Drive folder's ID (the part of its link
+//                         after /folders/, without any ?… on the end)
+//         CLIENT_ID       a Google Sign-In OAuth client ID (Family Hub's
+//                         works). In Google Cloud Console → APIs &
+//                         Services → Credentials → that client → add
+//                         Wayfinder's site to Authorized JavaScript
+//                         origins, e.g. https://<you>.github.io
+//         ALLOWED_EMAILS  comma-separated Google accounts allowed in
+//         SHEET_ID        optional. Only needed if this script is NOT
+//                         opened from the sheet itself (step 1).
 //    3. Deploy → New deployment → type: Web app
 //         Execute as:      Me
 //         Who has access:  Anyone
-//       Authorize when asked (it needs your Drive and Sheets). Copy the
-//       web app URL that ends in /exec.
-//    4. In Wayfinder: Basecamp → Vision board → paste the URL and the
-//       passphrase → Connect.
+//       Authorize when asked (it needs your Drive, Sheets, and to reach
+//       Google to check sign-ins). Copy the web app URL ending in /exec.
+//    4. In Wayfinder: Basecamp → Vision board → paste the URL → Connect
+//       → Sign in with Google.
 //
-//  "Anyone" only means the URL answers without a Google sign-in, which
-//  is what lets your phone reach it. Nothing is read or written without
-//  the passphrase, and pictures are only served from inside FOLDER_ID.
+//  "Anyone" only means the URL answers without a Google session cookie,
+//  which is what lets your phone reach it. Nothing is read or written
+//  without signing in: the script checks the Google sign-in with Google,
+//  requires it to be issued for CLIENT_ID (so a sign-in made for another
+//  site can't be reused here) and the email to be on ALLOWED_EMAILS, then
+//  gives that device a session for SESSION_DAYS days. Sessions live in a
+//  Sessions tab, stored as a hash rather than the token itself. Delete a
+//  row there to sign a device out. Taking an email off ALLOWED_EMAILS
+//  locks it out right away, sessions included. Pictures are only served
+//  from inside FOLDER_ID.
 //
 //  After changing this file: Deploy → Manage deployments → edit (pencil)
 //  → Version: New version → Deploy. The URL stays the same.
@@ -40,14 +51,18 @@
 //    Pins     ID, Board, Caption, Note, Link, Status, Order, File ID,
 //             Created, Updated
 //  Status is one of: idea, planned, done.
+//    Sessions Token Hash, Email, Issued, Expires
 // ═══════════════════════════════════════════════════════════════
+
+var SESSION_DAYS = 30;
 
 var TABLES = {
   Boards: { id: 'ID', name: 'Name', order: 'Order', folderId: 'Folder ID', created: 'Created' },
   Pins: {
     id: 'ID', board: 'Board', caption: 'Caption', note: 'Note', link: 'Link', status: 'Status',
     order: 'Order', fileId: 'File ID', created: 'Created', updated: 'Updated'
-  }
+  },
+  Sessions: { id: 'Token Hash', email: 'Email', issued: 'Issued', expires: 'Expires' }
 };
 var NUMERIC = { order: true };
 var STATUSES = ['idea', 'planned', 'done'];
@@ -63,8 +78,19 @@ function doPost(e) {
   try {
     var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var cfg = config_();
-    if (!sameText_(String(req.key || ''), cfg.KEY)) throw new Error('wrong passphrase');
-    out = route_(req, cfg);
+    if (req.action === 'config') {
+      // Public on purpose: a client ID isn't a secret, and the page needs
+      // it to show the Google sign-in button.
+      out = { clientId: cfg.CLIENT_ID };
+    } else if (req.action === 'signin') {
+      out = signIn_(cfg, String(req.idToken || ''));
+    } else {
+      var email = checkSession_(cfg, String(req.session || ''));
+      if (!email) throw new Error('signed out');
+      if (req.action === 'signout') out = signOut_(cfg, String(req.session || ''));
+      else out = route_(req, cfg);
+      out.email = email;
+    }
     out.ok = true;
   } catch (err) {
     out = { ok: false, error: String(err && err.message || err) };
@@ -98,15 +124,64 @@ function route_(req, cfg) {
 // ── config ─────────────────────────────────────────────────────
 function config_() {
   var p = PropertiesService.getScriptProperties().getProperties();
-  if (!p.KEY || !p.FOLDER_ID) throw new Error('script not set up: add FOLDER_ID and KEY in Script Properties');
+  var missing = ['FOLDER_ID', 'CLIENT_ID', 'ALLOWED_EMAILS'].filter(function (k) { return !String(p[k] || '').trim(); });
+  if (missing.length) throw new Error('script not set up: add ' + missing.join(', ') + ' in Script Properties');
+  p.CLIENT_ID = String(p.CLIENT_ID).trim();
+  p.allowed = String(p.ALLOWED_EMAILS).split(',')
+    .map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
   return p;
 }
 
-function sameText_(a, b) {
-  if (a.length !== b.length) return false;
-  var diff = 0;
-  for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
+// ── sign-in ────────────────────────────────────────────────────
+function hash_(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+
+function signIn_(cfg, idToken) {
+  if (!idToken) throw new Error('no sign-in');
+  // Google checks the token's signature and expiry; we check the rest.
+  var res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken),
+    { muteHttpExceptions: true });
+  var info = {};
+  try { info = JSON.parse(res.getContentText()); } catch (e) {}
+  if (res.getResponseCode() !== 200 || info.error || info.error_description) throw new Error('sign-in not valid');
+  if (info.aud !== cfg.CLIENT_ID) throw new Error('wrong app');
+  if (info.iss !== 'accounts.google.com' && info.iss !== 'https://accounts.google.com') throw new Error('sign-in not valid');
+  var email = String(info.email || '').toLowerCase();
+  if (String(info.email_verified) !== 'true' || cfg.allowed.indexOf(email) < 0) throw new Error('not allowed: ' + email);
+
+  var token = Utilities.getUuid() + Utilities.getUuid();
+  var now = new Date(), expires = new Date(now.getTime() + SESSION_DAYS * 864e5);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var t = table_(cfg, 'Sessions');
+    // Tidy up expired sessions while we're here.
+    rows_(t).filter(function (s) { return !(new Date(s.expires) > now); })
+      .map(function (s) { return s._row; }).sort(function (a, b) { return b - a; })
+      .forEach(function (r) { t.sh.deleteRow(r); });
+    write_(t, { id: hash_(token), email: email, issued: now.toISOString(), expires: expires.toISOString() });
+  } finally {
+    lock.releaseLock();
+  }
+  return { session: token, email: email, expires: expires.toISOString(), folder: root_(cfg).getName() };
+}
+
+// The email for a live session, or null. Still checks ALLOWED_EMAILS, so
+// taking someone off the list locks them out without waiting for expiry.
+function checkSession_(cfg, token) {
+  if (!token) return null;
+  var s = find_(table_(cfg, 'Sessions'), hash_(token));
+  if (!s || !(new Date(s.expires) > new Date())) return null;
+  return cfg.allowed.indexOf(String(s.email).toLowerCase()) >= 0 ? s.email : null;
+}
+
+function signOut_(cfg, token) {
+  var t = table_(cfg, 'Sessions');
+  var s = find_(t, hash_(token));
+  if (s) t.sh.deleteRow(s._row);
+  return {};
 }
 
 function spreadsheet_(cfg) {

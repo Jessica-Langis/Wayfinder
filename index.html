@@ -192,7 +192,7 @@ nav.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)
 .verdict h3{font-size:22px}
 label.f{display:grid;gap:4px;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 label.check{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)}
-input[type=text],input[type=number],input[type=search],input[type=url],input[type=password],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;box-sizing:border-box;font-family:var(--f-body);text-transform:none;letter-spacing:0}
+input[type=text],input[type=number],input[type=search],input[type=url],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;box-sizing:border-box;font-family:var(--f-body);text-transform:none;letter-spacing:0}
 input[type=file]{font-size:14px;color:var(--muted);max-width:100%}
 textarea{min-height:80px;resize:vertical}
 .empty{padding:28px 20px;color:var(--muted)}
@@ -628,7 +628,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
     <section class="panel" id="vbpanel">
       <div class="head"><h2>Vision board</h2><span class="mono" id="vb-count"></span></div>
       <div id="vb-setup" hidden>
-        <p class="sub">Collect pictures and notes for what you're dreaming up: a room you want to redo, a project, a goal. They're saved to a folder in your own Google Drive, so your phone and computer see the same board.</p>
+        <p class="sub" id="vb-setuptext">Collect pictures and notes for what you're dreaming up: a room you want to redo, a project, a goal. They're saved to a folder in your own Google Drive, so your phone and computer see the same board.</p>
         <p style="margin-top:12px"><a class="btn primary" href="#basecamp" id="vb-gosetup">Connect it in Basecamp</a></p>
       </div>
       <div id="vb-main" hidden>
@@ -787,14 +787,15 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
     </section>
     <section class="panel" id="vblink">
       <div class="head"><h2>Vision board</h2><span class="mono">Google Drive</span></div>
-      <p class="sub">Pictures go to a folder in your Google Drive and captions to a Google Sheet, through a small script you set up once (the steps are at the top of <code>vision_gas_script.gs</code>). The script link and passphrase stay on this device and aren't in backups.</p>
+      <p class="sub">Pictures go to a folder in your Google Drive and captions to a Google Sheet, through a small script you set up once (the steps are at the top of <code>vision_gas_script.gs</code>). Only the Google accounts on the script's approved list can sign in. Your sign-in stays on this device for 30 days and isn't in backups.</p>
       <form class="form" id="vb-linkform" style="padding:0">
-        <div class="grid2">
-          <label class="f" for="vb-url">Script web app URL<input type="url" id="vb-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
-          <label class="f" for="vb-key">Passphrase<input type="password" id="vb-key" autocomplete="off"></label>
+        <div class="vbrow">
+          <label class="f" for="vb-url" style="flex:1 1 260px">Script web app URL<input type="url" id="vb-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+          <button class="btn primary" type="submit" id="vb-connect" style="align-self:end">Connect</button>
         </div>
-        <div class="vbrow"><button class="btn primary" type="submit" id="vb-connect">Connect</button><button class="btn" type="button" id="vb-off" hidden>Disconnect</button></div>
       </form>
+      <div id="vb-gsi" hidden></div>
+      <div class="vbrow"><button class="btn" type="button" id="vb-off" hidden>Sign out</button></div>
       <p class="sub" id="vb-linkstatus" aria-live="polite"></p>
     </section>
     <section class="panel">
@@ -1353,7 +1354,7 @@ async function attachPhoto(entry,input){
 function photoImg(id,alt){const img=el("img",{alt:alt||"",loading:"lazy"});photos.url(id).then(u=>{if(u)img.src=u;else img.remove()});return img}
 
 // ================= vision board (your own Google Drive, through vision_gas_script.gs) =================
-// The script link and passphrase live under their own key, never in state, so they stay out of backups.
+// The script link and sign-in session live under their own key, never in state, so they stay out of backups.
 const VBL="wayfinder.visionlink",VBC="wayfinder.vision";
 const VB_STATUS=[["idea","Idea"],["planned","Planned"],["done","Done"]];
 const VB_IDEAS=["Living room","Kitchen","Bedroom","Bathroom","Outside","Goals"];
@@ -1361,23 +1362,33 @@ const VB_URL_RE=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 const vb={boards:[],pins:[],board:null,filter:"all",edit:null,loaded:false,loading:false,at:0,err:"",pending:[],confirmDel:null};
 try{const c=JSON.parse(localStorage.getItem(VBC)||"null");if(c){vb.boards=c.boards||[];vb.pins=c.pins||[];vb.board=c.board||null}}catch(e){}
 function vbLink(){try{return JSON.parse(localStorage.getItem(VBL)||"null")||{}}catch(e){return {}}}
-function vbOn(){const l=vbLink();return !!(l.url&&l.key)}
+function vbSetLink(l){try{if(l&&l.url)localStorage.setItem(VBL,JSON.stringify(l));else localStorage.removeItem(VBL)}catch(e){}}
+function vbOn(){const l=vbLink();return !!(l.url&&l.session)}
+function vbDropSession(){const l=vbLink();if(l.url)vbSetLink({url:l.url,clientId:l.clientId});}
+{const l=vbLink();if(l.key)vbSetLink({url:l.url})} // sign-in replaced the old passphrase
 function vbStore(){try{localStorage.setItem(VBC,JSON.stringify({boards:vb.boards,pins:vb.pins,board:vb.board}))}catch(e){}}
 function vbBoards(){return [...vb.boards].sort((a,b)=>a.order-b.order||String(a.created).localeCompare(String(b.created)))}
 function vbBoardPins(id){return vb.pins.filter(p=>p.board===id).sort((a,b)=>a.order-b.order)}
 function vbPickBoard(){const bs=vbBoards();if(!bs.some(b=>b.id===vb.board))vb.board=bs.length?bs[0].id:null}
 function vbErrText(e){const m=String(e&&e.message||e);
   if(m==="offline")return "Couldn't reach Google. Check your connection and try again.";
-  if(m==="wrong passphrase")return "That passphrase doesn't match the KEY in the script's Script Properties.";
+  if(m==="signed out")return "You're signed out. Sign in again in Basecamp → Vision board.";
+  if(m.startsWith("not allowed"))return "That Google account"+(m.slice(13)?" ("+m.slice(13)+")":"")+" isn't on the script's ALLOWED_EMAILS list.";
+  if(m==="wrong app")return "That sign-in was made for a different app. Check CLIENT_ID in the script's Script Properties matches the sign-in client.";
+  if(m==="sign-in not valid"||m==="no sign-in")return "Google couldn't confirm that sign-in. Try again.";
   if(m==="bad reply")return "The script answered with something unexpected. Check it's deployed as a Web app with access set to Anyone.";
-  if(/not set up/.test(m))return "The script still needs FOLDER_ID and KEY in its Script Properties.";
+  if(/not set up/.test(m))return "The script isn't set up yet: "+m.replace(/^script not set up: /,"")+".";
   if(/no sheet/.test(m))return "The script can't find its sheet. Open it from the sheet (Extensions → Apps Script) or add SHEET_ID.";
   return "Something went wrong: "+m}
 async function vbCall(action,data,link){
-  const l=link||vbLink();if(!l.url||!l.key)throw new Error("not connected");
-  let r;try{r=await fetch(l.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({},data||{},{key:l.key,action}))})}catch(e){throw new Error("offline")}
+  const l=link||vbLink(),open=action==="config"||action==="signin";
+  if(!l.url||(!open&&!l.session))throw new Error("signed out");
+  let r;try{r=await fetch(l.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({},data||{},{session:open?undefined:l.session,action}))})}catch(e){throw new Error("offline")}
   let j;try{j=await r.json()}catch(e){throw new Error("bad reply")}
-  if(!j||!j.ok)throw new Error(j&&j.error||"failed");
+  if(!j||!j.ok){
+    if(j&&j.error==="signed out"&&!link){vbDropSession();vb.loaded=false;setTimeout(()=>{renderVision();renderVbLink()},0)}
+    throw new Error(j&&j.error||"failed");
+  }
   if(Array.isArray(j.boards)){vb.boards=j.boards;vb.pins=Array.isArray(j.pins)?j.pins:[];vb.loaded=true;vb.at=Date.now();vb.err="";vbPickBoard();vbStore()}
   return j;
 }
@@ -1496,7 +1507,12 @@ function vbPinCard(p){
 }
 function renderVision(){
   const on=vbOn();$("vb-setup").hidden=on;$("vb-main").hidden=!on;
-  if(!on){$("vb-count").textContent="";return}
+  if(!on){
+    const linked=!!vbLink().url;$("vb-count").textContent="";
+    $("vb-gosetup").textContent=linked?"Sign in in Basecamp":"Connect it in Basecamp";
+    $("vb-setuptext").textContent=linked?"You're signed out of your vision board on this device. Sign in with an approved Google account to see it.":"Collect pictures and notes for what you're dreaming up: a room you want to redo, a project, a goal. They're saved to a folder in your own Google Drive, so your phone and computer see the same board.";
+    return;
+  }
   if(!vb.loaded&&!vb.loading&&!vb.err)vbLoad();
   vbPickBoard();
   const boards=vbBoards(),board=boards.find(b=>b.id===vb.board);
@@ -1522,33 +1538,69 @@ function renderVision(){
   $("vb-delboard").textContent=vb.confirmDel===board.id?"Tap again to delete":"Delete this board";
   $("vb-delnote").textContent=vb.confirmDel===board.id?(all.length?"This deletes "+all.length+(all.length===1?" pin":" pins")+" too. Pictures go to your Drive trash, where you can get them back for 30 days.":"The board is empty."):"";
 }
+// Google's sign-in button is only loaded when it's needed, never on a normal visit.
+let gsiP=null,gsiFor=null;
+function loadGsi(){
+  if(window.google&&google.accounts&&google.accounts.id)return Promise.resolve();
+  if(gsiP)return gsiP;
+  gsiP=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;
+    s.onload=()=>res();s.onerror=()=>{gsiP=null;rej(new Error("offline"))};document.head.append(s)});
+  return gsiP;
+}
+function vbSignInOk(){return location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1"}
+async function vbShowSignIn(){
+  const l=vbLink(),box=$("vb-gsi"),st=$("vb-linkstatus");
+  if(!l.url||!l.clientId||vbOn()){box.hidden=true;return}
+  box.hidden=false;
+  if(!vbSignInOk()){box.replaceChildren();st.textContent="Google sign-in only works from Wayfinder's web address (or localhost), not from a file opened on this computer.";return}
+  if(gsiFor===l.clientId&&box.childElementCount)return;
+  try{await loadGsi()}catch(e){st.textContent="Couldn't load Google sign-in. Check your connection.";return}
+  gsiFor=l.clientId;box.replaceChildren();
+  google.accounts.id.initialize({client_id:l.clientId,callback:vbOnCredential,auto_select:false,cancel_on_tap_outside:true});
+  google.accounts.id.renderButton(box,{theme:"outline",size:"large",text:"signin_with",shape:"pill"});
+  st.textContent="Sign in with a Google account on the script's approved list. If the button says this site isn't allowed, add "+location.origin+" to the sign-in client's Authorized JavaScript origins.";
+}
+async function vbOnCredential(resp){
+  const st=$("vb-linkstatus"),l=vbLink();
+  if(!resp||!resp.credential||!l.url)return;
+  st.dataset.busy="1";st.textContent="Signing in…";
+  try{
+    const j=await vbCall("signin",{idToken:resp.credential},{url:l.url});
+    vbSetLink({url:l.url,clientId:l.clientId,session:j.session,email:String(j.email||""),expires:j.expires,folder:String(j.folder||"").slice(0,80)});
+    vb.loaded=false;vb.err="";vb.at=0;delete st.dataset.busy;renderAll();vbLoad();toast("Signed in. Vision board connected.");
+  }catch(err){st.textContent=vbErrText(err)}
+  finally{delete st.dataset.busy}
+}
 function renderVbLink(){
   const l=vbLink(),on=vbOn();
   if(document.activeElement!==$("vb-url"))$("vb-url").value=l.url||"";
-  if(document.activeElement!==$("vb-key"))$("vb-key").value=on?"••••••••":"";
-  $("vb-connect").textContent=on?"Reconnect":"Connect";$("vb-off").hidden=!on;
-  if(!$("vb-linkstatus").dataset.busy)$("vb-linkstatus").textContent=on?"Connected"+(l.folder?" to the “"+l.folder+"” folder":"")+".":"Not connected.";
+  $("vb-connect").hidden=on;$("vb-url").disabled=on;$("vb-off").hidden=!on;
+  if(on){$("vb-gsi").hidden=true;if(!$("vb-linkstatus").dataset.busy)$("vb-linkstatus").textContent="Signed in as "+(l.email||"you")+(l.folder?", saving to the “"+l.folder+"” folder":"")+".";return}
+  if(l.url&&l.clientId){vbShowSignIn();return}
+  $("vb-gsi").hidden=true;
+  if(!$("vb-linkstatus").dataset.busy)$("vb-linkstatus").textContent="Not connected.";
 }
 
 $("vb-linkform").addEventListener("submit",async e=>{
   e.preventDefault();
-  const url=$("vb-url").value.trim(),old=vbLink();let key=$("vb-key").value;
-  if(key==="••••••••"&&old.key)key=old.key;
-  const st=$("vb-linkstatus");
+  const url=$("vb-url").value.trim(),st=$("vb-linkstatus");
   if(!VB_URL_RE.test(url)){st.textContent="That doesn't look like an Apps Script web app link. It starts with https://script.google.com/macros/s/ and ends with /exec.";return}
-  if(!key){st.textContent="Add the passphrase you set as KEY in the script.";return}
   st.dataset.busy="1";st.textContent="Checking…";$("vb-connect").disabled=true;
   try{
-    const j=await vbCall("ping",{},{url,key});
-    localStorage.setItem(VBL,JSON.stringify({url,key,folder:String(j.folder||"").slice(0,80)}));
-    vb.loaded=false;vb.err="";vb.at=0;delete st.dataset.busy;renderAll();vbLoad();toast("Vision board connected.");
+    const j=await vbCall("config",{},{url});
+    if(!j.clientId)throw new Error("script not set up: add CLIENT_ID in Script Properties");
+    vbSetLink({url,clientId:String(j.clientId)});gsiFor=null;
+    delete st.dataset.busy;renderVbLink();
   }catch(err){st.textContent=vbErrText(err)}
   finally{delete st.dataset.busy;$("vb-connect").disabled=false}
 });
-$("vb-off").addEventListener("click",()=>{
-  try{localStorage.removeItem(VBL);localStorage.removeItem(VBC)}catch(e){}
+$("vb-off").addEventListener("click",async()=>{
+  const l=vbLink();
+  vbCall("signout").catch(()=>{});
+  try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect()}catch(e){}
+  vbSetLink({url:l.url,clientId:l.clientId});try{localStorage.removeItem(VBC)}catch(e){}
   Object.assign(vb,{boards:[],pins:[],board:null,edit:null,loaded:false,err:"",at:0});
-  renderAll();toast("Disconnected. Your pictures are still in Drive.");
+  renderAll();toast("Signed out on this device. Your pictures are still in Drive.");
 });
 $("vb-refresh").addEventListener("click",()=>{vb.err="";vbLoad()});
 $("vb-newbtn").addEventListener("click",()=>{const f=$("vb-boardform");f.dataset.open=f.dataset.open==="1"?"":"1";renderVision();if(f.dataset.open)$("vb-boardname").focus()});
