@@ -15,6 +15,7 @@ Wayfinder hands you one small adventure at a time. It might be something familia
   - *Field Guide*: places in Chelan County and bigger trips, filtered by season, with Someday and Been-there marks. Places you add yourself show up here too.
 - **Studio**: *Design sparks* (embroidery, vinyl, drawing or a small website), *Blank slate* challenges, *Remix* something you've made, the *Inspiration Vault*, and the vinyl *Settings book*.
 - **Reading**: the nightstand with progress and saved lines, a shelf of finished books with ratings, an up-next list, *Find your next book* (genres, series starters, "Not for me"), and an optional yearly shelf.
+- **Vision**: a vision board saved to your own Google Drive. Make a board for each room or goal, pin pictures and notes, mark each one Idea, Planned or Done, and reorder or move pins between boards. Connect it once in Basecamp.
 - **Trail Log**: a short "season so far" summary, every logged afternoon, the Memory Box, and *Postcards*, a picture of each month that you can save or share.
 - **Basecamp**: supplies, "Almost ready," your own cards, your own categories, greeting tone, compact Today, your pet, special days, weather, preferences, and backup and restore.
 
@@ -40,6 +41,7 @@ Preview links: `?season=cabin|spring|lake|fall`, `?hour=`, `?weather=`, `?holida
 - Everything saves to the browser's `localStorage` under the key `trailhead.v1`. Older saved data is upgraded in place, and nothing is lost: fields the app no longer uses are kept, and anything it can't read is set aside instead of deleted. Before the first upgrade it keeps a copy of your data, and Basecamp → Backup can download that copy.
 - Weather settings are saved separately under `wayfinder.weather`. Weather comes from Open-Meteo and is only fetched if you turn it on.
 - Photos are compressed and stored in the browser's IndexedDB on that device only. They aren't included in backup files.
+- Vision board pictures go to a Google Drive folder (one subfolder per board) and captions and notes to a Google Sheet, through `vision_gas_script.gs`, an Apps Script you deploy under your own Google account. Setup steps are at the top of that file. The folder ID, sheet ID and passphrase live in the script's Script Properties, not in this repo. The script link and passphrase are saved on each device under `wayfinder.visionlink` and aren't in backups. Pictures are copied to the device the first time they're shown so the board loads quickly. Deleting a pin or board moves its pictures to the Drive trash.
 - Use **Basecamp → Backup** to save a JSON file, and **Restore from a backup** to load one on another device.
 - On claude.ai, the artifact version also syncs through your account and can use Claude for sparks, remixes and curiosity cards. Outside claude.ai, built-in ideas are used instead.
 

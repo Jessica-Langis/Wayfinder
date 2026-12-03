@@ -127,6 +127,7 @@ nav.tabs a{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap
 nav.tabs a svg{width:16px;height:16px;flex:none}
 nav.tabs a:hover{color:var(--ink)}
 nav.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+@media (min-width:641px) and (max-width:820px){nav.tabs a svg{display:none}}
 @media (max-width:640px){
   nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:18px 18px 0 0;border-width:1px 0 0;gap:0;padding:6px max(4px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));box-shadow:0 -10px 30px -18px rgba(0,0,0,.5)}
   nav.tabs a{flex-direction:column;gap:3px;font-size:11px;padding:6px 2px;border-radius:12px}
@@ -191,7 +192,7 @@ nav.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)
 .verdict h3{font-size:22px}
 label.f{display:grid;gap:4px;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 label.check{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)}
-input[type=text],input[type=number],input[type=search],input[type=url],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;box-sizing:border-box;font-family:var(--f-body);text-transform:none;letter-spacing:0}
+input[type=text],input[type=number],input[type=search],input[type=url],input[type=password],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;box-sizing:border-box;font-family:var(--f-body);text-transform:none;letter-spacing:0}
 input[type=file]{font-size:14px;color:var(--muted);max-width:100%}
 textarea{min-height:80px;resize:vertical}
 .empty{padding:28px 20px;color:var(--muted)}
@@ -309,6 +310,27 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
 .keep[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
 .keep svg{width:15px;height:15px}
 .mbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.vbtop{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.vbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;align-items:start}
+.vbpin{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.vbpin.noimg{border-left:3px solid var(--accent)}
+.vbpin.editing{grid-column:1/-1}
+.vbpin.uploading{opacity:.6}
+.vbph{display:block;border:0;padding:0;margin:0;background:var(--line);width:100%;cursor:pointer;min-height:90px}
+.vbph img{display:block;width:100%;height:auto;max-height:340px;object-fit:cover}
+.vbpin.editing .vbph img{max-height:60vh;object-fit:contain;background:var(--bg)}
+.vbcap{padding:10px 12px;display:grid;gap:6px;font-size:14px}
+.vbcap strong{font-family:var(--f-display);font-size:15px;overflow-wrap:anywhere}
+.vbcap p{margin:0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.vbmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vbmeta a{color:var(--muted);font-size:13px}
+.vbmeta .btn{margin-left:auto}
+.vbst{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.vbpin[data-s=planned] .vbst{border-color:var(--accent);color:var(--accent)}
+.vbpin[data-s=done] .vbst{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.vbedit{padding:0 12px 12px;display:grid;gap:10px}
+.vbrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
 .mtile{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .mtile .ph{aspect-ratio:1;background:color-mix(in srgb,var(--cat) 18%,var(--surface));display:grid;place-items:center;color:var(--cat);max-width:100%}
 .mtile .ph img{width:100%;height:100%;object-fit:cover}
@@ -387,6 +409,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
     <a href="#explore" data-v="explore"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explore</span></a>
     <a href="#studio" data-v="studio"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3h10M7 21h10M8.5 3v18M15.5 3v18M8.5 8h7M8.5 12h7M8.5 16h7"/></svg><span>Studio</span></a>
     <a href="#reading" data-v="reading"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5.5h6.5A2.5 2.5 0 0 1 12 8v12a2 2 0 0 0-2-2H3z"/><path d="M21 5.5h-6.5A2.5 2.5 0 0 0 12 8v12a2 2 0 0 1 2-2h7z"/></svg><span>Reading</span></a>
+    <a href="#vision" data-v="vision"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><span>Vision</span></a>
     <a href="#log" data-v="log"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6M9 16h3"/></svg><span>Trail Log</span></a>
     <a href="#basecamp" data-v="basecamp"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4 3 20h18z"/><path d="M12 4v16M9 20l3-6 3 6"/></svg><span>Basecamp</span></a>
   </nav>
@@ -600,6 +623,57 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
     </details>
   </div>
 
+  <!-- VISION -->
+  <div class="view" id="v-vision" hidden>
+    <section class="panel" id="vbpanel">
+      <div class="head"><h2>Vision board</h2><span class="mono" id="vb-count"></span></div>
+      <div id="vb-setup" hidden>
+        <p class="sub">Collect pictures and notes for what you're dreaming up: a room you want to redo, a project, a goal. They're saved to a folder in your own Google Drive, so your phone and computer see the same board.</p>
+        <p style="margin-top:12px"><a class="btn primary" href="#basecamp" id="vb-gosetup">Connect it in Basecamp</a></p>
+      </div>
+      <div id="vb-main" hidden>
+        <div class="vbtop">
+          <div class="seg" id="vb-boards" role="group" aria-label="Boards"></div>
+          <div class="vbrow"><button class="btn small" type="button" id="vb-newbtn">New board</button><button class="btn small" type="button" id="vb-refresh">Refresh</button></div>
+        </div>
+        <form class="vbrow" id="vb-boardform" hidden>
+          <label class="f" for="vb-boardname" style="flex:1 1 200px">Board name<input type="text" id="vb-boardname" required maxlength="40" placeholder="Living room"></label>
+          <button class="btn primary" type="submit" style="align-self:end">Add board</button>
+          <div class="vbrow" id="vb-boardideas" style="flex-basis:100%"></div>
+        </form>
+        <div id="vb-boardarea">
+          <div class="seg" id="vb-filter" role="group" aria-label="Show"></div>
+          <details class="box" id="vb-addbox" style="margin-top:12px">
+            <summary>Add a picture or note</summary>
+            <form class="form" id="vb-form">
+              <label class="f" for="vb-file">Picture<input type="file" id="vb-file" accept="image/*"></label>
+              <label class="f" for="vb-caption">Caption<input type="text" id="vb-caption" maxlength="120" placeholder="Sage green cabinets with brass pulls"></label>
+              <label class="f" for="vb-note">Notes<textarea id="vb-note" maxlength="2000" placeholder="What you like about it, sizes, prices, paint colors"></textarea></label>
+              <div class="grid2">
+                <label class="f" for="vb-link">Where you found it<input type="url" id="vb-link" maxlength="500" placeholder="https://"></label>
+                <label class="f" for="vb-status">Status<select id="vb-status"><option value="idea">Idea</option><option value="planned">Planned</option><option value="done">Done</option></select></label>
+              </div>
+              <div><button class="btn primary" type="submit" id="vb-add">Pin it</button></div>
+            </form>
+          </details>
+          <div class="vbgrid" id="vb-grid" style="margin-top:12px"></div>
+          <details class="box" id="vb-boardbox" style="margin-top:12px">
+            <summary>This board</summary>
+            <form class="form" id="vb-renameform">
+              <div class="vbrow">
+                <label class="f" for="vb-rename" style="flex:1 1 200px">Name<input type="text" id="vb-rename" required maxlength="40"></label>
+                <button class="btn" type="submit" style="align-self:end">Rename</button>
+              </div>
+              <div><button class="btn danger" type="button" id="vb-delboard">Delete this board</button></div>
+              <p class="sub" id="vb-delnote"></p>
+            </form>
+          </details>
+        </div>
+        <p class="sub" id="vb-msg" aria-live="polite" style="margin-top:8px"></p>
+      </div>
+    </section>
+  </div>
+
   <!-- TRAIL LOG -->
   <div class="view" id="v-log" hidden>
     <section class="panel">
@@ -710,6 +784,18 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
         <button class="btn" type="button" id="wx-off" hidden>Turn off</button>
       </div>
       <p class="sub" id="wx-status" aria-live="polite"></p>
+    </section>
+    <section class="panel" id="vblink">
+      <div class="head"><h2>Vision board</h2><span class="mono">Google Drive</span></div>
+      <p class="sub">Pictures go to a folder in your Google Drive and captions to a Google Sheet, through a small script you set up once (the steps are at the top of <code>vision_gas_script.gs</code>). The script link and passphrase stay on this device and aren't in backups.</p>
+      <form class="form" id="vb-linkform" style="padding:0">
+        <div class="grid2">
+          <label class="f" for="vb-url">Script web app URL<input type="url" id="vb-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+          <label class="f" for="vb-key">Passphrase<input type="password" id="vb-key" autocomplete="off"></label>
+        </div>
+        <div class="vbrow"><button class="btn primary" type="submit" id="vb-connect">Connect</button><button class="btn" type="button" id="vb-off" hidden>Disconnect</button></div>
+      </form>
+      <p class="sub" id="vb-linkstatus" aria-live="polite"></p>
     </section>
     <section class="panel">
       <div class="head"><h2>Backup</h2><span class="mono">Keep your trail safe</span></div>
@@ -1212,11 +1298,12 @@ function pruneOnce(){state.custom=state.custom.filter(c=>!c.once||(state.current
 function setCurrent(id){state.current={id,date:today(),started:null};state.pending=null;save();renderAll();go("today");dealCard()}
 
 // ================= routing =================
-const VIEWS=["today","explore","studio","reading","log","basecamp"];
+const VIEWS=["today","explore","studio","reading","vision","log","basecamp"];
 function route(){
   let v=(location.hash||"").slice(1);if(v==="journal")v="log";if(v==="supplies")v="basecamp";if(!VIEWS.includes(v))v="today";
   VIEWS.forEach(x=>{$("v-"+x).hidden=x!==v});
   if(v==="log"&&state.ui.log==="cards"&&recapDirty)renderRecap(true);
+  if(v==="vision"&&typeof vbFreshen==="function")vbFreshen();
   document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 }
 function go(v){if(location.hash==="#"+v)route();else location.hash=v;window.scrollTo({top:0})}
@@ -1252,18 +1339,253 @@ const photos=(()=>{
     async del(id){try{const d=await open();d.transaction("p","readwrite").objectStore("p").delete(id)}catch(e){}}
   };
 })();
-async function shrinkPhoto(file){
+async function shrinkPhoto(file,max=900,quality=0.78){
   const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
-  const s=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");
+  const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");
   c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
   URL.revokeObjectURL(img.src);
-  return await new Promise(res=>c.toBlob(res,"image/jpeg",0.78));
+  return await new Promise(res=>c.toBlob(res,"image/jpeg",quality));
 }
 async function attachPhoto(entry,input){
   const f=input&&input.files&&input.files[0];if(!f||!photos.ok)return;
   try{const b=await shrinkPhoto(f);const id="ph"+(entry.uid||entry.id);await photos.put(id,b);entry.photo=id}catch(e){toast("Couldn't save that photo on this device.")}
 }
 function photoImg(id,alt){const img=el("img",{alt:alt||"",loading:"lazy"});photos.url(id).then(u=>{if(u)img.src=u;else img.remove()});return img}
+
+// ================= vision board (your own Google Drive, through vision_gas_script.gs) =================
+// The script link and passphrase live under their own key, never in state, so they stay out of backups.
+const VBL="wayfinder.visionlink",VBC="wayfinder.vision";
+const VB_STATUS=[["idea","Idea"],["planned","Planned"],["done","Done"]];
+const VB_IDEAS=["Living room","Kitchen","Bedroom","Bathroom","Outside","Goals"];
+const VB_URL_RE=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+const vb={boards:[],pins:[],board:null,filter:"all",edit:null,loaded:false,loading:false,at:0,err:"",pending:[],confirmDel:null};
+try{const c=JSON.parse(localStorage.getItem(VBC)||"null");if(c){vb.boards=c.boards||[];vb.pins=c.pins||[];vb.board=c.board||null}}catch(e){}
+function vbLink(){try{return JSON.parse(localStorage.getItem(VBL)||"null")||{}}catch(e){return {}}}
+function vbOn(){const l=vbLink();return !!(l.url&&l.key)}
+function vbStore(){try{localStorage.setItem(VBC,JSON.stringify({boards:vb.boards,pins:vb.pins,board:vb.board}))}catch(e){}}
+function vbBoards(){return [...vb.boards].sort((a,b)=>a.order-b.order||String(a.created).localeCompare(String(b.created)))}
+function vbBoardPins(id){return vb.pins.filter(p=>p.board===id).sort((a,b)=>a.order-b.order)}
+function vbPickBoard(){const bs=vbBoards();if(!bs.some(b=>b.id===vb.board))vb.board=bs.length?bs[0].id:null}
+function vbErrText(e){const m=String(e&&e.message||e);
+  if(m==="offline")return "Couldn't reach Google. Check your connection and try again.";
+  if(m==="wrong passphrase")return "That passphrase doesn't match the KEY in the script's Script Properties.";
+  if(m==="bad reply")return "The script answered with something unexpected. Check it's deployed as a Web app with access set to Anyone.";
+  if(/not set up/.test(m))return "The script still needs FOLDER_ID and KEY in its Script Properties.";
+  if(/no sheet/.test(m))return "The script can't find its sheet. Open it from the sheet (Extensions → Apps Script) or add SHEET_ID.";
+  return "Something went wrong: "+m}
+async function vbCall(action,data,link){
+  const l=link||vbLink();if(!l.url||!l.key)throw new Error("not connected");
+  let r;try{r=await fetch(l.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({},data||{},{key:l.key,action}))})}catch(e){throw new Error("offline")}
+  let j;try{j=await r.json()}catch(e){throw new Error("bad reply")}
+  if(!j||!j.ok)throw new Error(j&&j.error||"failed");
+  if(Array.isArray(j.boards)){vb.boards=j.boards;vb.pins=Array.isArray(j.pins)?j.pins:[];vb.loaded=true;vb.at=Date.now();vb.err="";vbPickBoard();vbStore()}
+  return j;
+}
+function vbMsg(t){const m=$("vb-msg");if(m)m.textContent=t||""}
+function vbLoad(){
+  if(!vbOn()||vb.loading)return;vb.loading=true;vbMsg(vb.loaded?"":"Loading your boards…");
+  vbCall("list").catch(e=>{vb.err=vbErrText(e)}).finally(()=>{vb.loading=false;renderVision()});
+}
+function vbFreshen(){if(vbOn()&&Date.now()-vb.at>60000)vbLoad()}
+
+// Pictures are fetched through the script (they stay private in Drive) a few at a time, then kept on this device.
+const vbImgQ=new Map();let vbImgT=null;
+function vbFetchImg(id){
+  if(vbImgQ.has(id))return vbImgQ.get(id).p;
+  let res;const p=new Promise(r=>res=r);vbImgQ.set(id,{p,res,sent:false});
+  clearTimeout(vbImgT);vbImgT=setTimeout(vbFlushImgs,30);return p;
+}
+async function vbFlushImgs(){
+  const waiting=[...vbImgQ.entries()].filter(([,v])=>!v.sent);waiting.forEach(([,v])=>v.sent=true);
+  for(let i=0;i<waiting.length;i+=4){
+    const chunk=waiting.slice(i,i+4);let imgs={};
+    try{imgs=(await vbCall("images",{fileIds:chunk.map(([id])=>id)})).images||{}}catch(e){}
+    for(const [id,v] of chunk){
+      let url=null;const g=imgs[id];
+      if(g&&g.data){try{const b=await (await fetch("data:"+g.mime+";base64,"+g.data)).blob();url=vbKeep(id,b)}catch(e){}}
+      vbImgQ.delete(id);v.res(url);
+    }
+  }
+}
+// The on-device copy is only a speed-up: if this browser's storage is slow or stuck
+// (some private modes), go to Drive instead of waiting on it.
+const vbMem={};
+function vbCached(id){if(vbMem[id])return Promise.resolve(vbMem[id]);return Promise.race([photos.url("vb:"+id).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),1500))])}
+function vbKeep(id,blob){vbMem[id]=URL.createObjectURL(blob);try{photos.put("vb:"+id,blob).catch(()=>{})}catch(e){}return vbMem[id]}
+function vbImg(fileId,alt){
+  const img=el("img",{alt:alt||"Vision board picture",loading:"lazy",decoding:"async"});
+  vbCached(fileId).then(u=>u||vbFetchImg(fileId)).then(u=>{if(u)img.src=u;else img.alt="Picture couldn't load"});
+  return img;
+}
+function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(b)})}
+function safeLink(u){u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:""}
+function linkHost(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return "Link"}}
+
+async function vbSavePin(pin,file){
+  let blob=null,image=null;
+  if(file){
+    try{blob=await shrinkPhoto(file,1600,0.82);image={mime:"image/jpeg",data:await blobB64(blob)}}
+    catch(e){toast("That picture couldn't be read. Try a JPG or PNG.");return false}
+  }
+  try{
+    await vbCall("savePin",{pin,image});
+    const np=vb.pins.find(p=>p.id===pin.id);
+    if(blob&&np&&np.fileId)vbKeep(np.fileId,blob);
+    return true;
+  }catch(e){toast(vbErrText(e));return false}
+}
+async function vbReorder(id,dir){
+  const list=vbBoardPins(vb.board),i=list.findIndex(p=>p.id===id),j=i+dir;
+  if(i<0||j<0||j>=list.length)return;
+  [list[i],list[j]]=[list[j],list[i]];list.forEach((p,k)=>p.order=k);
+  vbStore();renderVision();
+  try{await vbCall("reorder",{items:list.map(p=>({id:p.id,order:p.order}))})}catch(e){toast(vbErrText(e))}
+  renderVision();
+}
+async function vbDeletePin(p){
+  if(vb.confirmDel!==p.id){vb.confirmDel=p.id;renderVision();return}
+  vb.confirmDel=null;vb.edit=null;vb.pins=vb.pins.filter(x=>x.id!==p.id);renderVision();
+  try{await vbCall("deletePin",{id:p.id});if(p.fileId)photos.del("vb:"+p.fileId);toast("Removed. The picture is in your Drive trash for 30 days.")}
+  catch(e){toast(vbErrText(e));vbLoad()}
+  renderVision();
+}
+
+function vbEditForm(p){
+  const cap=el("input",{type:"text",maxlength:"120",value:p.caption||"","aria-label":"Caption"});
+  const note=el("textarea",{maxlength:"2000","aria-label":"Notes"});note.value=p.note||"";
+  const link=el("input",{type:"url",maxlength:"500",value:p.link||"",placeholder:"https://","aria-label":"Where you found it"});
+  const st=el("select",{"aria-label":"Status"},VB_STATUS.map(([v,l])=>el("option",{value:v,selected:p.status===v?"selected":null},l)));
+  const bd=el("select",{"aria-label":"Board"},vbBoards().map(b=>el("option",{value:b.id,selected:b.id===p.board?"selected":null},b.name)));
+  const file=el("input",{type:"file",accept:"image/*"});
+  const list=vbBoardPins(vb.board),idx=list.findIndex(x=>x.id===p.id);
+  const save=el("button",{type:"submit",class:"btn primary"},"Save");
+  const form=el("form",{class:"vbedit",onsubmit:async e=>{
+    e.preventDefault();
+    const f=file.files&&file.files[0];
+    if(!cap.value.trim()&&!p.fileId&&!f){toast("Add a caption or a picture.");return}
+    save.disabled=true;save.textContent=f?"Uploading…":"Saving…";
+    const ok=await vbSavePin({id:p.id,board:bd.value,caption:cap.value.trim(),note:note.value.trim(),link:safeLink(link.value),status:st.value},f);
+    if(ok){if(bd.value!==vb.board)toast("Moved to "+(vb.boards.find(b=>b.id===bd.value)||{}).name+".");vb.edit=null}
+    renderVision();
+  }},
+    el("label",{class:"f"},"Caption",cap),
+    el("label",{class:"f"},"Notes",note),
+    el("div",{class:"grid2"},el("label",{class:"f"},"Where you found it",link),el("label",{class:"f"},"Status",st)),
+    el("div",{class:"grid2"},el("label",{class:"f"},"Board",bd),el("label",{class:"f"},p.fileId?"Replace picture":"Add a picture",file)),
+    el("div",{class:"vbrow"},save,
+      el("button",{type:"button",class:"btn small",disabled:idx<=0?"disabled":null,onclick:()=>vbReorder(p.id,-1)},"Move earlier"),
+      el("button",{type:"button",class:"btn small",disabled:idx<0||idx>=list.length-1?"disabled":null,onclick:()=>vbReorder(p.id,1)},"Move later"),
+      el("span",{style:"flex:1"}),
+      el("button",{type:"button",class:"btn small danger",onclick:()=>vbDeletePin(p)},vb.confirmDel===p.id?"Tap again to delete":"Delete")));
+  return form;
+}
+function vbPinCard(p){
+  const editing=vb.edit===p.id,label=(VB_STATUS.find(s=>s[0]===p.status)||VB_STATUS[0])[1];
+  const toggle=()=>{vb.edit=editing?null:p.id;vb.confirmDel=null;renderVision()};
+  const card=el("article",{class:"vbpin"+(editing?" editing":"")+(p.fileId?"":" noimg"),"data-s":p.status||"idea"});
+  if(p.fileId)card.append(el("button",{type:"button",class:"vbph","aria-label":(editing?"Close ":"Edit ")+(p.caption||"picture"),onclick:toggle},vbImg(p.fileId,p.caption)));
+  const link=safeLink(p.link);
+  card.append(el("div",{class:"vbcap"},
+    p.caption?el("strong",null,p.caption):null,
+    p.note&&!editing?el("p",null,p.note):null,
+    el("div",{class:"vbmeta"},el("span",{class:"vbst"},label),
+      link?el("a",{href:link,target:"_blank",rel:"noopener noreferrer"},linkHost(link)):null,
+      el("button",{type:"button",class:"btn small",onclick:toggle},editing?"Close":"Edit"))));
+  if(editing)card.append(vbEditForm(p));
+  return card;
+}
+function renderVision(){
+  const on=vbOn();$("vb-setup").hidden=on;$("vb-main").hidden=!on;
+  if(!on){$("vb-count").textContent="";return}
+  if(!vb.loaded&&!vb.loading&&!vb.err)vbLoad();
+  vbPickBoard();
+  const boards=vbBoards(),board=boards.find(b=>b.id===vb.board);
+  const nHere=board?vbBoardPins(board.id).length:0;
+  $("vb-count").textContent=nHere?nHere+(nHere===1?" pin":" pins"):"";
+  $("vb-boards").replaceChildren(...boards.map(b=>el("button",{type:"button","aria-pressed":String(b.id===vb.board),onclick:()=>{vb.board=b.id;vb.edit=null;vb.confirmDel=null;vbStore();renderVision()}},b.name)));
+  $("vb-boards").hidden=!boards.length;
+  const showForm=!boards.length&&vb.loaded||$("vb-boardform").dataset.open==="1";
+  $("vb-boardform").hidden=!showForm;
+  $("vb-boardideas").replaceChildren(...(!boards.length?VB_IDEAS:[]).map(n=>el("button",{type:"button",class:"tog",onclick:()=>{$("vb-boardname").value=n;$("vb-boardname").focus()}},n)));
+  $("vb-boardarea").hidden=!board;
+  vbMsg(vb.err||(vb.loading&&!vb.loaded?"Loading your boards…":!boards.length&&vb.loaded?"Start with a board, one for each room or goal.":""));
+  if(!board)return;
+  seg("vb-filter",[["all","All"],...VB_STATUS],vb.filter,v=>{vb.filter=v;renderVision()});
+  const all=vbBoardPins(board.id),shown=all.filter(p=>vb.filter==="all"||p.status===vb.filter);
+  const grid=$("vb-grid");
+  const pending=vb.pending.filter(x=>x.board===board.id).map(x=>el("article",{class:"vbpin uploading"},
+    x.url?el("div",{class:"vbph"},el("img",{src:x.url,alt:""})):null,el("div",{class:"vbcap"},el("strong",null,x.caption||"Uploading…"),el("span",{class:"thinking"},"Saving to Drive…"))));
+  grid.replaceChildren(...pending,...shown.map(vbPinCard));
+  if(!all.length&&!pending.length)grid.append(el("p",{class:"sub",style:"grid-column:1/-1"},"Nothing pinned here yet. Add a picture you love, a screenshot, or just a note."));
+  else if(!shown.length&&!pending.length)grid.append(el("p",{class:"sub",style:"grid-column:1/-1"},"No pins marked "+(VB_STATUS.find(s=>s[0]===vb.filter)||["",""])[1]+" on this board."));
+  if(document.activeElement!==$("vb-rename"))$("vb-rename").value=board.name;
+  $("vb-delboard").textContent=vb.confirmDel===board.id?"Tap again to delete":"Delete this board";
+  $("vb-delnote").textContent=vb.confirmDel===board.id?(all.length?"This deletes "+all.length+(all.length===1?" pin":" pins")+" too. Pictures go to your Drive trash, where you can get them back for 30 days.":"The board is empty."):"";
+}
+function renderVbLink(){
+  const l=vbLink(),on=vbOn();
+  if(document.activeElement!==$("vb-url"))$("vb-url").value=l.url||"";
+  if(document.activeElement!==$("vb-key"))$("vb-key").value=on?"••••••••":"";
+  $("vb-connect").textContent=on?"Reconnect":"Connect";$("vb-off").hidden=!on;
+  if(!$("vb-linkstatus").dataset.busy)$("vb-linkstatus").textContent=on?"Connected"+(l.folder?" to the “"+l.folder+"” folder":"")+".":"Not connected.";
+}
+
+$("vb-linkform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const url=$("vb-url").value.trim(),old=vbLink();let key=$("vb-key").value;
+  if(key==="••••••••"&&old.key)key=old.key;
+  const st=$("vb-linkstatus");
+  if(!VB_URL_RE.test(url)){st.textContent="That doesn't look like an Apps Script web app link. It starts with https://script.google.com/macros/s/ and ends with /exec.";return}
+  if(!key){st.textContent="Add the passphrase you set as KEY in the script.";return}
+  st.dataset.busy="1";st.textContent="Checking…";$("vb-connect").disabled=true;
+  try{
+    const j=await vbCall("ping",{},{url,key});
+    localStorage.setItem(VBL,JSON.stringify({url,key,folder:String(j.folder||"").slice(0,80)}));
+    vb.loaded=false;vb.err="";vb.at=0;delete st.dataset.busy;renderAll();vbLoad();toast("Vision board connected.");
+  }catch(err){st.textContent=vbErrText(err)}
+  finally{delete st.dataset.busy;$("vb-connect").disabled=false}
+});
+$("vb-off").addEventListener("click",()=>{
+  try{localStorage.removeItem(VBL);localStorage.removeItem(VBC)}catch(e){}
+  Object.assign(vb,{boards:[],pins:[],board:null,edit:null,loaded:false,err:"",at:0});
+  renderAll();toast("Disconnected. Your pictures are still in Drive.");
+});
+$("vb-refresh").addEventListener("click",()=>{vb.err="";vbLoad()});
+$("vb-newbtn").addEventListener("click",()=>{const f=$("vb-boardform");f.dataset.open=f.dataset.open==="1"?"":"1";renderVision();if(f.dataset.open)$("vb-boardname").focus()});
+$("vb-boardform").addEventListener("submit",async e=>{
+  e.preventDefault();const name=$("vb-boardname").value.trim();if(!name)return;
+  const btn=e.target.querySelector("button[type=submit]");btn.disabled=true;
+  const id=uid("b"),max=vb.boards.reduce((m,b)=>Math.max(m,b.order||0),0);
+  try{await vbCall("saveBoard",{board:{id,name,order:max+1}});vb.board=id;vbStore();$("vb-boardname").value="";$("vb-boardform").dataset.open=""}
+  catch(err){toast(vbErrText(err))}
+  btn.disabled=false;renderVision();
+});
+$("vb-renameform").addEventListener("submit",async e=>{
+  e.preventDefault();const name=$("vb-rename").value.trim(),b=vb.boards.find(x=>x.id===vb.board);if(!name||!b||name===b.name)return;
+  try{await vbCall("saveBoard",{board:{id:b.id,name}});toast("Renamed.")}catch(err){toast(vbErrText(err))}
+  renderVision();
+});
+$("vb-delboard").addEventListener("click",async()=>{
+  const b=vb.boards.find(x=>x.id===vb.board);if(!b)return;
+  if(vb.confirmDel!==b.id){vb.confirmDel=b.id;renderVision();return}
+  vb.confirmDel=null;$("vb-delboard").disabled=true;
+  const gone=vbBoardPins(b.id);
+  try{await vbCall("deleteBoard",{id:b.id});gone.forEach(p=>p.fileId&&photos.del("vb:"+p.fileId));$("vb-boardbox").open=false;toast("Board deleted.")}
+  catch(err){toast(vbErrText(err))}
+  $("vb-delboard").disabled=false;renderVision();
+});
+$("vb-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=$("vb-file").files&&$("vb-file").files[0],caption=$("vb-caption").value.trim();
+  if(!f&&!caption){toast("Add a picture or a caption.");return}
+  const top=vbBoardPins(vb.board)[0];
+  const pin={id:uid("p"),board:vb.board,caption,note:$("vb-note").value.trim(),link:safeLink($("vb-link").value),status:$("vb-status").value,order:top?top.order-1:0};
+  const pend={id:pin.id,board:pin.board,caption,url:f?URL.createObjectURL(f):null};
+  vb.pending.push(pend);e.target.reset();$("vb-addbox").open=false;renderVision();
+  await vbSavePin(pin,f);
+  vb.pending=vb.pending.filter(x=>x!==pend);if(pend.url)URL.revokeObjectURL(pend.url);
+  renderVision();
+});
 
 // ================= TODAY =================
 function renderFilters(){
@@ -1973,7 +2295,7 @@ function applySeasonTheme(){const k=seasonKind(),root=document.documentElement;i
 function renderAll(){
   registerCustomCats();applyCompact();
   const parts=[renderHeader,renderFilters,renderCard,renderUnder,renderFreeTime,renderExplore,renderStudioMode,renderSparks,renderVault,renderSettings,renderReading,renderFinder,renderChallenge,renderLog,renderRecapNudge,
-    renderShelf,renderAlmost,renderCustom,renderPrefs,renderStatic,renderYours,renderCustomCats,renderPetPanel,renderBirthday,renderWxPanel,renderPremigrate];
+    renderShelf,renderAlmost,renderCustom,renderPrefs,renderStatic,renderYours,renderCustomCats,renderPetPanel,renderBirthday,renderWxPanel,renderVision,renderVbLink,renderPremigrate];
   // One broken section must never take the rest of the page down with it.
   for(const f of parts){try{f()}catch(e){console.error("Wayfinder: "+f.name+" failed",e)}}
 }
