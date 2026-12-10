@@ -215,6 +215,11 @@ textarea{min-height:80px;resize:vertical}
 .philo{font-style:italic;color:var(--muted);font-size:15px;text-align:center;max-width:32em;margin:8px auto 0;line-height:1.6}
 
 section.panel{display:flex;flex-direction:column;gap:12px}
+.next-step{overflow-wrap:anywhere;scroll-margin:20px}
+.next-step p{margin:0;white-space:pre-wrap}
+.next-step .form{margin:0}
+.next-step input[type=date]{font:16px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0;box-sizing:border-box}
+.next-step-buttons{display:flex;flex-wrap:wrap;gap:8px}
 section.panel > .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
 section.panel h2{font-size:22px;font-weight:700}
 .sub{margin:0;color:var(--muted);font-size:15px;max-width:40em}
@@ -463,6 +468,8 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
     <p class="sub" id="daynote" hidden></p>
     <article class="card" id="card" aria-live="polite"></article>
     <div class="under" id="under"></div>
+    <div id="next-step-match"></div>
+    <div id="next-step-today"></div>
     <section class="panel" id="freetime" aria-labelledby="ft-h">
       <div class="head"><h2 id="ft-h">My free time went to</h2><span class="mono">One tap</span></div>
       <p class="sub">Did something else with your time? Tap it and it lands in your Trail Log and the scene up top. Tap again to take it off.</p>
@@ -484,6 +491,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 
   <!-- EXPLORE -->
   <div class="view" id="v-explore" hidden>
+    <div id="next-step-explore"></div>
     <div class="seg" id="exnav" role="group" aria-label="Explore sections"></div>
 
     <div id="ex-wonder" class="view">
@@ -537,6 +545,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 
   <!-- STUDIO -->
   <div class="view" id="v-studio" hidden>
+    <div id="next-step-studio"></div>
     <section class="panel">
       <div class="head"><h2>Start something</h2><span class="mono">For when you don't know what to make</span></div>
       <div class="seg" id="studionav" role="group" aria-label="Studio mode"></div>
@@ -615,6 +624,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 
   <!-- READING -->
   <div class="view" id="v-reading" hidden>
+    <div id="next-step-reading"></div>
     <section class="panel">
       <div class="head"><h2>On the nightstand</h2><span class="mono">Reading now</span></div>
       <div class="nightstand" id="nightstand"></div>
@@ -883,6 +893,7 @@ const SUPPLY_GROUPS=[
   ["Digital and play",[["laptop","A computer"],["phone","Phone camera"],["games","A game console or PC games"]]],
   ["Outdoors",[["boots","Boots & warm layers"],["car","The car"],["sup","Paddleboard & PFD"],["snowshoes","Snowshoes"]]],
   ["Reading and notes",[["book","A book in progress"],["journal","Notebook & pen"]]],
+  ["Kitchen and baking",[["counter","A usable kitchen counter"],["breadkit","Bread ingredients, a bowl and a baking recipe"],["oven","A usable oven"]]],
   ["Around the house",[["paint","Wall paint"],["brush","Angled brush"],["tape","Painter's tape"],["drill","Drill & bits"],["rod","Closet rod & brackets"],["bins","Bins or boxes"],["bags","Trash bags"]]]
 ];
 const SUPPLIES=SUPPLY_GROUPS.flatMap(g=>g[1]);
@@ -903,7 +914,7 @@ const EDITIONS={
   summer:{name:"The Long Days",line:"Water, forests and spontaneous adventures.",boost:{wander:1.5,play:1.2,read:1.0,make:0.9,build:0.9},prompts:["glassy water","campfire","huckleberries","sun hat","dock at dusk","pine shade"]},
   autumn:{name:"The Golden Hour",line:"Larches, photography, textures and reflection.",boost:{wander:1.3,learn:1.15,read:1.15,make:1.1},prompts:["golden larches","apple season","first frost","wool and flannel","long shadows","harvest moon"]}
 };
-const TIMES=[[30,"30 min"],[60,"1 hr"],[90,"90 min"],[180,"3 hrs"]];
+const TIMES=[[10,"10 min"],[20,"20 min"],[30,"30 min"],[60,"1 hr"],[90,"90 min"],[180,"3 hrs"]];
 const WHERES=[["any","Either"],["home","Stay in"],["out","Get out"]];
 const MOODS=[["any","Any"],["cozy","Cozy"],["curious","Curious"],["restless","Restless"]];
 const SPINE_COLORS=["#5B7B4A","#8C4F3A","#3E6273","#9A7424","#6C527F","#47604F","#7E5D44","#4B5D8A"];
@@ -911,6 +922,18 @@ const SPINE_COLORS=["#5B7B4A","#8C4F3A","#3E6273","#9A7424","#6C527F","#47604F",
 // ---- the deck ----
 // fields: id, cat, t, mins, where, needs, why, steps, pair; optional: first, topic, seasons, chore, sunset, dark, family, place, studio
 const DECK=[
+  // Short, repeatable invitations for the time after work.
+  {id:"eve-counter",evening:true,energy:"low",cat:"nest",chore:true,t:"Clear the counter you’ll want tomorrow",mins:10,where:"home",needs:[],moods:["cozy","restless"],why:"Give tomorrow one easy place to start.",steps:["Pick one small section of counter. Put away what belongs elsewhere and wipe that spot."],enough:"One clear spot is enough."},
+  {id:"eve-bread",evening:true,energy:"ok",split:true,cat:"cook",t:"Mix the dough tonight",mins:20,where:"home",needs:["counter","breadkit","oven"],moods:["cozy","curious"],why:"Give yourself fresh bread to look forward to.",steps:["Open a bread recipe you trust that calls for an overnight rise. Check that the hands-on prep fits the time you have.","Mix the dough and store it as the recipe directs. Bake it tomorrow."],enough:"Tonight ends when the dough is set aside to rise."},
+  {id:"eve-pool",evening:true,energy:"ok",split:true,cat:"dream",t:"Picture one corner of the pool",mins:20,where:"home",needs:[],moods:["curious","restless"],why:"Start with the spot you’ll see most often.",steps:["Pick one edge or corner. Write down what would feel good there, like shade, a softer view, or a place to sit.","Make a rough sketch if you feel like it."],enough:"One idea for one spot. Leave the shopping and measuring for later."},
+  {id:"eve-read",evening:true,energy:"low",cat:"read",t:"Read a few pages",mins:10,where:"home",needs:["book"],moods:["cozy","curious"],why:"Settle into a story while the rest of the evening goes quiet.",steps:["Open your book to the page you left off on, or start at page one."],enough:"A few pages count, even if you stop mid-chapter."},
+  {id:"eve-series",evening:true,energy:"low",cat:"read",t:"Sample a series with some bite",mins:20,where:"home",needs:[],moods:["cozy","curious"],books:"series",why:"A good plot and some heat are worth looking forward to.",steps:["Open your series suggestions and pick one title whose premise grabs you. If you already have a sample, open that instead."],enough:"A title you want to try, or a few pages if a sample is handy."},
+  {id:"eve-game",evening:true,energy:"low",cat:"play",t:"Make this a game night",mins:60,where:"home",needs:["games"],moods:["cozy","restless"],why:"An hour with a game you’ve been looking forward to can be the evening.",steps:["Open a game you already have installed and choose a save or a mode you feel like playing."],enough:"Stop at a comfortable save point when your time is up."},
+  {id:"eve-code",evening:true,energy:"ok",cat:"build",t:"Have a little fun with code",mins:30,where:"home",needs:["laptop"],moods:["curious","cozy"],why:"Spend a little time tinkering with something you care about.",steps:["Open a personal project or a scratch file. Pick one detail you’d enjoy playing with."],enough:"One experiment, even if you throw it away."},
+  {id:"eve-outside",evening:true,energy:"low",cat:"wander",t:"Take a little air",mins:10,where:"out",needs:[],moods:["cozy","curious","restless"],why:"A few quiet minutes outside can be the whole outing.",steps:["Step out to a nearby spot you already know. Sit, or walk slowly for a few minutes while there’s daylight."],enough:"Come back in whenever you feel ready."},
+  {id:"eve-rest",evening:true,energy:"low",cat:"nest",t:"Sit down for a while",mins:10,where:"home",needs:[],moods:["cozy","curious","restless"],why:"The evening can be quiet from here.",steps:["Find a comfortable place to sit. Set aside the next thing you were about to do."],enough:"Stay as long as feels good."},
+  {id:"eve-clear",evening:true,energy:"low",cat:"nest",chore:true,t:"Put the room back to rights",mins:20,where:"home",needs:[],moods:["restless"],why:"A little less visual noise can make it easier to settle in.",steps:["Choose the spot where you’ll spend the evening. Pick up what’s in your way."],enough:"Stop when the spot feels ready to use."},
+
  // MAKE
  {id:"m1",cat:"make",t:"Stitch a larch sprig on a tea towel",mins:60,where:"home",needs:["emb","stab","ethread","blanks"],why:"Larches are the one conifer that goes gold. Put one in the kitchen where you'll see it every day.",steps:["Pick a simple branch or leaf design from your machine's library","Hoop the towel with stabilizer, corner placement about 3 inches up","Stitch in a gold or mustard thread","Trim, press, hang it on the oven handle"],pair:"a refill of coffee and the window light"},
  {id:"m2",cat:"make",t:"Your 5 AM tumbler",mins:45,where:"home",needs:["vinyl","adh","jars"],why:"You're up at 5 whether you like it or not. The cup that gets you through it should be yours.",steps:["Design a small mark: \"5 AM club\", a sunrise line, or the time in a plain font","Cut in adhesive vinyl, weed it","Transfer and smooth it on from the center out","Let it sit 24 hours before washing"],pair:"a podcast you've been saving"},
@@ -1092,11 +1115,12 @@ const PLACES=[
 // Rules: every saved field is kept, even ones this version doesn't use; nothing is ever reset to fix a problem;
 // before an upgrade, a copy of the data as it was is kept on the device; migrate() is safe to run any number of times.
 const LS="trailhead.v1";
-const SCHEMA=3; // 1: deployed Nov 2026 (no v field) · 2: redesign · 3: redesign with everything from v1 restored
+const SCHEMA=5; // v5 adds saved next steps
+const NEXT_STEP_AREAS={today:"Today",reading:"Reading",studio:"Studio",explore:"Explore"};
 const PRE_KEY=LS+".before-v"+SCHEMA;  // the data as it was before this upgrade, in backup-file format
 const BAD_KEY=LS+".unreadable";       // anything under trailhead.v1 that wasn't valid JSON, kept as-is
 const FREE_DEFAULTS=[{id:"games",label:"Video games",cat:"play"},{id:"chores",label:"Chores",cat:"nest"},{id:"reading",label:"Reading",cat:"read"},{id:"cooking",label:"Cooking",cat:"cook"},{id:"crafting",label:"Crafting",cat:"make"}];
-function defaults(){return {v:SCHEMA,shelf:DEFAULT_SHELF.slice(),journal:[],custom:[],current:null,time:180,where:"any",mood:"any",skips:0,skipDay:"",books:[],settings:[],sparks:[],
+function defaults(){return {v:SCHEMA,shelf:DEFAULT_SHELF.slice(),journal:[],custom:[],current:null,time:180,where:"any",mood:"any",skips:0,skipDay:"",todayHistory:[],nextSteps:{},books:[],settings:[],sparks:[],
   interests:{},trailMarks:{},curiosities:[],vault:[],places:{},customPlaces:[],
   prefs:{start:14,newness:"sometimes",family:"off",chores:"rarely",season:"auto"},pending:null,ui:{ex:"wonder",studio:"spark",log:"all",placeFilter:"season"},
   // from the deployed version
@@ -1177,6 +1201,20 @@ function migrate(s){
   if(typeof s.birthday!=="string"||(s.birthday&&!/^\d{2}-\d{2}$/.test(s.birthday))){stash(s,"birthday",s.birthday);s.birthday=""}
   if(typeof s.recapSeen!=="string")s.recapSeen="";
   if(typeof s.skips!=="number")s.skips=0;if(typeof s.skipDay!=="string")s.skipDay="";
+  records(s,"todayHistory");
+  s.todayHistory=s.todayHistory.filter(row=>{
+    if(typeof row.id==="string"&&isDay(row.date))return true;
+    stash(s,"todayHistory",row);return false;
+  }).slice(0,80);
+  if(!isObj(s.nextSteps)){stash(s,"nextSteps",s.nextSteps);s.nextSteps={}}
+  for(const area of Object.keys(NEXT_STEP_AREAS)){
+    const row=s.nextSteps[area];
+    if(row==null)continue;
+    if(!isObj(row)||typeof row.title!=="string"||!row.title.trim()||typeof row.step!=="string"||!row.step.trim()||
+       !Number.isInteger(row.mins)||row.mins<1||row.mins>180||!["home","out"].includes(row.where)){
+      stash(s,"nextSteps",row);delete s.nextSteps[area];
+    }
+  }
   s.v=Math.max(from,SCHEMA);
   return s;
 }
@@ -1235,11 +1273,24 @@ function topicOf(card){return card.topic||(TRAIL_OF[card.id]&&TRAIL_OF[card.id].
 function isFirstNow(card){return !!card.first&&!state.interests[topicOf(card)]}
 
 // ---- sun & daylight ----
-// The window Wayfinder plans for: from free-time start (or now, if later) to the end of "time I have"; after 6pm, tomorrow afternoon.
-function planWindow(){
+// Established outdoor cards still plan for tomorrow after 6. Evening cards use today's remaining light.
+function planWindow(evening=false){
   const d=new Date(),h=d.getHours()+d.getMinutes()/60;
-  if(h>=18){const t=new Date(d.getTime()+864e5);return {start:state.prefs.start,set:sunTimes(t).set,tomorrow:true}}
-  return {start:Math.max(h,state.prefs.start),set:sunTimes(d).set,tomorrow:false};
+  if(!evening&&h>=18){const t=new Date(d.getTime()+864e5);return {start:state.prefs.start,set:sunTimes(t).set,tomorrow:true}}
+  return {start:evening?h:Math.max(h,state.prefs.start),set:sunTimes(d).set,tomorrow:false};
+}
+const todayWindow=()=>new Date().getHours()>=16?"evening":"day";
+function recordToday(id,passed=false){
+  if(typeof id!=="string")return false;
+  const date=today(),seen=state.todayHistory.find(row=>row.id===id&&row.date===date);
+  if(seen&&(!passed||seen.passed))return false;
+  if(seen)seen.passed=true;
+  else state.todayHistory=[{id,date,passed},...state.todayHistory].slice(0,80);
+  return true;
+}
+function rememberVisibleToday(){
+  const current=state.current;
+  if(current&&!current.started&&!state.pending?.verdict&&!$("v-today").hidden&&recordToday(current.id))save();
 }
 function daylightOK(card,win){
   if(card.where!=="out")return true;
@@ -1254,7 +1305,12 @@ function daylightOK(card,win){
 function eligible(opts){
   opts=opts||{};
   const shelf=owned(),done=doneIds(),sea=season(),win=planWindow(),month=new Date().getMonth();
-  const recent=new Set(state.journal.filter(j=>daysAgo(j.date)<10).map(j=>j.id));
+  const recent=new Map();
+  for(const entry of state.journal){
+    const age=daysAgo(entry.date);
+    if(age>=0&&age<10)recent.set(entry.id,Math.min(age,recent.get(entry.id)??10));
+  }
+  const passed=new Set(state.todayHistory.filter(row=>row.passed&&row.date===today()).map(row=>row.id));
   const wet=badWeather()&&state.where!=="out";
   return allIdeas().filter(i=>{
     if(!i||!Array.isArray(i.needs))return false;
@@ -1267,8 +1323,10 @@ function eligible(opts){
     if(Array.isArray(i.seasons)&&!i.seasons.includes(sea))return false;
     if(Array.isArray(i.months)&&!i.months.includes(month))return false;
     if(wet&&i.where==="out")return false;
-    if(!daylightOK(i,win))return false;
-    if(recent.has(i.id))return false;
+    if(!daylightOK(i,i.evening?planWindow(true):win))return false;
+    if(passed.has(i.id))return false;
+    const cooldown=state.ratings[i.id]==="again"?1:i.evening?2:10;
+    if((recent.get(i.id)??10)<cooldown)return false;
     if(i.chore&&state.prefs.chores==="never")return false;
     const topic=topicOf(i);
     if(topic&&state.interests[topic]==="no")return false;
@@ -1288,7 +1346,8 @@ function weightOf(i){
   const ed=EDITIONS[season()],lastCats=state.journal.slice(0,5).map(j=>j.cat);
   let x=(ed.boost[i.cat]||1);
   x*=Math.pow(0.6,lastCats.filter(c=>c===i.cat).length);
-  if(i.chore)x*=0.12;
+  if(i.chore)x*=i.evening?0.55:0.12;
+  if(i.evening&&todayWindow()==="evening")x*=1.5;
   if(i.seasons)x*=1.3;
   if(isFirstNow(i))x*={rarely:0.35,sometimes:1,often:2.2}[state.prefs.newness]||1;
   const tp=topicOf(i);if(tp&&state.interests[tp]==="yes")x*=1.6;
@@ -1299,13 +1358,15 @@ function weightOf(i){
   x*=energyWeight(i);
   if(i.where==="out"&&niceWeather())x*=1.4;
   const fl=state.ratings[i.id];if(fl==="again")x*=1.7;else if(fl==="nope")x*=0.2;
+  const lastShown=state.todayHistory.find(row=>row.id===i.id);
+  if(lastShown){const age=daysAgo(lastShown.date);if(age>=0&&age<4)x*=age===0?0.2:fl==="again"?0.9:0.55;}
   return x;
 }
 // Energy is how much effort you have today (mood is what sounds good). It leans the deck; it never hides anything. Resets each morning.
 const ENERGY=[["low","Low"],["ok","Okay"],["up","Up for it"]];
 function energyNow(){const e=state.energy||{};return e.date===today()?e.level:""}
 function energyWeight(i){const e=energyNow();if(!e||e==="ok")return 1;let x=1;
-  if(e==="low"){if(i.mins>60)x*=0.25;else if(i.mins<=30)x*=1.8;if(i.where==="out")x*=0.5;if(["read","play","cook","nest"].includes(i.cat))x*=1.4;if(["wander","learn","build"].includes(i.cat))x*=0.7}
+  if(e==="low"){if(i.energy==="ok")x*=0.25;if(i.mins>60)x*=0.25;else if(i.mins<=30)x*=1.8;if(i.where==="out")x*=0.5;if(["read","play","cook","nest"].includes(i.cat))x*=1.4;if(["wander","learn","build"].includes(i.cat))x*=0.7}
   else{if(i.where==="out")x*=1.6;if(i.mins>=60)x*=1.4;if(["wander","make","dream","build"].includes(i.cat))x*=1.3;if(i.cat==="play")x*=0.7}
   return x}
 // Weather: on a wet or wild day outdoor ideas sit out (unless you picked "Get out"); a fair, mild day nudges them up.
@@ -1316,6 +1377,7 @@ function niceWeather(){const w=scene.wx;return !!w&&(w.kind==="clear"||w.kind===
 // Surprise me: anything you have the things for, any length, in or out, any mood.
 function surprise(){
   const cur=state.current&&state.current.id;
+  if(state.current?.started)return;
   const pool=eligible({loose:true,noStudio:true}).filter(i=>i.id!==cur);
   if(!pool.length){toast("Nothing new to surprise you with right now.");return}
   const pick=pool[Math.floor(Math.random()*pool.length)];state.current={id:pick.id,date:today(),started:null,surprise:true};state.pending=null;pruneOnce();save();renderAll();dealCard();
@@ -1325,10 +1387,16 @@ function draw(excludeId){
   let pool=eligible().filter(i=>i.id!==excludeId);
   if(!pool.length)pool=eligible();
   if(!pool.length){state.current=null;pruneOnce();return}
+  if(todayWindow()==="evening"){
+    const evening=pool.filter(i=>i.evening||state.ratings[i.id]==="again");
+    const easy=energyNow()==="low"?evening.filter(i=>i.energy==="low"):[];
+    if(easy.length)pool=easy;
+    else if(evening.length)pool=evening;
+  }
   const w=pool.map(weightOf);
   let r=Math.random()*w.reduce((a,b)=>a+b,0),pick=pool[0];
   for(let k=0;k<pool.length;k++){r-=w[k];if(r<=0){pick=pool[k];break}}
-  state.current={id:pick.id,date:today(),started:null};
+  state.current={id:pick.id,date:today(),started:null,window:todayWindow()};
   pruneOnce();
 }
 function pruneOnce(){state.custom=state.custom.filter(c=>!c.once||(state.current&&state.current.id===c.id))}
@@ -1341,6 +1409,7 @@ function route(){
   VIEWS.forEach(x=>{$("v-"+x).hidden=x!==v});
   if(v==="log"&&state.ui.log==="cards"&&recapDirty)renderRecap(true);
   if(v==="vision"&&typeof vbFreshen==="function")vbFreshen();
+  if(v==="today")rememberVisibleToday();
   document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 }
 function go(v){if(location.hash==="#"+v)route();else location.hash=v;window.scrollTo({top:0})}
@@ -1677,15 +1746,129 @@ $("vb-form").addEventListener("submit",async e=>{
 
 // ================= TODAY =================
 function renderFilters(){
-  const onAny=fn=>v=>{fn(v);state.pending=null;draw();save();renderAll();dealCard()};
+  const onAny=fn=>v=>{fn(v);if(!state.current?.started){state.pending=null;draw()}save();renderAll();dealCard()};
   seg("f-time",TIMES,state.time,onAny(v=>state.time=v));
   seg("f-where",WHERES,state.where,onAny(v=>state.where=v));
   seg("f-mood",MOODS,state.mood,onAny(v=>state.mood=v));
   seg("f-energy",ENERGY,energyNow(),v=>{state.energy={date:today(),level:energyNow()===v?"":v};if(!(state.current&&state.current.started)){state.pending=null;draw()}save();renderAll();dealCard()});
 }
 function settingsFor(needs){const n=new Set(needs),types=[];if(n.has("htv"))types.push("Heat-transfer vinyl","Glitter HTV");if(n.has("adh"))types.push("Adhesive vinyl","Permanent vinyl");return state.settings.filter(s=>types.includes(s.type))}
+function nextStepArea(card){
+  if(card.cat==="read")return "reading";
+  if(card.where==="out")return "explore";
+  if(card.id==="eve-pool"||["make","build"].includes(card.cat))return "studio";
+  return "today";
+}
+
+const nextStepPanels=new Map();
+
+function showNextStepPanel(area,showEditor=false,card=null){
+  const host=$("next-step-"+area),row=state.nextSteps[area];
+  nextStepPanels.set(area,row);
+  const panel=el("section",{class:"panel next-step",tabindex:"-1", "aria-label":"Saved next step"});
+  host.replaceChildren(panel);
+  if(!showEditor){
+    panel.append(el("div",{class:"head"},el("h2",null,"Saved next step")));
+    if(row){
+      panel.append(el("strong",null,row.title),el("p",null,row.step),
+        el("span",{class:"mono"},fmtMins(row.mins)+" · "+(row.where==="out"?"Out":"At home")+(row.date>today()?" · From "+row.date:"")));
+    }
+    const edit=el("button",{class:"btn small",type:"button",onclick:()=>showNextStepPanel(area,true)},row?"Edit next step":"Add a next step");
+    panel.append(el("div",{class:"next-step-buttons"},edit));
+    return panel;
+  }
+
+  const replacing=!!(row&&card);
+  const title=el("input",{type:"text",required:"",maxlength:100,placeholder:"A book, recipe or project"});
+  const step=el("textarea",{required:"",maxlength:280,rows:2,placeholder:"What is the first thing you’ll do when you come back?"});
+  const mins=el("input",{type:"number",required:"",min:1,max:180,step:1});
+  const where=el("select",null,el("option",{value:"home"},"At home"),el("option",{value:"out"},"Going out"));
+  const effort=el("select",null,el("option",{value:"low"},"Low is fine"),el("option",{value:"ok"},"Some energy"));
+  const date=el("input",{type:"date"});
+  const needs=card?.needs||row?.needs||[];
+  const supplies=el("input",{type:"checkbox"});
+  supplies.checked=needs.length>0;
+  title.value=card?.t||(!replacing&&row?.title)||"";
+  step.value=card?"":row?.step||"";
+  mins.value=Math.min(180,card?.mins||row?.mins||(area==="reading"?10:20));
+  where.value=card?.where||row?.where||(area==="explore"?"out":"home");
+  effort.value=card?(card.energy==="low"?"low":"ok"):row?.energy||(area==="reading"?"low":"ok");
+  date.value=card?"":row?.date||"";
+
+  const close=()=>showNextStepPanel(area).focus();
+  const submit=e=>{
+    e.preventDefault();
+    if(!title.value.trim()||!step.value.trim()){
+      toast("Add a title and a next step.");
+      (title.value.trim()?step:title).focus();
+      return;
+    }
+    state.nextSteps[area]={title:title.value.trim(),step:step.value.trim(),mins:+mins.value,where:where.value,
+      energy:effort.value,date:date.value,needs:supplies.checked?needs:[],updated:Date.now()};
+    save();close();renderNextSteps();toast("Next step saved.");
+  };
+  panel.append(el("div",{class:"head"},el("h2",null,replacing?"Replace saved next step":row?"Edit next step":"Save for a night like this")));
+  if(replacing)panel.append(el("p",null,"This will replace “"+row.title+"” in "+NEXT_STEP_AREAS[area]+"."));
+  const field=(label,input,name)=>{
+    input.id="next-"+area+"-"+name;
+    return el("label",{class:"f",for:input.id},el("span",null,label),input);
+  };
+  panel.append(el("form",{class:"form",onsubmit:submit},
+    field("Title",title,"title"),
+    field("Where to pick up",step,"step"),
+    el("div",{class:"grid2"},field("Minutes needed",mins,"minutes"),field("Place",where,"place")),
+    el("div",{class:"grid2"},field("Energy",effort,"energy"),field("Earliest date (optional)",date,"date")),
+    needs.length?el("label",{class:"check"},supplies,"Needs "+needs.map(supplyName).join(", ")):null,
+    el("div",{class:"next-step-buttons"},
+      el("button",{class:"btn primary",type:"submit"},replacing?"Replace saved step":"Save next step"),
+      el("button",{class:"btn",type:"button",onclick:close},"Cancel"),
+      row&&!replacing?el("button",{class:"btn",type:"button",onclick:()=>{
+        delete state.nextSteps[area];save();close();renderNextSteps();toast("Saved step removed.");
+      }},"Remove saved step"):null)));
+  title.focus();
+  return panel;
+}
+
+function focusNextStep(area,edit=false,card=null){
+  if($("v-"+area).hidden)go(area);
+  const reveal=()=>{
+    const panel=edit?showNextStepPanel(area,true,card):$("next-step-"+area).firstElementChild;
+    panel?.scrollIntoView({block:"start"});
+    if(!edit)panel?.focus({preventScroll:true});
+  };
+  if(!$("v-"+area).hidden)reveal();
+  else window.addEventListener("hashchange",reveal,{once:true});
+}
+
+function renderNextSteps(){
+  const areas=Object.keys(NEXT_STEP_AREAS);
+  for(const area of areas){
+    if(!nextStepPanels.has(area)||nextStepPanels.get(area)!==state.nextSteps[area])showNextStepPanel(area);
+  }
+  const host=$("next-step-match"),shelf=owned(),win=planWindow(true);
+  const match=!(state.current?.started||state.pending?.verdict)&&areas
+    .filter(area=>{
+      const row=state.nextSteps[area];
+      return row&&row.mins<=state.time&&(!row.date||row.date<=today())&&
+        (state.where==="any"||state.where===row.where)&&(energyNow()!=="low"||row.energy==="low")&&
+        (!Array.isArray(row.needs)||row.needs.every(n=>shelf.has(n)))&&
+        (row.where!=="out"||(!badWeather()&&win.start>=sunTimes(new Date()).rise&&daylightOK(row,win)));
+    })
+    .sort((a,b)=>(state.nextSteps[b].updated||0)-(state.nextSteps[a].updated||0))[0];
+  if(!match){host.replaceChildren();return}
+  const row=state.nextSteps[match];
+  if(host.renderedStep===row&&host.firstElementChild)return;
+  host.renderedStep=row;
+  host.replaceChildren(el("section",{class:"panel next-step","aria-label":"Pick up where you left off"},
+    el("span",{class:"mono"},"Pick up where you left off"),
+    el("strong",null,row.title),match==="today"?null:el("p",null,row.step),
+    el("div",null,el("button",{class:"btn small",type:"button",onclick:()=>focusNextStep(match)},"Open saved step"))));
+}
+
 function renderCard(){
+  renderNextSteps();
   const card=$("card");
+  $("surprise").disabled=!!state.current?.started;
   // the "would you explore this again?" moment after a first expedition
   if(state.pending&&state.pending.verdict){
     const p=state.pending,c=catInfo(p.cat);card.style.setProperty("--cat",catVar(p.cat));
@@ -1721,6 +1904,8 @@ function renderCard(){
   else if(bw&&state.where!=="out")extra.push(el("div",{class:"wxnote"},bw+", so outdoor ideas are sitting this one out."));
   if(state.current.surprise)extra.push(el("div",{class:"wxnote"},"A surprise pick, outside your usual filters."));
   const mine=placeFor(cur);if(mine)extra.push(el("div",null,el("strong",null,"One of your places: "),mine.name+(mine.kind?" ("+placeKindLabel(mine.kind).toLowerCase()+")":"")));
+  if(cur.enough)extra.push(el("div",null,el("strong",null,"Enough for tonight: "),cur.enough));
+  if(cur.split)ribbons.push(el("span",{class:"ribbon"},"Can span two days"));
   if(cur.pair)extra.push(el("div",null,el("strong",null,"Pairs well with: "),cur.pair));
   if(cur.books)extra.push(el("div",null,el("button",{class:"linkish",type:"button",onclick:()=>openFinder(cur.books==="series")},"Open book suggestions")));
   if(cur.family&&state.prefs.family==="on")extra.push(el("div",null,el("strong",null,"If you want company: "),cur.family.replace(/^Want company\? /,"")));
@@ -1729,7 +1914,7 @@ function renderCard(){
   if(cur.studio)extra.push(el("div",null,el("button",{class:"linkish",type:"button",onclick:()=>{state.ui.studio=cur.studio;save();renderStudioMode();go("studio")}},cur.studio==="slate"?"Open Blank Slate":"Open Design sparks")));
   if(cur.place){const pl=allPlaces().find(p=>p.id===cur.place);if(pl)extra.push(el("div",null,el("strong",null,"Field Guide: "),el("button",{class:"linkish",type:"button",onclick:()=>{state.ui.ex="places";save();renderExplore();go("explore")}},pl.name)))}
   if(cur.cat==="read"){const rb=readingBooks();if(rb.length)extra.push(el("div",null,el("strong",null,"On the nightstand: "),rb.map(b=>b.title).join(", ")))}
-  if(cur.where==="out"){const win=planWindow();extra.push(el("div",null,el("strong",null,"Daylight: "),win.tomorrow?"for tomorrow afternoon, sunset around "+fmtClock(win.set):"sunset around "+fmtClock(win.set)))}
+  if(cur.where==="out"){const win=planWindow(cur.evening);extra.push(el("div",null,el("strong",null,"Daylight: "),win.tomorrow?"for tomorrow afternoon, sunset around "+fmtClock(win.set):"sunset around "+fmtClock(win.set)))}
   const kids=[
     el("div",{class:"card-top"},el("span",{class:"chip"},glyph(cur.cat),c.label),el("span",{class:"mono"},(cur.open?"Open-ended":fmtMins(cur.mins))+" · "+(cur.where==="out"?"Out":"At home"))),
     ribbons.length?el("div",{class:"ribbons"},ribbons):null,
@@ -1739,7 +1924,7 @@ function renderCard(){
       cur.why?el("p",{class:"why"},cur.why):null,
       el("div",{class:"cols"},
         el("div",null,el("h3",null,"You'll use"),cur.needs.length?el("ul",null,cur.needs.map(n=>el("li",null,supplyName(n)))):el("p",{style:"margin:0"},"Nothing special")),
-        el("div",null,el("h3",null,"The trail"),el("ol",null,(cur.steps||[]).map(s=>el("li",null,s)))))),
+        el("div",null,el("h3",null,cur.evening?"Start here":"The trail"),el("ol",null,(cur.steps||[]).map(s=>el("li",null,s)))))),
     extra.length?el("div",{class:"pair"},extra):null
   ];
   if(state.current.started){
@@ -1757,21 +1942,33 @@ function renderCard(){
     const keep=el("input",{type:"checkbox",id:"donekeep"});
     fields.push(el("label",{class:"check",for:"donekeep"},keep,"Keep in the Memory Box"));
     if(!isFirstNow(cur)){
-      const feelSeg=el("div",{class:"seg",role:"group","aria-label":"How was it?"},FEELS.map(([v,l])=>el("button",{type:"button","aria-pressed":"false","data-v":v,onclick:()=>{feel=feel===v?null:v;[...feelSeg.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===feel)))}},l)));
-      fields.push(el("div",{class:"fgroup"},el("span",{class:"mono"},"How was it? (optional)"),feelSeg));
+      const feelSeg=el("div",{class:"seg",role:"group","aria-label":"Are you glad you spent the time this way?"},FEELS.map(([v,l])=>el("button",{type:"button","aria-pressed":"false","data-v":v,onclick:()=>{feel=feel===v?null:v;[...feelSeg.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===feel)))}},l)));
+      fields.push(el("div",{class:"fgroup"},el("span",{class:"mono"},"Are you glad you spent the time this way? (optional)"),feelSeg));
     }
     kids.push(el("div",{class:"lognote"},fields));
     kids.push(el("div",{class:"actions"},
       el("button",{class:"btn primary",type:"button",onclick:e=>{e.currentTarget.disabled=true;logDone(cur,note.value,bookSel&&bookSel.value,pageIn&&pageIn.value,photoIn,keep.checked,feel)}},"Done, log it"),
       el("button",{class:"btn",type:"button",onclick:()=>{state.current.started=null;save();renderCard()}},"Not finished, that's fine")));
   }else{
-    if(state.skipDay!==today()){state.skips=0;state.skipDay=today()}
     kids.push(el("div",{class:"actions"},
       el("button",{class:"btn primary",type:"button",onclick:()=>{state.current.started=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});save();renderCard()}},"I'm doing this"),
-      el("button",{class:"btn",type:"button",onclick:()=>{state.skips++;const cd=$("card");cd.classList.remove("deal");cd.classList.add("toss");setTimeout(()=>{cd.classList.remove("toss");draw(cur.id);save();renderAll();dealCard()},reduceMotion?0:260)}},"Not this one")));
-    if(state.skips>=3)kids.push(el("p",{class:"skipnote"},"That's a few passes. Sometimes the right one is whichever you'd regret skipping least."));
+      el("button",{class:"btn",type:"button",onclick:e=>{
+        e.currentTarget.disabled=true;
+        recordToday(cur.id,true);
+        save();
+        const cd=$("card"),passed=state.current;
+        cd.classList.remove("deal");cd.classList.add("toss");
+        setTimeout(()=>{
+          cd.classList.remove("toss");
+          if(state.current!==passed||state.current.started)return;
+          draw(cur.id);save();renderAll();dealCard();
+        },reduceMotion?0:260);
+      }},"Not this one")));
   }
+  kids.push(el("div",{class:"pair"},el("button",{class:"linkish",type:"button",
+    onclick:()=>focusNextStep(nextStepArea(cur),true,cur)},"Save for a night like this")));
   card.replaceChildren(...kids.filter(Boolean));
+  rememberVisibleToday();
 }
 const FEELS=[["again","Again soon"],["fine","Fine"],["nope","Not for me"]];
 // After logging, that category's decoration pops into the scene the next time the hero is on screen.
@@ -2454,7 +2651,9 @@ function renderPremigrate(){
   const offer=(key,label)=>{let v=null;try{v=localStorage.getItem(key)}catch(e){}if(!v)return;
     kids.push(el("div",{class:"row-card"},el("span",{class:"unl"},label),el("button",{class:"btn small",type:"button",onclick:()=>{
       const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([v],{type:"application/json"}));a.download=key.replace(/^trailhead\.v1\./,"wayfinder-")+"-"+today()+".json";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}},"Download")))};
-  offer(PRE_KEY,"A copy of your data from before this upgrade is kept on this device. You can restore it like any backup.");
+  for(let v=SCHEMA;v>=2;v--){
+    offer(LS+".before-v"+v,"Backup from before data version "+v+".");
+  }
   offer(LS+".before-restore","What was here before your last restore is kept too.");
   offer(BAD_KEY,"Some saved data on this device couldn't be read. It's set aside here, untouched.");
   if(preBackup==="failed")kids.push(el("p",{class:"sub",style:"color:var(--bad)"},"This device didn't have room to keep a copy from before the upgrade. Your data was upgraded without losing anything, but saving a backup now is a good idea."));
@@ -4102,7 +4301,7 @@ function applyWx(){
   scene.wx=wx;
   if(scene.sun)updateSun();
   if(!wasBad&&badWeather()&&state.current&&!state.current.started&&state.where!=="out"){const c=findIdea(state.current.id);if(c&&c.where==="out"){draw(c.id);save();renderAll()}}
-  renderWxPanel();
+  renderWxPanel();renderNextSteps();
 }
 async function wxRefresh(force){
   const st=wxLoad();if(!st.on||st.lat==null){applyWx();return}
@@ -4939,7 +5138,13 @@ function loop(now){
   if(!reduceMotion)scene.raf=requestAnimationFrame(loop);
 }
 function topo(){buildScene();updateSun();paintScene(performance.now());if(!reduceMotion&&!scene.raf)scene.raf=requestAnimationFrame(loop)}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){updateSun();topo();wxRefresh();popIfVisible()}});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)return;
+  const previous=state.current;
+  restoreTodayCard();
+  if(previous!==state.current){save();renderAll()}
+  updateSun();topo();wxRefresh();popIfVisible();
+});
 setInterval(()=>{updateSun();wxRefresh();if(reduceMotion)paintScene(0)},60000);
 {const hero=$("hero");let dn=null;
   hero.addEventListener("pointerdown",e=>{const c=scene.cab;if(!c||!c.range||scene.kind!=="cabin"||!CX.ready)return;if(e.clientY<$("scene").getBoundingClientRect().top)return;dn={x:e.clientX,x0:c.x0,id:e.pointerId,moved:false}});
@@ -4970,8 +5175,15 @@ loadLocal();
 registerCustomCats();
 state.curiosities.forEach(c=>{TOPIC_NAMES["curio:"+c.id]=c.text});
 applyWx(); // cached weather, so the first card already knows about rain
-{const cur=state.current&&findIdea(state.current.id);
- if(!cur||state.current.date!==today()||(!state.current.started&&!daylightOK(cur,planWindow())))draw()}
+function restoreTodayCard(){
+  const active=state.current,cur=active&&findIdea(active.id);
+  if(!cur){draw();return}
+  if(active.started||state.pending?.verdict)return;
+  const passed=state.todayHistory.some(row=>row.id===cur.id&&row.date===today()&&row.passed);
+  if(active.date!==today()||passed||!daylightOK(cur,planWindow(cur.evening))||
+    (active.window==="day"&&todayWindow()==="evening"))draw();
+}
+restoreTodayCard();
 save(); // writes the upgraded data back; every field, known or not, is kept
 route();renderAll();topo();dealCard();
 wxRefresh();
@@ -5001,7 +5213,7 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
     if(snap.exists){const d=snap.data()||{};
       if(isObj(d)){keepBeforeUpgrade(d,null);state=adopt(d)}
       registerCustomCats();state.curiosities.forEach(c=>{TOPIC_NAMES["curio:"+c.id]=c.text});
-      if(!state.current||state.current.date!==today()||!findIdea(state.current.id))draw();
+      restoreTodayCard();
       try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}renderAll();topo();
     }else{save()}
     setSync("Saved to your claude.ai account.");

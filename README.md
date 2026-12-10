@@ -8,7 +8,7 @@ Wayfinder hands you one small adventure at a time. It might be something familia
 
 ## Sections
 
-- **Today**: one card, filtered by time, stay in or get out, mood (what sounds fun: cozy, curious, restless) and energy (how much effort you have: low, okay, up for it). Outdoor cards wait out bad weather. "Surprise me" picks something unexpected. Below the card you can tap what your free time went to. Tap "I'm doing this," then "Done, log it." You can add a note, a photo, and keep it in the Memory Box. Afterward it asks how it went, and that changes how often the card comes back. After a First Expedition it asks: *Would you explore this again?*
+- **Today**: one card, filtered by time, stay in or get out, mood (what sounds fun: cozy, curious, restless) and energy (how much effort you have: low, okay, up for it). After 4 pm, Today favors short evening invitations and familiar favorites. Evening outdoor cards use today’s remaining daylight, and bread prep only appears if the kitchen supplies are checked in Basecamp. Passing on a card sets it aside for the day without changing your preferences. Outdoor cards wait out bad weather. "Surprise me" picks something unexpected. Below the card you can tap what your free time went to. Tap "I'm doing this," then "Done, log it." You can add a note, a photo, and keep it in the Memory Box. Afterward it asks how it went, and that changes how often the card comes back. After a First Expedition it asks: *Would you explore this again?*
 - **Explore**
   - *Discover*: the Curiosity Cabinet ("I wonder if I could…"), First Expeditions, and what you've discovered from actually trying things.
   - *Skill Trails*: optional, unlocked paths for hand embroidery, knitting, machine embroidery, drawing, photography, sewing by hand and creative coding. Wayfinder remembers where you left off and sometimes offers the next stop.
@@ -20,6 +20,12 @@ Wayfinder hands you one small adventure at a time. It might be something familia
 - **Basecamp**: supplies, "Almost ready," your own cards, your own categories, greeting tone, compact Today, your pet, special days, weather, preferences, and backup and restore.
 
 The categories are Make, Build, Learn, Wander, Nest, Read, Cook, Dream and Play, plus any you add. Household chores are rare by default and can be turned off. Family ideas are off by default.
+
+## Saved next steps
+
+Use **Save for a night like this** on a Today card, or **Add a next step** in Today, Reading, Studio or Explore. Each area holds one saved step. Add the exact place you want to pick up, like opening a sample at chapter two or measuring one edge of the pool. Set an earliest date if the step needs to wait, such as baking an overnight dough.
+
+Today can show one saved step that fits the time, place and energy you selected. Outdoor steps also need daylight and suitable weather when weather data is available. A step stays saved until you edit, replace or remove it. It is included in your Wayfinder backup.
 
 ## Seasons
 
