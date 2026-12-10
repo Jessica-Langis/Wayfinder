@@ -108,9 +108,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 svg.i{width:18px;height:18px;flex:none}
 
 /* Hero: a painted Cascades-and-lake scene whose sky follows the clock and the season. Its colors are the scene's own, in both themes. */
-.hero{position:relative;height:clamp(390px,56vw,470px);overflow:hidden;background:#1E2A52;-webkit-tap-highlight-color:transparent}
+.hero{touch-action:pan-y;position:relative;height:clamp(300px,33.4vw,min(88vh,780px));overflow:hidden;background:#1E2A52;-webkit-tap-highlight-color:transparent}
 .hero-in,.hero::after{pointer-events:none}
-@media (max-width:520px){.hero{height:450px}}
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero-in{position:relative;max-width:760px;margin:0 auto;height:100%;box-sizing:border-box;padding-block:26px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:#FFFFFF;text-shadow:0 1px 14px rgba(5,10,25,.45)}
 .hero-date{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.92}
@@ -349,6 +348,18 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
 .compact .fsum{display:flex}.compact .filters{display:none}.compact.fopen .filters{display:flex}
 .compact .hero{height:clamp(300px,30vw,340px)}.compact #greet{display:none}.compact .hero h1{font-size:clamp(38px,8vw,56px)}
 @media (max-width:520px){.compact .hero{height:330px}}
+/* Phones and small tablets: a slim title strip on solid wall green with the status chips, and the whole cabin in its own area below. */
+@media (max-width:900px){
+  .hero,.compact .hero{height:auto;display:flex;flex-direction:column;background:#102522}
+  .hero-in{order:1;position:static;height:auto;flex:none;width:100%;padding-block:10px 9px;gap:0}
+  .hero-date{display:none}
+  .hero h1,.compact .hero h1{font-size:24px;letter-spacing:-.02em;line-height:1;margin:0}
+  .hero p,.compact #greet{display:block;font-size:13px;line-height:1.3;margin:3px 0 0;opacity:.85}
+  #scene{order:2;position:relative;inset:auto;flex:none;width:100%;height:auto;aspect-ratio:1086/362}
+  .chips{margin:7px 0 0;gap:5px;width:100%;flex-wrap:wrap}
+  .sunchip{font-size:10px;letter-spacing:0;padding:4px 8px;gap:5px;max-width:100%;white-space:normal}
+  .sunchip i{width:7px;height:7px}
+}
 .rcnudge{display:block;padding:12px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-family:var(--f-display);font-weight:600;text-decoration:none}
 .rcnudge[hidden]{display:none}
 .ftchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:999px;font-family:var(--f-display);font-weight:600;font-size:15px;display:inline-flex;gap:8px;align-items:center}
@@ -393,7 +404,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
   <div class="hero-in">
     <span class="hero-date" id="today"></span>
     <h1>Wayfinder</h1>
-    <p id="greet">Find a little more of yourself.</p>
+    <p id="greet">Curiosity suits you.</p>
     <div class="chips">
       <span class="sunchip" id="sunchip"><i></i><span id="suntext"></span></span>
       <span class="sunchip edition" id="edchip"><i></i><span id="edtext"></span></span>
@@ -818,6 +829,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
   <p class="foot" id="syncnote"></p>
 </div>
 
+<script src="scene/cabin-art.js"></script>
 <script>
 (function(){
 "use strict";
@@ -2468,7 +2480,7 @@ function buildScene(){
   c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
   const g=c.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
   const W=r.width,H=r.height;Object.assign(scene,{W,H,ctx:g});
-  buildSceneCore(W,H,seasonKind());
+  buildSceneCore(W,H,"cabin");
 }
 function buildSceneCore(W,H,kind){
   scene.lake=H*0.74;
@@ -2524,7 +2536,7 @@ function buildFall(W,H){
   scene.litter=[];for(let k=0;k<W/4;k++)scene.litter.push([rb()*W,L+(H-L)*(0.22+rb()*0.78),1+rb()*1.6,Math.floor(rb()*n)]);
   scene.leaves=[];for(let k=0;k<26;k++)scene.leaves.push([rb()*W,rb()*H,0.4+rb()*0.8,rb()*6.28,Math.floor(rb()*n)]);
 }
-function buildCabin(W,H){
+function buildCabinLegacy(W,H){
   const k=H/470,rb=mulberry(71);
   const contentLeft=Math.max(16,(W-760)/2+16);
   const ww=Math.max(180,Math.min(520,W*0.42)),wx=W-Math.max(16,W*0.06)-ww,wy=H*0.09,wh=H*0.5,fT=9*k;
@@ -2586,6 +2598,7 @@ function paintTapFx(g,time){
     g.restore()}
 }
 function sceneTap(e){
+  if(scene.dragged&&performance.now()-scene.dragged<400)return;
   if(reduceMotion||!scene.ctx)return;
   const c=$("scene"),rc=c.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
   if(x<0||y<0||x>rc.width||y>rc.height)return;
@@ -2762,7 +2775,154 @@ function paintWindowView(g,c,s,p,t,mood){
   for(const [cx,cy] of [[0,0],[gw,0],[0,gh],[gw,gh]]){const fr=g.createRadialGradient(cx,cy,0,cx,cy,gw*0.2);fr.addColorStop(0,"rgba(240,246,255,.55)");fr.addColorStop(1,"rgba(240,246,255,0)");g.fillStyle=fr;g.fillRect(cx-gw*0.2,cy-gw*0.2,gw*0.4,gw*0.4)}
   g.restore();
 }
+// ---------- the cabin, in layers ----------
+// Pixel art on an 887x443 grid, painted back to front, each layer driven by its own logic:
+//   sky (time of day, sun, moon, stars) -> weather clouds -> terrain (season) -> weather in front
+//   -> the cabin, cut out where the glass is -> room light (time of day, fire, lamp).
+// Season and time of day combine freely, so autumn can be a night too.
+// The art is in scene/cabin-art.js (sources in scene/src). If it can't load, the older drawn cabin is used instead.
+const CX={w:1086,h:362,vx:600,vy:30,vw:486,vh:260,ready:false,loading:false,img:{}};
+function cabinLoad(){
+  const CX_FILES=window.WF_CABIN;if(CX.loading||!CX_FILES)return;CX.loading=true;let left=Object.keys(CX_FILES).length;
+  for(const k in CX_FILES){const im=new Image();
+    im.onload=()=>{if(--left===0){CX.ready=true;if(scene.kind==="cabin")paintScene(performance.now())}};
+    im.onerror=()=>{CX.failed=true};im.src=CX_FILES[k];CX.img[k]=im}
+}
+// Which season the window shows: a month for postcards, ?season= for previews, else the edition.
+function cabinSeason(){
+  if(scene.monthOverride!=null)return seasonOfDate(new Date(2000,scene.monthOverride,15));
+  let f=null;try{f=new URLSearchParams(location.search).get("season")}catch(e){}
+  return {cabin:"winter",spring:"spring",lake:"summer",fall:"autumn",winter:"winter",summer:"summer",autumn:"autumn"}[f]||season();
+}
+// Keyframes by sun elevation: [elevation, color, amount]
+const CX_GRADE=[[-0.35,[92,106,168],0],[-0.12,[150,124,186],0.1],[0,[238,182,198],0.3],[0.18,[255,238,218],0.12],[0.45,[255,255,255],0]]; // terrain tint, horizon glow
+const CX_ROOM=[[-0.35,[255,255,255],0],[-0.12,[236,238,255],0.35],[0,[255,238,232],0.3],[0.18,[255,250,244],0.7],[0.45,[255,255,255],1]];  // room tint, daylight lift (the art is lit for night)
+const CX_SKYTOP=[[-0.35,[10,16,42],0],[-0.12,[44,38,108],0],[0,[96,84,172],0],[0.18,[96,146,196],0],[0.45,[84,146,206],0]];
+const CX_SKYBOT=[[-0.35,[30,40,80],0],[-0.12,[204,100,128],0],[0,[246,150,112],0],[0.18,[248,208,150],0],[0.45,[206,228,240],0]];
+const CX_CLOUD=[[-0.35,[72,86,134],0],[-0.12,[232,122,142],0],[0,[255,150,126],0],[0.18,[255,224,196],0],[0.45,[255,255,255],0]];
+const CX_CLOUDSH=[[-0.35,[36,46,88],0],[-0.12,[132,72,132],0],[0,[196,100,150],0],[0.18,[206,176,204],0],[0.45,[204,220,236],0]];
+function cxAt(tab,e){let i=0;while(i<tab.length-2&&e>tab[i+1][0])i++;const A=tab[i],B=tab[i+1],f=clamp01((e-A[0])/(B[0]-A[0]));
+  return {c:A[1].map((v,j)=>Math.round(lerp(v,B[1][j],f))),a:lerp(A[2],B[2],f)}}
+function cxCanvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c}
+function buildCabin(W,H){
+  buildCabinLegacy(W,H);scene.cabLegacy=scene.cab;cabinLoad();
+  // One scale for both axes, so the art is never stretched. A wide scene area shows the whole room; a narrow one shows the window
+  // end of it and can be dragged to look around (the stove side is to the left).
+  const S=Math.max(W/CX.w,H/CX.h),vw=W/S,vh=H/S,range=Math.max(0,CX.w-vw),y0=(CX.h-vh)*0.1,foc=Math.max(0,Math.min(range,790-vw/2));
+  let pp=null;try{pp=parseFloat(new URLSearchParams(location.search).get("pan"))}catch(e){}
+  if(pp>=0&&pp<=1)scene.pan=pp;
+  const pan=range?(scene.pan!=null?scene.pan:foc/range):0.5,rb=mulberry(71);
+  const over=scene.monthOverride!=null||window.matchMedia("(min-width:901px)").matches;
+  const clouds=[];for(let i=0;i<26;i++)clouds.push({x:rb()*(CX.vw+160)-80,y:4+rb()*118,w:30+rb()*110,h:2+Math.floor(rb()*3),sp:0.4+rb()*0.9});
+  const stars=[];for(let i=0;i<64;i++)stars.push([Math.floor(rb()*CX.vw),Math.floor(rb()*104),rb()<0.18?2:1,rb()*6.28]);
+  // Where things sit in the room, on the art's own grid.
+  const G={k:1,wx:620,wy:50,ww:145,wh:180,gx:620,gy:50,gw:466,gh:230,floorY:325,fx:40,fw:170,fh:135,chairX:485,sprites:true};
+  const c=scene.cab={S,range,pan,x0:range*pan,y0,over,k:S*0.95,season:cabinSeason(),clouds,stars,stones:[],grid:G,
+    H:cxCanvas(CX.w,CX.h),V:cxCanvas(CX.vw,CX.vh),T:cxCanvas(CX.vw,CX.vh),A:cxCanvas(CX.w,CX.h),B:cxCanvas(CX.w,CX.h),tKey:""};
+  c.X=x=>(x-c.x0)*c.S;c.Y=y=>(y-c.y0)*c.S;cabinPlace(c);
+}
+// Screen positions for the props that are drawn in screen space (they follow the pan).
+function cabinPlace(c){
+  const {S,X,Y}=c,G=c.grid;
+  Object.assign(c,{wx:X(G.wx),wy:Y(G.wy),ww:G.ww*S,wh:G.wh*S,gx:X(G.gx),gy:Y(G.gy),gw:G.gw*S,gh:G.gh*S,
+    floorY:Y(G.floorY),fx:X(G.fx),fw:G.fw*S,fh:G.fh*S,chairX:X(G.chairX),pic:{x:X(556),y:Y(58),w:44*S},petX:X(420),petY:Y(338),bookX:X(736)});
+}
+// A short sideways glance on first open (phones), then drag the scene to look around.
+function cabinHint(){
+  const c=scene.cab;if(reduceMotion||!CX.ready||!c||c.range<60||scene.pan!=null)return;
+  try{if(sessionStorage.getItem("wf.hint"))return;sessionStorage.setItem("wf.hint","1")}catch(e){}
+  const x1=c.x0,x2=Math.max(0,x1-Math.min(c.range,260)),t0=performance.now(),D=2600;
+  (function step(now){if(scene.cab!==c||scene.pan!=null)return;const f=Math.min(1,(now-t0)/(D*2+600)),
+      u=f<D/(D*2+600)?(now-t0)/D:f>(D+600)/(D*2+600)?1-(now-t0-D-600)/D:1,e=u*u*(3-2*u);
+    c.x0=x1+(x2-x1)*Math.max(0,Math.min(1,e));if(f<1)requestAnimationFrame(step);else c.x0=x1})(t0);
+}
+// The window view: sky, then terrain, with the weather around them. Drawn behind the cabin.
+function cabinView(c,t,s,p){
+  const g=c.V.getContext("2d"),VW=CX.vw,VH=CX.vh,night=clamp01((0.15-s.e)/0.35),HZ=125;
+  g.globalCompositeOperation="source-over";g.globalAlpha=1;g.imageSmoothingEnabled=false;
+  // sky, in bands
+  const sTop=cxAt(CX_SKYTOP,s.e).c,sBot=cxAt(CX_SKYBOT,s.e).c;
+  for(let y=0;y<VH;y+=4){const f=Math.pow(Math.min(1,y/HZ),1.1);g.fillStyle=rgb(mix(sTop,sBot,f));g.fillRect(0,y,VW,4)}
+  if(s.e<0.05){const a=clamp01((0.05-s.e)/0.2);g.fillStyle="#FFFFFF";for(const [x,y,z,ph] of c.stars){g.globalAlpha=a*(0.55+0.45*Math.sin(t/900+ph));g.fillRect(x,y,z,z)}g.globalAlpha=1}
+  // sun, or the moon at night
+  scene.moonAt=null;c.sun=null;c.moon=null;
+  if(s.e>-0.06){const sx=30+430*s.t,sy=118-100*clamp01((s.e+0.04)/0.7),wm=s.e<0.25?[255,170,90]:[255,236,190];
+    const gl=g.createRadialGradient(sx,sy,0,sx,sy,70);gl.addColorStop(0,rgb(wm,0.55));gl.addColorStop(0.3,rgb(wm,0.16));gl.addColorStop(1,rgb(wm,0));g.fillStyle=gl;g.fillRect(0,0,VW,VH);
+    g.fillStyle=s.e<0.12?"#FFD08A":"#FFF6DE";g.beginPath();g.arc(sx,sy,6,0,6.283);g.fill();c.sun=[sx,sy]}
+  else{const mp=moonPhase();paintMoon(g,360,30,11,mp,0.8);c.moon=[360,30];scene.moonAt={x:c.X(CX.vx+360),lit:moonLit(mp)}}
+  // streaky pixel clouds
+  const day=clamp01((s.e+0.05)/0.4),cc=cxAt(CX_CLOUD,s.e).c,sd=cxAt(CX_CLOUDSH,s.e).c;
+  g.globalAlpha=0.55+0.4*(1-night*0.5);
+  for(const o of c.clouds){const x=Math.round(((o.x+t*0.004*o.sp+80)%(VW+160))-80),y=Math.round(o.y),w=Math.round(o.w);
+    g.fillStyle=rgb(cc);g.fillRect(x+Math.round(w*0.18),y,Math.round(w*0.64),2);g.fillRect(x,y+2,w,o.h);g.fillStyle=rgb(sd);g.fillRect(x+Math.round(w*0.1),y+2+o.h,Math.round(w*0.78),2)}
+  g.globalAlpha=1;
+  paintWxSky(g,VW,VH,HZ,p,s,t,0.5);
+  paintHolidaySky(g,VW,VH,HZ,s,t,true);
+  g.drawImage(cabinTerrain(c,s.e),0,0);
+  paintWxFront(g,VW,VH,p,s,t,null,0.5);
+  const pet=petNow();if(pet&&pet.kind==="fox"){const x=410,y=236;paintPet(g,pet,x,y,1,1,t,petAsleep(s));petHit(c.X(CX.vx+x),c.Y(CX.vy+y),c.S)}
+  paintGlassRain(g,VW,VH,t,0.5);
+}
+// The land, from the season's picture, tinted for the hour (cached until the hour or season changes).
+function cabinTerrain(c,e){
+  const key=c.season+":"+Math.round(e*40);if(c.tKey===key)return c.T;
+  const im=CX.img[c.season],g=c.T.getContext("2d"),w=c.T.width,h=c.T.height,gr=cxAt(CX_GRADE,e);
+  g.globalCompositeOperation="source-over";g.clearRect(0,0,w,h);g.drawImage(im,0,0);
+  g.globalCompositeOperation="multiply";g.fillStyle=rgb(gr.c);g.fillRect(0,0,w,h);
+  g.globalCompositeOperation="destination-in";g.drawImage(im,0,0);
+  if(gr.a>0.01){g.globalCompositeOperation="source-atop";const hg=g.createLinearGradient(0,60,0,170);hg.addColorStop(0,"rgba(255,150,100,0)");hg.addColorStop(0.45,`rgba(255,146,104,${gr.a})`);hg.addColorStop(1,"rgba(255,146,104,0)");g.fillStyle=hg;g.fillRect(0,0,w,h)}
+  g.globalCompositeOperation="source-over";c.tKey=key;return c.T;
+}
+// Paint something onto a canvas, then keep only the parts that fall on the cabin (not the glass).
+function cabinMasked(cv,draw){const g=cv.getContext("2d");g.globalCompositeOperation="source-over";g.globalAlpha=1;g.clearRect(0,0,cv.width,cv.height);draw(g);
+  g.globalCompositeOperation="destination-in";g.drawImage(CX.img.room,0,0);g.globalCompositeOperation="source-over"}
 function paintCabin(time){
+  const c=scene.cab;
+  if(!CX.ready||!c||!c.V){const keep=scene.cab;scene.cab=scene.cabLegacy||keep;paintCabinLegacy(time);scene.cab=keep;return}
+  cabinPlace(c);const {ctx:g,W,H}=scene,s=scene.sun,p=scene.pal,t=reduceMotion?0:time,m=scene.mood,{S,x0,y0,X,Y,k}=c;
+  const night=clamp01((0.2-s.e)/0.35),fl=1+0.06*Math.sin(t/90)+0.04*Math.sin(t/37);
+  cabinView(c,t,s,p);
+  g.imageSmoothingEnabled=false;g.fillStyle="#0B120F";g.fillRect(0,0,W,H);
+  g.save();g.translate(-x0*S,-y0*S);g.scale(S,S);g.drawImage(c.V,CX.vx,CX.vy);g.drawImage(CX.img.room,0,0);g.restore();
+  // things on and around the window, then lately's pictures and props
+  // holiday props live on the room's own pixel grid, so they match the room's pixel size
+  if(HOL().has("christmas")&&CX.img.wreath){const I=CX.img;g.save();g.translate(-x0*S,-y0*S);g.scale(S,S);
+    [[I.sock1,381],[I.sock2,430],[I.sock3,478]].forEach(([im,hx],i)=>{if(!im)return;g.save();g.translate(hx,165);g.rotate(Math.sin(t/1700+i*2)*0.025);g.drawImage(im,-im.width/2,0);g.restore()});
+    g.drawImage(I.wreath,777-I.wreath.width/2,60);g.restore()}
+  if(HOL().size){const hg=c.H.getContext("2d");hg.clearRect(0,0,CX.w,CX.h);paintHolidayWindow(hg,c.grid,t,night);paintHolidayHearth(hg,c.grid,t,night);
+    g.save();g.translate(-x0*S,-y0*S);g.scale(S,S);g.drawImage(c.H,0,0);g.restore()}
+  paintStreakCabin(g,c,t,night);paintSillBooks(g,c);
+  if(m)paintCabinPicture(g,c,m,t);
+  if(m)for(const name of m.show){const f=CABIN_DRAW[name];if(f){g.save();f.solid(g,t,c,(name===m.top?1.1:1)*popScale(name),m,night);g.restore()}}
+  if(m&&m.show.some(x=>CATS[x]&&CATS[x].custom)){g.save();CUSTOM_CABIN.solid(g,t,c,1,m);g.restore()}
+  paintPetCabin(g,c,t,s);
+  // room light: the art is lit for night, so the hour lifts it; the fire and the lantern add warmth
+  const L=cxAt(CX_ROOM,s.e),sunF=clamp01((s.e-0.05)/0.35);
+  cabinMasked(c.A,a=>{a.fillStyle=rgb(L.c);a.fillRect(0,0,CX.w,CX.h)});
+  cabinMasked(c.B,a=>{
+    if(L.a>0.01){a.fillStyle=`rgb(${Math.round(58*L.a)},${Math.round(50*L.a)},${Math.round(38*L.a)})`;a.fillRect(0,0,CX.w,CX.h)}
+    a.globalCompositeOperation="lighter";
+    const flare=1+0.8*tapBump("fire",1800);
+    const fgl=a.createRadialGradient(147,247,0,147,247,200*fl*(1+0.3*(flare-1)));fgl.addColorStop(0,`rgba(255,150,60,${(0.1+0.2*night)*Math.min(1.5,flare)})`);fgl.addColorStop(0.4,`rgba(255,140,60,${0.03+0.08*night})`);fgl.addColorStop(1,"rgba(255,140,60,0)");a.fillStyle=fgl;a.fillRect(0,0,CX.w,CX.h);
+    const lgl=a.createRadialGradient(696,241,0,696,241,130);lgl.addColorStop(0,`rgba(255,196,96,${0.1+0.22*night})`);lgl.addColorStop(0.4,`rgba(255,176,80,${0.04+0.08*night})`);lgl.addColorStop(1,"rgba(255,176,80,0)");a.fillStyle=lgl;a.fillRect(0,0,CX.w,CX.h);
+    for(let i=0;i<4;i++){const hh=(11+6*Math.sin(t/120+i*2.1))*fl*flare,bx=118+i*20;a.fillStyle=i%2?"rgba(255,200,90,.5)":"rgba(255,150,50,.45)";a.beginPath();a.moveTo(bx-7,270);a.quadraticCurveTo(bx-5,270-hh*0.6,bx+Math.sin(t/150+i)*1.5,270-hh);a.quadraticCurveTo(bx+5,270-hh*0.6,bx+7,270);a.fill()}
+    if(sunF>0.02){a.fillStyle=`rgba(255,226,170,${0.1*sunF})`;a.beginPath();a.moveTo(690,325);a.lineTo(840,322);a.lineTo(960,362);a.lineTo(740,362);a.closePath();a.fill()}
+  });
+  g.save();g.translate(-x0*S,-y0*S);g.scale(S,S);
+  g.globalCompositeOperation="multiply";g.drawImage(c.A,0,0);
+  g.globalCompositeOperation="lighter";g.drawImage(c.B,0,0);
+  // steam from the kettle
+  g.globalCompositeOperation="source-over";
+  for(let i=0;i<3;i++){const f=((t/2600)+i/3)%1;g.fillStyle=`rgba(255,255,255,${0.35*(1-f)})`;g.fillRect(Math.round(186+i*2+Math.sin(f*7+i)*2),Math.round(158-f*24),2,2)}
+  g.restore();
+  g.globalCompositeOperation="source-over";
+  const fx=X(147),fy=Y(247);if(fx>-30&&fx<W+30)scene.hot.push({id:"fire",x:fx,y:fy,r:Math.max(38,50*S)});
+  if(c.sun){const sx=X(CX.vx+c.sun[0]),sy=Y(CX.vy+c.sun[1]);if(sx>0&&sx<W&&sy>0&&sy<H)scene.hot.push({id:"sun",x:sx,y:sy,r:Math.max(30,22*S)})}
+  if(c.moon){const mx=X(CX.vx+c.moon[0]),my=Y(CX.vy+c.moon[1]);scene.moonAt.x=mx;if(mx>0&&mx<W)scene.hot.push({id:"moon",x:mx,y:my,r:Math.max(30,26*S)})}
+  if(m)for(const name of m.show){const f=CABIN_DRAW[name];if(f&&f.glow){g.save();f.glow(g,t,c,(name===m.top?1.1:1)*popScale(name),m,night);g.restore()}}
+  if(c.over){const sc=g.createLinearGradient(0,0,0,H*0.62);sc.addColorStop(0,"rgba(5,10,25,.5)");sc.addColorStop(1,"rgba(5,10,25,0)");g.fillStyle=sc;g.fillRect(0,0,W,H*0.62)}
+}
+function paintCabinLegacy(time){
   const {ctx:g,W,H,cab:c}=scene,s=scene.sun,p=scene.pal,t=reduceMotion?0:time,m=scene.mood;
   const {k,wx,wy,ww,wh,fT,gx,gy,gw,gh,floorY,fx,fw,fh,chairX}=c;
   const night=clamp01((0.2-s.e)/0.35),dk=0.1+0.5*night,fl=1+0.06*Math.sin(t/90)+0.04*Math.sin(t/37);
@@ -2838,8 +2998,8 @@ function paintCabin(time){
 // A framed painting on the open wall beside the fireplace, of whatever you've done most lately.
 // It only hangs when there's open wall (wider screens); on narrow ones the hero text covers that wall.
 function paintCabinPicture(g,c,m,t){
-  const {k,fx,floorY,fh}=c,room=fx-12*k;if(room<110*k)return;
-  const w=Math.min(room-26*k,190*k),h=w*0.78,x=(fx-w)/2-4*k,y=Math.max(scene.H*0.14,floorY-fh-h-70*k);
+  const {k,fx,floorY,fh}=c,room=fx-12*k;if(!c.pic&&room<110*k)return;
+  const w=c.pic?c.pic.w:Math.min(room-26*k,190*k),h=w*0.78,x=c.pic?c.pic.x:(fx-w)/2-4*k,y=c.pic?c.pic.y:Math.max(scene.H*0.14,floorY-fh-h-70*k);
   // frame, mat, and a little shadow
   g.fillStyle="rgba(20,10,6,.35)";g.fillRect(x+4*k,y+5*k,w,h);
   g.fillStyle="rgb(150,108,60)";g.fillRect(x,y,w,h);g.fillStyle="rgb(196,150,82)";g.fillRect(x,y,w,3*k);g.fillRect(x,y,3*k,h);
@@ -3959,7 +4119,7 @@ function renderSceneFor(W,H,kind,mood,month){
   const keep=Object.assign({},scene);
   try{
     Object.assign(scene,{W,H,ctx:g,wx:null,bursts:[],fx:{},hot:[],monthOverride:month,hol:new Set(),streak:0});
-    buildSceneCore(W,H,kind);
+    buildSceneCore(W,H,"cabin");
     const d=new Date();d.setMonth(month,15);const st=sunTimes(d);d.setHours(Math.floor(st.set-0.9),Math.round(((st.set-0.9)%1)*60),0,0);
     scene.sun=sunState(d);scene.pal=palette(scene.sun.e);scene.mood=mood;
     paintSceneBase(2400);
@@ -4177,7 +4337,7 @@ function paintHolidayWindow(g,c,t,night){
     g.fillStyle=rgb(col);g.beginPath();g.moveTo(0,s*1.1);g.bezierCurveTo(-s*1.6,0,-s*0.9,-s*1.1,0,-s*0.35);g.bezierCurveTo(s*0.9,-s*1.1,s*1.6,0,0,s*1.1);g.fill();g.restore()});
   if(hs.has("newyear"))garland([[255,214,110],[240,240,250],[255,190,90]],(x,y,col,i)=>{const s=4.4*k;g.save();g.translate(x,y+s);g.rotate(Math.sin(tt/600+i)*0.2);g.fillStyle=rgb(col);g.beginPath();
     for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,r=j%2?s*0.45:s;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fill();g.restore()});
-  if(hs.has("christmas")){const x=wx+ww/2,y=gy+gh*0.42+2.5*k,R=22*k;
+  if(hs.has("christmas")&&!c.sprites){const x=wx+ww/2,y=gy+gh*0.42+2.5*k,R=22*k;
     for(let i=0;i<22;i++){const a=i/22*6.283;g.fillStyle=i%3?"rgb(46,104,64)":"rgb(62,128,78)";g.beginPath();g.ellipse(x+Math.cos(a)*R,y+Math.sin(a)*R,6.6*k,4.4*k,a+1.2,0,6.283);g.fill()}
     for(let i=0;i<9;i++){const a=i/9*6.283+0.3;g.fillStyle="rgb(200,40,46)";g.beginPath();g.arc(x+Math.cos(a)*R*1.05,y+Math.sin(a)*R*1.05,1.8*k,0,6.283);g.fill()}
     g.fillStyle="rgb(196,36,44)";g.beginPath();g.moveTo(x,y+R);g.lineTo(x-10*k,y+R-6*k);g.lineTo(x-10*k,y+R+5*k);g.closePath();g.moveTo(x,y+R);g.lineTo(x+10*k,y+R-6*k);g.lineTo(x+10*k,y+R+5*k);g.closePath();g.fill();
@@ -4187,7 +4347,7 @@ function paintHolidayWindow(g,c,t,night){
 // Cabin: on the mantel, hearth and floor.
 function paintHolidayHearth(g,c,t,night){
   const hs=HOL();if(!hs.size)return;const {k,fx,fw,fh,floorY}=c,top=floorY-fh,tt=reduceMotion?0:t;
-  if(hs.has("christmas")){[[0.2,[196,40,46]],[0.5,[46,110,70]],[0.8,[196,40,46]]].forEach(([f,col],i)=>{const x=fx+fw*f,y=top+1*k,sw=Math.sin(tt/1500+i)*0.03;g.save();g.translate(x,y);g.rotate(sw);
+  if(hs.has("christmas")&&!c.sprites){[[0.2,[196,40,46]],[0.5,[46,110,70]],[0.8,[196,40,46]]].forEach(([f,col],i)=>{const x=fx+fw*f,y=top+1*k,sw=Math.sin(tt/1500+i)*0.03;g.save();g.translate(x,y);g.rotate(sw);
       g.fillStyle="rgb(230,222,205)";g.fillRect(-5*k,0,10*k,5*k);g.fillStyle=rgb(col);g.beginPath();g.moveTo(-4.5*k,5*k);g.lineTo(4.5*k,5*k);g.lineTo(4.5*k,17*k);
       g.quadraticCurveTo(4.5*k,22*k,9*k,22*k);g.quadraticCurveTo(13*k,22*k,13*k,25*k);g.quadraticCurveTo(13*k,28*k,8*k,28*k);g.lineTo(-1*k,28*k);g.quadraticCurveTo(-4.5*k,28*k,-4.5*k,24*k);g.closePath();g.fill();
       g.fillStyle="rgba(255,255,255,.9)";g.fillRect(-4.5*k,10*k,9*k,1.4*k);g.restore()});
@@ -4411,7 +4571,7 @@ function paintPetOutdoor(g,t,s,p,L){
 }
 // Cabin: by the fire. The fox stays outside, in the snow below the window.
 function paintPetCabin(g,c,t,s){
-  const pet=petNow();if(!pet||pet.kind==="fox")return;const {k,fx,fw,floorY}=c,u=k*1.25,x=fx+fw+16*k,y=floorY+14*k;
+  const pet=petNow();if(!pet||pet.kind==="fox")return;const {k,fx,fw,floorY}=c,u=k*1.25,x=c.petX!=null?c.petX:fx+fw+16*k,y=c.petY!=null?c.petY:floorY+14*k;
   paintPet(g,pet,x,y,u,-1,reduceMotion?0:t,petAsleep(s));petHit(x,y,u);
 }
 function paintPetWindow(g,c,gw,gh,t,s){
@@ -4448,7 +4608,7 @@ function renderChallenge(){
 }
 // Books finished this year stand on the cabin window sill, a spine for each (up to 14).
 function paintSillBooks(g,c){
-  const bs=booksThisYear().slice(-10);if(!bs.length)return;const {k,wx,wy,ww,wh}=c,y=wy+wh;let x=wx+ww*0.6;
+  const bs=booksThisYear().slice(-10);if(!bs.length)return;const {k,wx,wy,ww,wh}=c,y=wy+wh;let x=c.bookX!=null?c.bookX:wx+ww*0.6;
   bs.forEach((b,i)=>{const w=(3.6+hash(b.title)%3*0.8)*k,h=(14+hash(b.title+"h")%6)*k,col=spineColor(b),lean=i===bs.length-1&&bs.length<10;
     g.save();g.translate(x,y);if(lean){g.translate(w,0);g.rotate(0.22);g.translate(-w,0)}
     g.fillStyle=col;g.fillRect(0,-h,w,h);g.fillStyle="rgba(255,255,255,.28)";g.fillRect(0,-h*0.8,w,1*k);g.fillRect(0,-h*0.3,w,0.8*k);
@@ -4538,7 +4698,7 @@ function updateSun(){
   // The page turns to its evening colors once the sun is low (golden hour), not only after sunset.
   const sky=s.e<0.06?"night":"day",root=document.documentElement;
   if(root.getAttribute("data-sky")!==sky){root.setAttribute("data-sky",sky);
-    const tc={cabin:["#F2EBE3","#221E19"],spring:["#F6ECEE","#1A231D"],lake:["#E9F1F2","#172029"],fall:["#F3ECE0","#1C1B16"]}[scene.kind],tm=document.querySelector('meta[name="theme-color"]');
+    const tc={cabin:["#F2EBE3","#221E19"],spring:["#F6ECEE","#1A231D"],lake:["#E9F1F2","#172029"],fall:["#F3ECE0","#1C1B16"]}[seasonKind()],tm=document.querySelector('meta[name="theme-color"]');
     if(tm&&tc)tm.content=tc[sky==="night"?1:0]}
   const wx=scene.wx,w0=wx?(wx.temp!=null?wx.temp+"° ":"")+WX_WORDS[wx.kind]:"",pre=w0?w0.charAt(0).toUpperCase()+w0.slice(1)+" · ":"";
   if(s.h<s.rise){chip.classList.add("night");txt.textContent=pre+"Sunrise at "+fmtClock(s.rise)}
@@ -4555,6 +4715,11 @@ function loop(now){
 function topo(){buildScene();updateSun();paintScene(performance.now());if(!reduceMotion&&!scene.raf)scene.raf=requestAnimationFrame(loop)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){updateSun();topo();wxRefresh();popIfVisible()}});
 setInterval(()=>{updateSun();wxRefresh();if(reduceMotion)paintScene(0)},60000);
+{const hero=$("hero");let dn=null;
+  hero.addEventListener("pointerdown",e=>{const c=scene.cab;if(!c||!c.range||scene.kind!=="cabin"||!CX.ready)return;if(e.clientY<$("scene").getBoundingClientRect().top)return;dn={x:e.clientX,x0:c.x0,id:e.pointerId,moved:false}});
+  hero.addEventListener("pointermove",e=>{if(!dn||e.pointerId!==dn.id)return;const dx=e.clientX-dn.x;if(!dn.moved&&Math.abs(dx)<8)return;dn.moved=true;
+    const c=scene.cab;if(!c)return;c.x0=Math.max(0,Math.min(c.range,dn.x0-dx/c.S));scene.pan=c.x0/c.range;if(reduceMotion)paintScene(0)});
+  const end=()=>{if(dn&&dn.moved)scene.dragged=performance.now();dn=null};hero.addEventListener("pointerup",end);hero.addEventListener("pointercancel",end)}
 $("hero").addEventListener("click",sceneTap);$("hero").addEventListener("pointermove",sceneHover);
 $("surprise").addEventListener("click",surprise);
 $("fsum").addEventListener("click",()=>{const o=document.documentElement.classList.toggle("fopen");$("fsum").querySelector(".fsum-a").textContent=o?"Done":"Adjust"});
@@ -4582,7 +4747,7 @@ applyWx(); // cached weather, so the first card already knows about rain
 {const cur=state.current&&findIdea(state.current.id);
  if(!cur||state.current.date!==today()||(!state.current.started&&!daylightOK(cur,planWindow())))draw()}
 save(); // writes the upgraded data back; every field, known or not, is kept
-route();renderAll();topo();dealCard();
+route();renderAll();topo();dealCard();setTimeout(cabinHint,2000);
 wxRefresh();
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(topo,200)});
 // For troubleshooting only: ?debug=1 exposes read-only helpers in the console. Nothing changes without it.
