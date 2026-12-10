@@ -2859,7 +2859,7 @@ function buildCabin(W,H){
   const G={k:room==="phone"?0.7:1,wx:view[0],wy:view[1],ww:view[2],wh:view[3],gx:view[0],gy:view[1],gw:view[2],gh:view[3],
     floorY:chair[1],fx:fire[0]-fire[2]/2,fw:fire[2],fh:chair[1]-fire[1],chairX:chair[0],sprites:true};
   const c=scene.cab={S,range,pan,x0:desktop?(w-vw)/2:range*pan,y0,over,desktop,k:S*G.k,season:cabinSeason(),clouds,stars,stones:[],grid:G,room,layout,viewX,viewY,viewScale,
-    V:cxCanvas(CX.vw,CX.vh),T:cxCanvas(CX.vw,CX.vh),A:cxCanvas(w,h),B:cxCanvas(w,h),tKey:""};
+    V:cxCanvas(CX.vw,CX.vh),T:cxCanvas(CX.vw,CX.vh),A:cxCanvas(w,h),B:cxCanvas(w,h),props:cxCanvas(w,h),tKey:""};
   c.X=x=>(x-c.x0)*c.S;c.Y=y=>(y-c.y0)*c.S;cabinPlace(c);
 }
 // Screen positions for the props that are drawn in screen space (they follow the pan).
@@ -2961,10 +2961,7 @@ function paintCabin(time){
   g.save();g.translate(-x0*S,-y0*S);g.scale(S,S);g.drawImage(c.V,c.viewX,c.viewY,CX.vw*c.viewScale,CX.vh*c.viewScale);g.drawImage(room,0,0);
   const rug=cabinRug(c,room);g.drawImage(rug.canvas,rug.x,rug.y);g.restore();
   paintCabinDecor(g,c,t);
-  paintStreakCabin(g,c,t,night);paintSillBooks(g,c);
-  if(m)paintCabinPicture(g,c,m,t);
-  if(m)for(const name of m.show){const f=CABIN_DRAW[name];if(f){g.save();f.solid(g,t,c,(name===m.top?1.1:1)*popScale(name),m,night);g.restore()}}
-  if(m&&m.show.some(x=>CATS[x]&&CATS[x].custom)){g.save();CUSTOM_CABIN.solid(g,t,c,1,m);g.restore()}
+  paintCabinActivity(g,c,t,m,night);
   const pet=petNow();
   if(pet&&pet.kind!=="fox"){
     const [px,py]=c.layout.pet,x=X(px),y=c.desktop?Math.min(Y(py),H-34):Y(py);
@@ -3016,7 +3013,7 @@ function paintCabin(time){
   const fx=X(fire[0]),fy=Y(fire[1]);if(fx>-30&&fx<W+30)scene.hot.push({id:"fire",x:fx,y:fy,r:Math.max(38,50*S)});
   if(c.sun){const sx=X(c.viewX+c.sun[0]*c.viewScale),sy=Y(c.viewY+c.sun[1]*c.viewScale);if(sx>0&&sx<W&&sy>0&&sy<H)scene.hot.push({id:"sun",x:sx,y:sy,r:Math.max(30,22*S)})}
   if(c.moon){const mx=X(c.viewX+c.moon[0]*c.viewScale),my=Y(c.viewY+c.moon[1]*c.viewScale);scene.moonAt.x=mx;if(mx>0&&mx<W)scene.hot.push({id:"moon",x:mx,y:my,r:Math.max(30,26*S)})}
-  if(m)for(const name of m.show){const f=CABIN_DRAW[name];if(f&&f.glow){g.save();f.glow(g,t,c,(name===m.top?1.1:1)*popScale(name),m,night);g.restore()}}
+  paintCabinActivity(g,c,t,m,night,true);
   if(c.desktop&&X(0)>1){
     // Let the natural room edges fall away over the extra banner width.
     const edge=Math.min(36,X(0));
@@ -3032,6 +3029,26 @@ function paintCabin(time){
     sc.addColorStop(0,"rgba(5,10,25,.65)");sc.addColorStop(1,"rgba(5,10,25,0)");
     g.fillStyle=sc;g.fillRect(0,0,W,shadeH);
   }
+}
+// Activity props use the room's pixel grid and share its framing and lighting.
+function paintCabinActivity(g,c,t,m,night,glow=false){
+  if(glow&&!m)return;
+  const {props,S,x0,y0}=c,a=props.getContext("2d");
+  a.resetTransform();a.clearRect(0,0,props.width,props.height);
+  a.setTransform(1/S,0,0,1/S,x0,y0);
+  if(!glow){
+    paintStreakCabin(a,c,t,night);paintSillBooks(a,c);
+    if(m)paintCabinPicture(a,c,m,t);
+  }
+  if(m)for(const name of m.show){
+    const prop=CABIN_DRAW[name],draw=glow?prop?.glow:prop?.solid;
+    if(!draw)continue;
+    a.save();draw.call(prop,a,t,c,(name===m.top?1.1:1)*popScale(name),m,night);a.restore();
+  }
+  if(!glow&&m&&m.show.some(name=>CATS[name]?.custom)){
+    a.save();CUSTOM_CABIN.solid(a,t,c,1,m);a.restore();
+  }
+  g.save();g.translate(-x0*S,-y0*S);g.scale(S,S);g.drawImage(props,0,0);g.restore();
 }
 function paintCabinLegacy(time){
   const {ctx:g,W,H,cab:c}=scene,s=scene.sun,p=scene.pal,t=reduceMotion?0:time,m=scene.mood;
@@ -3198,14 +3215,16 @@ const CABIN_ART={
 const CABIN_DRAW={
   read:{
     solid(g,t,c,z,m){const {k,floorY:fy,chairX:cx}=c,lx=cx-84*k,tx=cx-66*k;
-      // floor lamp and a little side table with cocoa
-      g.fillStyle="rgb(40,30,24)";g.fillRect(lx-1.2*k,fy-118*k*z,2.4*k,118*k*z);g.beginPath();g.ellipse(lx,fy-1*k,9*k,2.5*k,0,0,6.283);g.fill();
-      g.fillStyle="rgb(214,190,150)";g.beginPath();g.moveTo(lx-9*k*z,fy-130*k*z);g.lineTo(lx+9*k*z,fy-130*k*z);g.lineTo(lx+15*k*z,fy-112*k*z);g.lineTo(lx-15*k*z,fy-112*k*z);g.closePath();g.fill();
-      g.fillStyle="rgb(112,78,50)";g.beginPath();g.ellipse(tx,fy-34*k,12*k,3*k,0,0,6.283);g.fill();g.fillRect(tx-1.6*k,fy-34*k,3.2*k,34*k);g.fillRect(tx-7*k,fy-2*k,14*k,2*k);
-      g.fillStyle="rgb(240,232,214)";RR(g,tx-1*k,fy-44*k,8*k,9*k,1.5*k);g.fill();g.strokeStyle="rgb(240,232,214)";g.lineWidth=1.6*k;g.beginPath();g.arc(tx+8*k,fy-40*k,2.6*k,-1.3,1.3);g.stroke();
-      g.fillStyle="rgb(178,52,44)";g.fillRect(tx-1*k,fy-41*k,8*k,1.4*k);
-      for(let i=0;i<2;i++){const f=((t/2200)+i/2)%1;g.strokeStyle=`rgba(255,255,255,${0.4*(1-f)})`;g.lineWidth=1*k;g.beginPath();g.moveTo(tx+2*k+i*2*k,fy-45*k-f*10*k);g.quadraticCurveTo(tx+4*k+2*k*Math.sin(f*8+i),fy-49*k-f*10*k,tx+3*k+i*2*k,fy-53*k-f*10*k);g.stroke()}
-      for(let i=0;i<m.books;i++){g.fillStyle=SPINE_COLORS[i%SPINE_COLORS.length];g.fillRect(tx-10*k+(i%2)*1.5*k,fy-37*k-(i+1)*4*k,12*k,3.6*k)}
+      // The vector fallback supplies its own floor lamp and table.
+      if(!c.layout){
+        g.fillStyle="rgb(40,30,24)";g.fillRect(lx-1.2*k,fy-118*k*z,2.4*k,118*k*z);g.beginPath();g.ellipse(lx,fy-1*k,9*k,2.5*k,0,0,6.283);g.fill();
+        g.fillStyle="rgb(214,190,150)";g.beginPath();g.moveTo(lx-9*k*z,fy-130*k*z);g.lineTo(lx+9*k*z,fy-130*k*z);g.lineTo(lx+15*k*z,fy-112*k*z);g.lineTo(lx-15*k*z,fy-112*k*z);g.closePath();g.fill();
+        g.fillStyle="rgb(112,78,50)";g.beginPath();g.ellipse(tx,fy-34*k,12*k,3*k,0,0,6.283);g.fill();g.fillRect(tx-1.6*k,fy-34*k,3.2*k,34*k);g.fillRect(tx-7*k,fy-2*k,14*k,2*k);
+        g.fillStyle="rgb(240,232,214)";RR(g,tx-1*k,fy-44*k,8*k,9*k,1.5*k);g.fill();g.strokeStyle="rgb(240,232,214)";g.lineWidth=1.6*k;g.beginPath();g.arc(tx+8*k,fy-40*k,2.6*k,-1.3,1.3);g.stroke();
+        g.fillStyle="rgb(178,52,44)";g.fillRect(tx-1*k,fy-41*k,8*k,1.4*k);
+        for(let i=0;i<2;i++){const f=((t/2200)+i/2)%1;g.strokeStyle=`rgba(255,255,255,${0.4*(1-f)})`;g.lineWidth=1*k;g.beginPath();g.moveTo(tx+2*k+i*2*k,fy-45*k-f*10*k);g.quadraticCurveTo(tx+4*k+2*k*Math.sin(f*8+i),fy-49*k-f*10*k,tx+3*k+i*2*k,fy-53*k-f*10*k);g.stroke()}
+        for(let i=0;i<m.books;i++){g.fillStyle=SPINE_COLORS[i%SPINE_COLORS.length];g.fillRect(tx-10*k+(i%2)*1.5*k,fy-37*k-(i+1)*4*k,12*k,3.6*k)}
+      }
       // her, curled up in the armchair under a plaid blanket
       const skin="rgb(226,176,136)",hair="rgb(96,62,40)";
       g.fillStyle=hair;g.beginPath();g.ellipse(cx,fy-76*k,11*k,13*k,0,0,6.283);g.fill();
@@ -3228,7 +3247,7 @@ const CABIN_DRAW={
       g.beginPath();g.moveTo(0,0);g.lineTo(-11*k,-2*k);g.lineTo(-10*k,-11*k);g.lineTo(0,-9*k);g.closePath();g.fill();
       g.beginPath();g.moveTo(0,0);g.lineTo(11*k,-2*k);g.lineTo(10*k,-11*k);g.lineTo(0,-9*k);g.closePath();g.fill();
       g.strokeStyle="rgb(116,71,154)";g.lineWidth=1.4*k;g.beginPath();g.moveTo(0,0);g.lineTo(0,-9*k);g.stroke();g.restore();},
-    glow(g,t,c,z,m,night){const {k,floorY,chairX:cx}=c,lx=cx-84*k,ly=floorY-116*k*z;
+    glow(g,t,c,z,m,night){if(c.layout)return;const {k,floorY,chairX:cx}=c,lx=cx-84*k,ly=floorY-116*k*z;
       const r=g.createRadialGradient(lx,ly,0,lx,ly,120*k);r.addColorStop(0,warm(0.25+0.45*night));r.addColorStop(1,warm(0));g.fillStyle=r;g.fillRect(lx-120*k,ly-120*k,240*k,240*k);
       g.fillStyle=`rgba(255,224,170,${0.55+0.45*night})`;g.beginPath();g.moveTo(lx-9*k*z,floorY-130*k*z);g.lineTo(lx+9*k*z,floorY-130*k*z);g.lineTo(lx+15*k*z,floorY-112*k*z);g.lineTo(lx-15*k*z,floorY-112*k*z);g.closePath();g.fill()}
   },
@@ -3279,29 +3298,9 @@ const CABIN_DRAW={
       g.fillStyle="rgb(70,52,38)";g.beginPath();g.arc(x,hy,2.2*k,0,6.283);g.fill();}
   },
   nest:{
-    solid(g,t,c,z){const {k,wx,wy,ww,wh,floorY}=c;
+    solid(g,t,c,z){const {k,wx,wy,ww,wh}=c;
       const px=wx+ww*0.14,py=wy+wh;g.fillStyle="rgb(178,96,62)";g.beginPath();g.moveTo(px-7*k,py-11*k);g.lineTo(px+7*k,py-11*k);g.lineTo(px+5*k,py);g.lineTo(px-5*k,py);g.closePath();g.fill();
-      g.fillStyle="rgb(86,132,72)";for(const [dx,dy,r] of [[-4,-16,5],[4,-17,5],[0,-22,5.5],[-7,-21,3.5],[7,-22,3.5]]){g.beginPath();g.ellipse(px+dx*k,py+dy*k*z,r*k*0.7,r*k,dx*0.08,0,6.283);g.fill()}
-      // a little tree in the corner
-      const x=Math.min(scene.W-24*k,wx+ww-4*k),h=78*k*z;
-      g.fillStyle="rgb(150,60,50)";RR(g,x-9*k,floorY-12*k,18*k,12*k,2*k);g.fill();g.fillStyle="rgb(214,180,110)";g.fillRect(x-9*k,floorY-9*k,18*k,2*k);
-      g.fillStyle="rgb(96,64,40)";g.fillRect(x-2*k,floorY-16*k,4*k,5*k);
-      for(const [f,w] of [[0,24],[0.3,20],[0.56,15],[0.78,10]]){const ty=floorY-14*k-h*f;g.fillStyle=f%0.56?"rgb(58,102,64)":"rgb(66,116,72)";
-        g.beginPath();g.moveTo(x,ty-h*0.36);g.lineTo(x+w*k,ty);g.lineTo(x-w*k,ty);g.closePath();g.fill()}
-      g.strokeStyle="rgb(214,180,110)";g.lineWidth=1.2*k;g.beginPath();g.moveTo(x-18*k,floorY-22*k);g.quadraticCurveTo(x,floorY-16*k,x+20*k,floorY-28*k);
-      g.moveTo(x-13*k,floorY-44*k);g.quadraticCurveTo(x,floorY-38*k,x+14*k,floorY-48*k);g.stroke();
-      [["#C8443A",-10,-30],["#E3B04B",8,-36],["#6DB2BE",-4,-52],["#C8443A",6,-60],["#E88AA6",12,-22],["#E3B04B",-14,-18]].forEach(([cl,dx,dy])=>{g.fillStyle=cl;g.beginPath();g.arc(x+dx*k,floorY+dy*k*z,2.4*k,0,6.283);g.fill()});
-      const sy=floorY-14*k-h*0.78-h*0.36;g.fillStyle="#F2C94C";g.beginPath();for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,r=j%2?2.4*k:5.6*k;g.lineTo(x+Math.cos(a)*r,sy+Math.sin(a)*r)}g.closePath();g.fill();
-      // wrapped gift
-      g.fillStyle="rgb(86,150,170)";g.fillRect(x-26*k,floorY-10*k,11*k,10*k);g.fillStyle="rgb(240,232,214)";g.fillRect(x-21.4*k,floorY-10*k,1.8*k,10*k);g.fillRect(x-26*k,floorY-6*k,11*k,1.8*k);},
-    glow(g,t,c,z,m,night){const {k,wx,wy,ww,floorY}=c,n=Math.max(6,Math.floor(ww/22/k)),cols=["255,200,115","255,150,120","170,220,255","200,255,170"];
-      for(let i=0;i<=n;i++){const x=wx-20*k+i*(ww+40*k)/n,y=wy-6*k+Math.sin(i/n*Math.PI)*8*k,a=(0.45+0.55*night)*(0.7+0.3*Math.sin(t/500+i*1.7));
-        const r=g.createRadialGradient(x,y,0,x,y,6*k);r.addColorStop(0,`rgba(${cols[i%4]},${a})`);r.addColorStop(1,`rgba(${cols[i%4]},0)`);g.fillStyle=r;g.fillRect(x-6*k,y-6*k,12*k,12*k);
-        g.fillStyle=`rgba(${cols[i%4]},${0.6+0.4*night})`;g.beginPath();g.arc(x,y,1.6*k,0,6.283);g.fill()}
-      const x=Math.min(scene.W-24*k,wx+ww-4*k),h=78*k*z,tl=[[-12,-24],[10,-30],[-6,-42],[8,-46],[-2,-60],[4,-70],[-14,-34],[14,-20]];
-      const r=g.createRadialGradient(x,floorY-40*k,0,x,floorY-40*k,70*k);r.addColorStop(0,warm(0.12+0.3*night));r.addColorStop(1,warm(0));g.fillStyle=r;g.fillRect(x-70*k,floorY-110*k,140*k,140*k);
-      tl.forEach(([dx,dy],i)=>{const a=(0.55+0.45*night)*(0.6+0.4*Math.sin(t/380+i*2.1));g.fillStyle=`rgba(${cols[i%4]},${a})`;g.beginPath();g.arc(x+dx*k,floorY+dy*k*z,1.5*k,0,6.283);g.fill()});
-      const sy=floorY-14*k-h*0.78-h*0.36,sr=g.createRadialGradient(x,sy,0,x,sy,14*k);sr.addColorStop(0,`rgba(255,220,120,${0.3+0.5*night})`);sr.addColorStop(1,"rgba(255,220,120,0)");g.fillStyle=sr;g.fillRect(x-14*k,sy-14*k,28*k,28*k)}
+      g.fillStyle="rgb(86,132,72)";for(const [dx,dy,r] of [[-4,-16,5],[4,-17,5],[0,-22,5.5],[-7,-21,3.5],[7,-22,3.5]]){g.beginPath();g.ellipse(px+dx*k,py+dy*k*z,r*k*0.7,r*k,dx*0.08,0,6.283);g.fill()} }
   },
   dream:{
     solid(g,t,c,z){const {k,wx,wy,wh,floorY}=c;
@@ -3398,7 +3397,7 @@ const MOOD_LINES={read:"Lately: a lot of reading by the fire",make:"Lately: maki
   learn:"Lately: learning something new",nest:"Lately: making the house yours",dream:"Lately: dreaming up summer",
   play:"Lately: a few good hours of games",cook:"Lately: something good cooking"};
 const MOOD_SEASON={
-  cabin:{read:"Lately: curled up with a good book",make:"Lately: making ornaments by the fire",wander:"Lately: boots by the door, plenty of fresh air",learn:"Lately: stargazing and learning something new",nest:"Lately: trimming the tree",dream:"Lately: dreaming up summer and the year ahead",play:"Lately: games by the fire",cook:"Lately: soup on the hearth"},
+  cabin:{read:"Lately: curled up with a good book",make:"Lately: making ornaments by the fire",wander:"Lately: boots by the door, plenty of fresh air",learn:"Lately: stargazing and learning something new",nest:"Lately: making the cabin cozy",dream:"Lately: dreaming up summer and the year ahead",play:"Lately: games by the fire",cook:"Lately: soup on the hearth"},
   spring:{read:"Lately: picnics and a good book",make:"Lately: making things in the sunshine",wander:"Lately: out on the bike, plenty of fresh air",learn:"Lately: learning something new, with the birds",nest:"Lately: planting tulips",dream:"Lately: dreaming big",play:"Lately: board games on the picnic blanket",cook:"Lately: strawberry pie and lemonade"},
   lake:{read:"Lately: reading on the dock",make:"Lately: making things in the sunshine",wander:"Lately: out on the water, plenty of fresh air",learn:"Lately: learning something new, with the loons",nest:"Lately: making the lake feel like home",dream:"Lately: dreaming of the next paddle",play:"Lately: games on the dock",cook:"Lately: dinner on the grill"},
   fall:{read:"Lately: cozy by the fire pit with a good book",make:"Lately: carving and making things",wander:"Lately: crunching through the leaves",learn:"Lately: learning something new, with the owls",nest:"Lately: pumpkins and hay bales",dream:"Lately: dreaming big",play:"Lately: games on the hay bales",cook:"Lately: chili over the fire"}
@@ -4456,10 +4455,31 @@ function paintHolidayWindow(g,c,t,night){
     g.fillRect(x-2.4*k,y+R-2.4*k,4.8*k,4.8*k);g.beginPath();g.moveTo(x-1.5*k,y+R+2*k);g.lineTo(x-6*k,y+R+16*k);g.lineTo(x-2*k,y+R+15*k);g.closePath();g.moveTo(x+1.5*k,y+R+2*k);g.lineTo(x+5*k,y+R+16*k);g.lineTo(x+1*k,y+R+15*k);g.closePath();g.fill()}
   if(hs.has("birthday")){paintBalloons(g,tt,k*1.1,(c,a)=>rgb(c,a),c.chairX+44*k,c.floorY-46*k)}
 }
+// The vector cabin draws its Christmas tree when the illustrated assets aren't available.
+function paintLegacyChristmasTree(g,c,t,night){
+  const {k,wx,wy,ww,floorY}=c,n=Math.max(6,Math.floor(ww/22/k));
+  const cols=["255,200,115","255,150,120","170,220,255","200,255,170"];
+  const x=Math.min(scene.W-24*k,wx+ww-4*k),h=78*k;
+  g.fillStyle="rgb(150,60,50)";RR(g,x-9*k,floorY-12*k,18*k,12*k,2*k);g.fill();g.fillStyle="rgb(214,180,110)";g.fillRect(x-9*k,floorY-9*k,18*k,2*k);
+  g.fillStyle="rgb(96,64,40)";g.fillRect(x-2*k,floorY-16*k,4*k,5*k);
+  for(const [f,w] of [[0,24],[0.3,20],[0.56,15],[0.78,10]]){const ty=floorY-14*k-h*f;g.fillStyle=f%0.56?"rgb(58,102,64)":"rgb(66,116,72)";
+    g.beginPath();g.moveTo(x,ty-h*0.36);g.lineTo(x+w*k,ty);g.lineTo(x-w*k,ty);g.closePath();g.fill()}
+  g.strokeStyle="rgb(214,180,110)";g.lineWidth=1.2*k;g.beginPath();g.moveTo(x-18*k,floorY-22*k);g.quadraticCurveTo(x,floorY-16*k,x+20*k,floorY-28*k);
+  g.moveTo(x-13*k,floorY-44*k);g.quadraticCurveTo(x,floorY-38*k,x+14*k,floorY-48*k);g.stroke();
+  [["#C8443A",-10,-30],["#E3B04B",8,-36],["#6DB2BE",-4,-52],["#C8443A",6,-60],["#E88AA6",12,-22],["#E3B04B",-14,-18]].forEach(([cl,dx,dy])=>{g.fillStyle=cl;g.beginPath();g.arc(x+dx*k,floorY+dy*k,2.4*k,0,6.283);g.fill()});
+  const sy=floorY-14*k-h*0.78-h*0.36;g.fillStyle="#F2C94C";g.beginPath();for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,r=j%2?2.4*k:5.6*k;g.lineTo(x+Math.cos(a)*r,sy+Math.sin(a)*r)}g.closePath();g.fill();
+  for(let i=0;i<=n;i++){const x=wx-20*k+i*(ww+40*k)/n,y=wy-6*k+Math.sin(i/n*Math.PI)*8*k,a=(0.45+0.55*night)*(0.7+0.3*Math.sin(t/500+i*1.7));
+    const r=g.createRadialGradient(x,y,0,x,y,6*k);r.addColorStop(0,`rgba(${cols[i%4]},${a})`);r.addColorStop(1,`rgba(${cols[i%4]},0)`);g.fillStyle=r;g.fillRect(x-6*k,y-6*k,12*k,12*k);
+    g.fillStyle=`rgba(${cols[i%4]},${0.6+0.4*night})`;g.beginPath();g.arc(x,y,1.6*k,0,6.283);g.fill()}
+  const tl=[[-12,-24],[10,-30],[-6,-42],[8,-46],[-2,-60],[4,-70],[-14,-34],[14,-20]];
+  const r=g.createRadialGradient(x,floorY-40*k,0,x,floorY-40*k,70*k);r.addColorStop(0,warm(0.12+0.3*night));r.addColorStop(1,warm(0));g.fillStyle=r;g.fillRect(x-70*k,floorY-110*k,140*k,140*k);
+  tl.forEach(([dx,dy],i)=>{const a=(0.55+0.45*night)*(0.6+0.4*Math.sin(t/380+i*2.1));g.fillStyle=`rgba(${cols[i%4]},${a})`;g.beginPath();g.arc(x+dx*k,floorY+dy*k,1.5*k,0,6.283);g.fill()});
+  const sr=g.createRadialGradient(x,sy,0,x,sy,14*k);sr.addColorStop(0,`rgba(255,220,120,${0.3+0.5*night})`);sr.addColorStop(1,"rgba(255,220,120,0)");g.fillStyle=sr;g.fillRect(x-14*k,sy-14*k,28*k,28*k);
+}
 // Cabin: on the mantel, hearth and floor.
 function paintHolidayHearth(g,c,t,night){
   const hs=HOL();if(!hs.size)return;const {k,fx,fw,fh,floorY}=c,top=floorY-fh,tt=reduceMotion?0:t;
-  if(hs.has("christmas")&&!c.sprites){[[0.2,[196,40,46]],[0.5,[46,110,70]],[0.8,[196,40,46]]].forEach(([f,col],i)=>{const x=fx+fw*f,y=top+1*k,sw=Math.sin(tt/1500+i)*0.03;g.save();g.translate(x,y);g.rotate(sw);
+  if(hs.has("christmas")&&!c.sprites){paintLegacyChristmasTree(g,c,tt,night);[[0.2,[196,40,46]],[0.5,[46,110,70]],[0.8,[196,40,46]]].forEach(([f,col],i)=>{const x=fx+fw*f,y=top+1*k,sw=Math.sin(tt/1500+i)*0.03;g.save();g.translate(x,y);g.rotate(sw);
       g.fillStyle="rgb(230,222,205)";g.fillRect(-5*k,0,10*k,5*k);g.fillStyle=rgb(col);g.beginPath();g.moveTo(-4.5*k,5*k);g.lineTo(4.5*k,5*k);g.lineTo(4.5*k,17*k);
       g.quadraticCurveTo(4.5*k,22*k,9*k,22*k);g.quadraticCurveTo(13*k,22*k,13*k,25*k);g.quadraticCurveTo(13*k,28*k,8*k,28*k);g.lineTo(-1*k,28*k);g.quadraticCurveTo(-4.5*k,28*k,-4.5*k,24*k);g.closePath();g.fill();
       g.fillStyle="rgba(255,255,255,.9)";g.fillRect(-4.5*k,10*k,9*k,1.4*k);g.restore()});
@@ -4734,6 +4754,12 @@ function paintCabinDecor(g,c,t){
   };
   if(holidays.has("christmas")){
     const [treeX,treeY,treeWidth]=layout.tree;
+    const lightY=treeY-treeWidth*0.65;
+    const glow=g.createRadialGradient(treeX,lightY,0,treeX,lightY,treeWidth*0.72);
+    const twinkle=0.08+0.025*Math.sin(t/550);
+    glow.addColorStop(0,warm(twinkle));glow.addColorStop(1,warm(0));
+    g.fillStyle=glow;
+    g.fillRect(treeX-treeWidth,lightY-treeWidth,treeWidth*2,treeWidth*2);
     place(I.tree,treeX,treeY,treeWidth);
     if(holidays.has("xmas")||holidays.has("xmaseve"))place(I.presents,treeX-treeWidth*0.46,treeY+4,45);
     [I.sock1,I.sock2,I.sock3].forEach((im,i)=>{
