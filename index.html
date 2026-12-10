@@ -108,10 +108,10 @@ svg.i{width:18px;height:18px;flex:none}
 
 /* Hero: a painted Cascades-and-lake scene whose sky follows the clock and the season. Its colors are the scene's own, in both themes. */
 .hero{touch-action:pan-y;position:relative;height:clamp(300px,33.4vw,min(88vh,780px));overflow:hidden;background:#1E2A52;-webkit-tap-highlight-color:transparent}
-/* Carry the same surface color from the floorboards into the content. */
+/* Blend only the bottom edge so the rug and space above it stay clear. */
 .hero::after{
-  content:"";position:absolute;inset:auto 0 0;height:clamp(42px,24%,96px);
-  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 45%,transparent) 58%,var(--bg));
+  content:"";position:absolute;inset:auto 0 0;height:clamp(8px,4%,16px);
+  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 28%,transparent) 66%,var(--bg));
   pointer-events:none
 }
 .hero-in{z-index:1;pointer-events:none}
