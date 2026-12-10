@@ -1,7 +1,7 @@
 // Wayfinder offline support.
 // Pages: network first (so updates show right away), saved copy when offline.
 // Icons, manifest and fonts: saved copy first, refreshed in the background.
-const CACHE = "wayfinder-v4"; // bump when the app changes shape, so the old offline copy is cleared on activate
+const CACHE = "wayfinder-v5"; // bump when the app changes shape, so the old offline copy is cleared on activate
 const SHELL = [
   "./",
   "manifest.webmanifest",
