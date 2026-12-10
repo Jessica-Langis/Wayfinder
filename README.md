@@ -1,6 +1,6 @@
 # Wayfinder
 
-*Find a little more of yourself.*
+*Curiosity looks good on you.*
 
 Wayfinder hands you one small adventure at a time. It might be something familiar and cozy, something creative, or something you've never tried. It only suggests things you can do with the supplies you've ticked as on hand, in the time you have, in daylight if it's outdoors, and in the current season. A pixel-art cabin at the top follows the real clock and the seasons. Its window looks out on the same ridgeline and lake all year: spring blooms and patchy snow, summer's blue water and sage slopes, autumn's golden larches, winter's snow and pines. Dawn, daylight, dusk and night light the sky, the land and the room separately, so any season can be any time of day. It also shows the weather, the moon phase, holidays, your birthday and your pet. Tap it and things happen.
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wayfinder</title>
-<meta name="description" content="Wayfinder: find a little more of yourself. One small adventure at a time.">
+<meta name="description" content="Wayfinder. Curiosity looks good on you. One small adventure at a time.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -110,6 +110,7 @@ svg.i{width:18px;height:18px;flex:none}
 /* Hero: a painted Cascades-and-lake scene whose sky follows the clock and the season. Its colors are the scene's own, in both themes. */
 .hero{touch-action:pan-y;position:relative;height:clamp(300px,33.4vw,min(88vh,780px));overflow:hidden;background:#1E2A52;-webkit-tap-highlight-color:transparent}
 .hero-in,.hero::after{pointer-events:none}
+#cabin-ceiling{display:none}
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero-in{position:relative;max-width:760px;margin:0 auto;height:100%;box-sizing:border-box;padding-block:26px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:#FFFFFF;text-shadow:0 1px 14px rgba(5,10,25,.45)}
 .hero-date{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.92}
@@ -348,17 +349,24 @@ details.box summary{padding:12px 16px;font-family:var(--f-display);font-weight:6
 .compact .fsum{display:flex}.compact .filters{display:none}.compact.fopen .filters{display:flex}
 .compact .hero{height:clamp(300px,30vw,340px)}.compact #greet{display:none}.compact .hero h1{font-size:clamp(38px,8vw,56px)}
 @media (max-width:520px){.compact .hero{height:330px}}
-/* Phones and small tablets: a slim title strip on solid wall green with the status chips, and the whole cabin in its own area below. */
+/* The ceiling behind the title overlaps the room canvas. The room keeps its own crop and tap coordinates. */
 @media (max-width:900px){
-  .hero,.compact .hero{height:auto;display:flex;flex-direction:column;background:#102522}
-  .hero-in{order:1;position:static;height:auto;flex:none;width:100%;padding-block:10px 9px;gap:0}
+  .hero,.compact .hero{height:auto;display:flex;flex-direction:column;background:#12100e}
+  .hero-in{order:1;position:relative;isolation:isolate;z-index:1;height:auto;flex:none;width:100%;max-width:none;padding-block:14px 12px;gap:0}
+  #cabin-ceiling{display:block;position:absolute;inset:0 0 auto;z-index:-1;width:100%;height:calc(100% + 24px);image-rendering:pixelated;pointer-events:none}
   .hero-date{display:none}
-  .hero h1,.compact .hero h1{font-size:24px;letter-spacing:-.02em;line-height:1;margin:0}
+  .hero h1,.compact .hero h1{font-size:clamp(28px,7.5vw,40px);letter-spacing:-.03em;line-height:1;margin:0}
   .hero p,.compact #greet{display:block;font-size:13px;line-height:1.3;margin:3px 0 0;opacity:.85}
   #scene{order:2;position:relative;inset:auto;flex:none;width:100%;height:auto;aspect-ratio:1086/362}
   .chips{margin:7px 0 0;gap:5px;width:100%;flex-wrap:wrap}
   .sunchip{font-size:10px;letter-spacing:0;padding:4px 8px;gap:5px;max-width:100%;white-space:normal}
   .sunchip i{width:7px;height:7px}
+}
+@media (min-width:641px) and (max-width:900px){
+  nav.tabs{margin-top:0}
+}
+@media (max-width:640px){
+  #scene{aspect-ratio:12/5}
 }
 .rcnudge{display:block;padding:12px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-family:var(--f-display);font-weight:600;text-decoration:none}
 .rcnudge[hidden]{display:none}
@@ -402,6 +410,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 <div class="hero" id="hero">
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="hero-in">
+    <canvas id="cabin-ceiling" aria-hidden="true"></canvas>
     <span class="hero-date" id="today"></span>
     <h1>Wayfinder</h1>
     <p id="greet">Curiosity suits you.</p>
@@ -820,7 +829,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
       <div id="premigrate"></div>
     </section>
     <section class="panel">
-      <div class="head"><h2>About Wayfinder</h2><span class="mono">Find a little more of yourself</span></div>
+      <div class="head"><h2>About Wayfinder</h2><span class="mono">Curiosity looks good on you.</span></div>
       <p class="sub">Wayfinder hands you one small adventure at a time: something familiar and comforting, something creative, or something you've never tried. It isn't a to-do list and it doesn't keep score.</p>
       <p class="sub" style="font-style:italic">You don't have to be good at something to enjoy it. You don't have to finish something for it to be worthwhile. And you don't have to know where you're going to start exploring.</p>
     </section>
@@ -2476,10 +2485,11 @@ function ridgeLine(seed,W,base,amp,step,sharp){
 }
 function buildScene(){
   const c=$("scene"),r=c.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
-  if(!r.width)return;
-  c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
-  const g=c.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
-  const W=r.width,H=r.height;Object.assign(scene,{W,H,ctx:g});
+  const W=r.width,H=r.height;
+  if(!W||!H)return;
+  c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
+  const g=c.getContext("2d");g.setTransform(c.width/W,0,0,c.height/H,0,0);
+  Object.assign(scene,{W,H,ctx:g});
   buildSceneCore(W,H,"cabin");
 }
 function buildSceneCore(W,H,kind){
@@ -2806,9 +2816,10 @@ function cxAt(tab,e){let i=0;while(i<tab.length-2&&e>tab[i+1][0])i++;const A=tab
 function cxCanvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c}
 function buildCabin(W,H){
   buildCabinLegacy(W,H);scene.cabLegacy=scene.cab;cabinLoad();
-  // One scale for both axes, so the art is never stretched. A wide scene area shows the whole room; a narrow one shows the window
-  // end of it and can be dragged to look around (the stove side is to the left).
-  const S=Math.max(W/CX.w,H/CX.h),vw=W/S,vh=H/S,range=Math.max(0,CX.w-vw),y0=(CX.h-vh)*0.1,foc=Math.max(0,Math.min(range,790-vw/2));
+  // Use one scale. The default phone crop keeps the hearth and lake in view.
+  const S=Math.max(W/CX.w,H/CX.h),vw=W/S,vh=H/S,range=Math.max(0,CX.w-vw),y0=(CX.h-vh)*0.1;
+  const focus=scene.monthOverride==null&&window.matchMedia("(max-width:640px)").matches?500:790;
+  const foc=Math.max(0,Math.min(range,focus-vw/2));
   let pp=null;try{pp=parseFloat(new URLSearchParams(location.search).get("pan"))}catch(e){}
   if(pp>=0&&pp<=1)scene.pan=pp;
   const pan=range?(scene.pan!=null?scene.pan:foc/range):0.5,rb=mulberry(71);
@@ -2826,15 +2837,6 @@ function cabinPlace(c){
   const {S,X,Y}=c,G=c.grid;
   Object.assign(c,{wx:X(G.wx),wy:Y(G.wy),ww:G.ww*S,wh:G.wh*S,gx:X(G.gx),gy:Y(G.gy),gw:G.gw*S,gh:G.gh*S,
     floorY:Y(G.floorY),fx:X(G.fx),fw:G.fw*S,fh:G.fh*S,chairX:X(G.chairX),pic:{x:X(556),y:Y(58),w:44*S},petX:X(420),petY:Y(338),bookX:X(736)});
-}
-// A short sideways glance on first open (phones), then drag the scene to look around.
-function cabinHint(){
-  const c=scene.cab;if(reduceMotion||!CX.ready||!c||c.range<60||scene.pan!=null)return;
-  try{if(sessionStorage.getItem("wf.hint"))return;sessionStorage.setItem("wf.hint","1")}catch(e){}
-  const x1=c.x0,x2=Math.max(0,x1-Math.min(c.range,260)),t0=performance.now(),D=2600;
-  (function step(now){if(scene.cab!==c||scene.pan!=null)return;const f=Math.min(1,(now-t0)/(D*2+600)),
-      u=f<D/(D*2+600)?(now-t0)/D:f>(D+600)/(D*2+600)?1-(now-t0-D-600)/D:1,e=u*u*(3-2*u);
-    c.x0=x1+(x2-x1)*Math.max(0,Math.min(1,e));if(f<1)requestAnimationFrame(step);else c.x0=x1})(t0);
 }
 // The window view: sky, then terrain, with the weather around them. Drawn behind the cabin.
 function cabinView(c,t,s,p){
@@ -4671,7 +4673,7 @@ function renderCustomCats(){
 
 // ---------- personal: greeting tone ----------
 const TONES={
-  cozy:["Morning's for work. This one's waiting for this afternoon.","Find a little more of yourself.","Evening's for the family. This one keeps till tomorrow afternoon."],
+  cozy:["Morning's for work. This one's waiting for this afternoon.","Curiosity looks good on you.","Evening's for the family. This one keeps till tomorrow afternoon."],
   playful:["Work first, fun later. This afternoon's adventure is already picked out.","Adventure time! One small thing, and you've got everything you need.","Clocking out? Save this one for tomorrow's fun."],
   calm:["The morning is for work. Something gentle is waiting for the afternoon.","A quiet afternoon. One small thing, no rush.","The day is winding down. This one can wait until tomorrow."],
   brief:["Today's adventure, for this afternoon.","One small adventure. You have what you need.","Tomorrow afternoon's adventure."]
@@ -4712,9 +4714,41 @@ function loop(now){
   if(now-scene.last>45){scene.last=now;paintScene(now)}
   if(!reduceMotion)scene.raf=requestAnimationFrame(loop);
 }
-function topo(){buildScene();updateSun();paintScene(performance.now());if(!reduceMotion&&!scene.raf)scene.raf=requestAnimationFrame(loop)}
+// Extend the upper rafters behind the title. Feather the last rows into the scene.
+function paintCabinCeiling(){
+  const canvas=$("cabin-ceiling"),{width,height}=canvas.getBoundingClientRect();
+  if(!width||!height)return;
+  const W=Math.ceil(width/2),H=Math.ceil(height/2);
+  const light=Math.round(clamp01(scene.sun.e/0.45)*10);
+  const key=`${W}/${H}/${light}`;
+  if(canvas.dataset.paint===key)return;
+  canvas.dataset.paint=key;
+  canvas.width=W;canvas.height=H;
+  const g=canvas.getContext("2d"),random=mulberry(71),join=H-12;
+  const wood=(r,g,b)=>`rgb(${r+light},${g+light},${b+light})`;
+  g.fillStyle=wood(23,19,16);g.fillRect(0,0,W,H);
+  // Beam angles converge toward the corner of the wraparound window.
+  const corner=W*0.68;
+  for(let i=-2;i<8;i++){
+    const x=i*W/5,end=corner+(x-corner)*0.52,beam=W*0.055;
+    g.fillStyle=wood(36,27,20);
+    g.beginPath();g.moveTo(x,0);g.lineTo(x+beam,0);g.lineTo(end+beam*0.52,H);g.lineTo(end,H);g.fill();
+    g.strokeStyle=wood(49,34,23);g.lineWidth=1;
+    g.beginPath();g.moveTo(x+beam,0);g.lineTo(end+beam*0.52,H);g.stroke();
+  }
+  for(let i=0;i<W*H/5;i++){
+    g.fillStyle=random()<0.5?"#ffe1aa0a":"#05040324";
+    g.fillRect(Math.floor(random()*W),Math.floor(random()*H),1+Math.floor(random()*5),1);
+  }
+  g.globalCompositeOperation="destination-in";
+  const edge=g.createLinearGradient(0,join,0,H);
+  edge.addColorStop(0,"#000");edge.addColorStop(1,"transparent");
+  g.fillStyle=edge;g.fillRect(0,0,W,H);
+  g.globalCompositeOperation="source-over";
+}
+function topo(){buildScene();updateSun();paintCabinCeiling();paintScene(performance.now());if(!reduceMotion&&!scene.raf)scene.raf=requestAnimationFrame(loop)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){updateSun();topo();wxRefresh();popIfVisible()}});
-setInterval(()=>{updateSun();wxRefresh();if(reduceMotion)paintScene(0)},60000);
+setInterval(()=>{updateSun();paintCabinCeiling();wxRefresh();if(reduceMotion)paintScene(0)},60000);
 {const hero=$("hero");let dn=null;
   hero.addEventListener("pointerdown",e=>{const c=scene.cab;if(!c||!c.range||scene.kind!=="cabin"||!CX.ready)return;if(e.clientY<$("scene").getBoundingClientRect().top)return;dn={x:e.clientX,x0:c.x0,id:e.pointerId,moved:false}});
   hero.addEventListener("pointermove",e=>{if(!dn||e.pointerId!==dn.id)return;const dx=e.clientX-dn.x;if(!dn.moved&&Math.abs(dx)<8)return;dn.moved=true;
@@ -4747,9 +4781,19 @@ applyWx(); // cached weather, so the first card already knows about rain
 {const cur=state.current&&findIdea(state.current.id);
  if(!cur||state.current.date!==today()||(!state.current.started&&!daylightOK(cur,planWindow())))draw()}
 save(); // writes the upgraded data back; every field, known or not, is kept
-route();renderAll();topo();dealCard();setTimeout(cabinHint,2000);
+route();renderAll();topo();dealCard();
 wxRefresh();
-let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(topo,200)});
+let resizeFrame=0;
+function resizeScene(){
+  if(resizeFrame)return;
+  resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;topo()});
+}
+window.addEventListener("resize",resizeScene);
+if(typeof ResizeObserver==="function"){
+  const sceneResize=new ResizeObserver(resizeScene);
+  sceneResize.observe($("scene"));
+  sceneResize.observe($("cabin-ceiling"));
+}
 // For troubleshooting only: ?debug=1 exposes read-only helpers in the console. Nothing changes without it.
 if(/[?&]debug=1(&|$)/.test(location.search))window.wayfinderDebug={state:()=>JSON.parse(JSON.stringify(state)),eligible:o=>eligible(o).map(i=>i.id),moodsOf:id=>moodsOf(findIdea(id)),catInfo,migrateCopy:s=>adopt(JSON.parse(JSON.stringify(s)))};
 // Offline support and "Add to Home Screen". The page is always fetched fresh when online, so installed copies update on the next open.
