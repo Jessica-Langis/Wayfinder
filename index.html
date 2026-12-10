@@ -2808,8 +2808,8 @@ function paintWindowView(g,c,s,p,t,mood){
 // The art is in scene/cabin-art.js (sources in scene/src). If it can't load, the older drawn cabin is used instead.
 const CX={vw:486,vh:260,ready:false,loading:false,img:{}};
 const CABIN_LAYOUT={
-  room:{w:1086,h:362,view:[563,24,517,251],fire:[110,240,66,66],lamps:[[977,232],[419,180]],chair:[306,337],pic:[144,52],rail:[196,120],wreath:[634,67],rug:[[405,362],[467,318],[879,318],[951,362]]},
-  phone:{w:470,h:836,view:[179,278,291,264],fire:[78,600,78,78],lamps:[[399,517]],chair:[279,727],pic:[112,368],rail:[89,454],wreath:[236,329],rug:[[35,836],[91,739],[411,739],[470,819],[470,836]]}
+  room:{w:1086,h:362,view:[563,24,517,251],fire:[110,240,66,66],lamps:[[977,232],[419,180]],chair:[306,337],pic:[144,52],rail:[121,147],wreath:[634,67],pet:[556,335],decor:[891,342],tree:[889,342,126],rug:[[405,362],[467,318],[879,318],[951,362]]},
+  phone:{w:470,h:836,view:[179,278,291,264],fire:[78,600,78,78],lamps:[[399,517]],chair:[279,727],pic:[112,368],rail:[88,457],wreath:[383,371],pet:[222,777],decor:[424,746],tree:[411,746,108],rug:[[35,836],[91,739],[411,739],[470,819],[470,836]]}
 };
 function cabinLoad(){
   const CX_FILES=window.WF_CABIN;if(CX.loading||!CX_FILES)return;CX.loading=true;let left=Object.keys(CX_FILES).length;
@@ -2859,14 +2859,14 @@ function buildCabin(W,H){
   const G={k:room==="phone"?0.7:1,wx:view[0],wy:view[1],ww:view[2],wh:view[3],gx:view[0],gy:view[1],gw:view[2],gh:view[3],
     floorY:chair[1],fx:fire[0]-fire[2]/2,fw:fire[2],fh:chair[1]-fire[1],chairX:chair[0],sprites:true};
   const c=scene.cab={S,range,pan,x0:desktop?(w-vw)/2:range*pan,y0,over,desktop,k:S*G.k,season:cabinSeason(),clouds,stars,stones:[],grid:G,room,layout,viewX,viewY,viewScale,
-    H:cxCanvas(w,h),V:cxCanvas(CX.vw,CX.vh),T:cxCanvas(CX.vw,CX.vh),A:cxCanvas(w,h),B:cxCanvas(w,h),tKey:""};
+    V:cxCanvas(CX.vw,CX.vh),T:cxCanvas(CX.vw,CX.vh),A:cxCanvas(w,h),B:cxCanvas(w,h),tKey:""};
   c.X=x=>(x-c.x0)*c.S;c.Y=y=>(y-c.y0)*c.S;cabinPlace(c);
 }
 // Screen positions for the props that are drawn in screen space (they follow the pan).
 function cabinPlace(c){
   const {S,X,Y,layout}=c,G=c.grid;
   Object.assign(c,{wx:X(G.wx),wy:Y(G.wy),ww:G.ww*S,wh:G.wh*S,gx:X(G.gx),gy:Y(G.gy),gw:G.gw*S,gh:G.gh*S,
-    floorY:Y(G.floorY),fx:X(G.fx),fw:G.fw*S,fh:G.fh*S,chairX:X(G.chairX),pic:{x:X(layout.pic[0]),y:Y(layout.pic[1]),w:44*c.k},petX:X(layout.chair[0]-55),petY:Y(layout.chair[1]+4),bookX:X(layout.lamps[0][0]+25)});
+    floorY:Y(G.floorY),fx:X(G.fx),fw:G.fw*S,fh:G.fh*S,chairX:X(G.chairX),pic:{x:X(layout.pic[0]),y:Y(layout.pic[1]),w:44*c.k},bookX:X(layout.lamps[0][0]+25)});
 }
 // The window view: sky, then terrain, with the weather around them. Drawn behind the cabin.
 function cabinView(c,t,s,p){
@@ -2892,7 +2892,13 @@ function cabinView(c,t,s,p){
   paintHolidaySky(g,VW,VH,HZ,s,t,true);
   g.drawImage(cabinTerrain(c,s.e),0,0);
   paintWxFront(g,VW,VH,p,s,t,null,0.5);
-  const pet=petNow();if(pet&&pet.kind==="fox"){const x=410,y=236;paintPet(g,pet,x,y,1,1,t,petAsleep(s));petHit(c.X(c.viewX+x*c.viewScale),c.Y(c.viewY+y*c.viewScale),c.S*c.viewScale)}
+  const pet=petNow();
+  if(pet?.kind==="fox"){
+    const x=c.room==="phone"?318:393,y=224;
+    const size=paintCabinAnimal(g,pet,x,y,35,t,s);
+    const scale=c.S*c.viewScale;
+    scene.hot.push({id:"pet",x:c.X(c.viewX+x*c.viewScale),y:c.Y(c.viewY+(y-size/2)*c.viewScale),r:Math.max(16,size*scale*0.65)});
+  }
   paintGlassRain(g,VW,VH,t,0.5);
 }
 // The land, from the season's picture, tinted for the hour (cached until the hour or season changes).
@@ -2949,23 +2955,22 @@ function paintCabin(time){
   if(!CX.ready||!c||!c.V){const keep=scene.cab;scene.cab=scene.cabLegacy||keep;paintCabinLegacy(time);scene.cab=keep;return}
   cabinPlace(c);const {ctx:g,W,H}=scene,s=scene.sun,p=scene.pal,t=reduceMotion?0:time,m=scene.mood,{S,x0,y0,X,Y,k}=c;
   const night=clamp01((0.2-s.e)/0.35),fl=1+0.06*Math.sin(t/90)+0.04*Math.sin(t/37);
-  const room=CX.img[c.room],{w,h,fire,lamps,rail,wreath}=c.layout;
+  const room=CX.img[c.room],{w,h,fire,lamps}=c.layout;
   cabinView(c,t,s,p);
   g.imageSmoothingEnabled=false;g.fillStyle="#0B120F";g.fillRect(0,0,W,H);
   g.save();g.translate(-x0*S,-y0*S);g.scale(S,S);g.drawImage(c.V,c.viewX,c.viewY,CX.vw*c.viewScale,CX.vh*c.viewScale);g.drawImage(room,0,0);
   const rug=cabinRug(c,room);g.drawImage(rug.canvas,rug.x,rug.y);g.restore();
-  // things on and around the window, then lately's pictures and props
-  // holiday props live on the room's own pixel grid, so they match the room's pixel size
-  if(HOL().has("christmas")&&CX.img.wreath){const I=CX.img;g.save();g.translate(-x0*S,-y0*S);g.scale(S,S);
-    [I.sock1,I.sock2,I.sock3].forEach((im,i)=>{if(!im)return;g.save();g.translate(rail[0]+i*25*c.grid.k,rail[1]);g.scale(c.grid.k*0.7,c.grid.k*0.7);g.rotate(Math.sin(t/1700+i*2)*0.025);g.drawImage(im,-im.width/2,0);g.restore()});
-    const size=I.wreath.width*c.grid.k*0.7;g.drawImage(I.wreath,wreath[0]-size/2,wreath[1],size,I.wreath.height*c.grid.k*0.7);g.restore()}
-  if(HOL().size){const hg=c.H.getContext("2d");hg.clearRect(0,0,w,h);paintHolidayWindow(hg,c.grid,t,night);paintHolidayHearth(hg,c.grid,t,night);
-    g.save();g.translate(-x0*S,-y0*S);g.scale(S,S);g.drawImage(c.H,0,0);g.restore()}
+  paintCabinDecor(g,c,t);
   paintStreakCabin(g,c,t,night);paintSillBooks(g,c);
   if(m)paintCabinPicture(g,c,m,t);
   if(m)for(const name of m.show){const f=CABIN_DRAW[name];if(f){g.save();f.solid(g,t,c,(name===m.top?1.1:1)*popScale(name),m,night);g.restore()}}
   if(m&&m.show.some(x=>CATS[x]&&CATS[x].custom)){g.save();CUSTOM_CABIN.solid(g,t,c,1,m);g.restore()}
-  paintPetCabin(g,c,t,s);
+  const pet=petNow();
+  if(pet&&pet.kind!=="fox"){
+    const [px,py]=c.layout.pet,x=X(px),y=c.desktop?Math.min(Y(py),H-34):Y(py);
+    const height=paintCabinAnimal(g,pet,x,y,(pet.kind==="dog"?84:54)*S,t,s);
+    scene.hot.push({id:"pet",x,y:y-height/2,r:Math.max(22,height*0.7)});
+  }
   // room light: the art is lit for night, so the hour lifts it; the fire and the lantern add warmth
   const L=cxAt(CX_ROOM,s.e);
   cabinMasked(c.A,room,a=>{a.fillStyle=rgb(L.c);a.fillRect(0,0,w,h)});
@@ -3416,7 +3421,8 @@ function computeMood(){
   if(scene.mood)scene.mood.books=Math.max(1,Math.min(6,state.books.filter(b=>b.status==="done"&&(b.finished||"").slice(0,4)===yr).length));
   const chip=$("moodchip");
   const lines=Object.assign({},MOOD_LINES,MOOD_SEASON[seasonKind()]||{});
-  if(scene.mood){$("moodtext").textContent=lines[scene.mood.top];chip.hidden=false}else chip.hidden=true;
+  const moodLine=scene.mood?lines[scene.mood.top]:"";
+  $("moodtext").textContent=moodLine||"";chip.hidden=!moodLine;
 }
 function groundAt(x,L){if(scene.kind==="spring"||scene.kind==="fall")return L+(scene.H-L)*0.34+Math.sin(x/90)*2;return Math.min(interp(scene.near,x)+2,L+1)}
 const warm=a=>`rgba(255,200,115,${a})`;
@@ -4661,10 +4667,98 @@ function paintPet(g,p,x,y,u,dir,t,asleep,D){
   else{g.fillStyle=D(k==="cat"?[120,180,80]:[40,30,26]);g.beginPath();g.ellipse(2.6*u,-0.8*u,1.2*u,1.4*u,0,0,6.283);g.fill();g.fillStyle=D([20,18,18]);g.beginPath();g.ellipse(2.8*u,-0.8*u,0.5*u,1.2*u,0,0,6.283);g.fill()}
   g.restore();g.restore();
 }
+// The layered cabin uses pixel sprites. Legacy canvases retain the vector animals.
+const cabinAnimalSprites=new Map();
+// Small, fixed shade steps give the fur the same grain as the wood and wool.
+const CABIN_FUR_DITHER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function cabinAnimalArt(p,asleep,elevation){
+  const pose=asleep?"Rest":"Sit",source=CX.img[p.kind+pose];
+  const coatIndex=Math.max(0,Math.min(PET_COATS[p.kind].length-1,p.coat|0));
+  const nightStep=Math.round(clamp01((0.22-elevation)/0.52)*4);
+  const key=`${p.kind}:${pose}:${coatIndex}:${nightStep}`;
+  if(cabinAnimalSprites.has(key))return cabinAnimalSprites.get(key);
+  const {width:w,height:h}=source,canvas=cxCanvas(w,h),g=canvas.getContext("2d");
+  g.drawImage(source,0,0);
+  const image=g.getImageData(0,0,w,h),data=image.data,[,base,belly,mark]=petColors(p);
+  const night=nightStep/4,outside=p.kind==="fox";
+  const saturation=outside?lerp(0.84,0.57,night):lerp(0.82,0.72,night);
+  const daylight=outside?[0.94,0.96,1]:[0.96,0.91,0.84];
+  const dusk=outside?[0.50,0.61,0.82]:[0.82,0.72,0.60];
+  const light=daylight.map((v,k)=>lerp(v,dusk[k],night));
+  for(let i=0;i<data.length;i+=4){
+    if(!data[i+3])continue;
+    const r=data[i],green=data[i+1],b=data[i+2];
+    const fur=r>=green*1.08&&green>=r*0.45&&green>=b;
+    const px=(i/4)%w,py=Math.floor(i/4/w),x=px/w,y=py/h;
+    if(coatIndex&&fur){
+      const t=clamp01(((0.3*r+0.59*green+0.11*b)/255-0.09)/0.8);
+      const calico=p.kind==="cat"&&coatIndex===3&&(x+y<0.63||x>0.63&&y>0.38);
+      for(let k=0;k<3;k++)data[i+k]=calico?lerp(12,mark[k],t):t<0.58?lerp(12,base[k],t/0.58):lerp(base[k],belly[k],(t-0.58)/0.42);
+    }
+    // Indoor highlights face the hearth. The fox is lit by the outside sky.
+    const gray=data[i]*0.3+data[i+1]*0.59+data[i+2]*0.11;
+    const hearth=outside?1:lerp(1.08,0.97,x);
+    const threshold=CABIN_FUR_DITHER[(py%4)*4+px%4]/16;
+    for(let k=0;k<3;k++){
+      const shaded=lerp(gray,data[i+k],saturation)*light[k]*hearth;
+      // Keep the silhouette, eyes and small facial details from the source sprite.
+      data[i+k]=fur&&data[i+3]===255?Math.floor(shaded/8+threshold)*8:shaded;
+    }
+  }
+  g.putImageData(image,0,0);
+  cabinAnimalSprites.set(key,canvas);
+  return canvas;
+}
+function paintCabinAnimal(g,p,x,y,width,t,sun){
+  const asleep=petAsleep(sun),im=cabinAnimalArt(p,asleep,sun.e);
+  const height=width*im.height/im.width;
+  const idle=Math.sin(t/(asleep?1250:780));
+  const hop=asleep?0:Math.abs(Math.sin(tapBump("pet",1400)*9))*width*0.07;
+  const drawHeight=height*(1+idle*(asleep?0.025:0.015));
+  g.save();
+  g.imageSmoothingEnabled=false;
+  g.fillStyle="#140d0977";g.beginPath();
+  g.ellipse(x,y-1,width*.43,width*.075,0,0,Math.PI*2);g.fill();
+  g.drawImage(im,Math.round(x-width/2),Math.round(y-hop-drawHeight),Math.round(width),Math.round(drawHeight));
+  g.restore();
+  return height;
+}
+function paintCabinDecor(g,c,t){
+  const holidays=HOL();
+  if(!holidays.size)return;
+  const {S,x0,y0,layout,grid}=c,I=CX.img,[dx,dy]=layout.decor;
+  g.save();g.translate(-x0*S,-y0*S);g.scale(S,S);
+  const place=(im,x,y,width)=>{
+    const h=width*im.height/im.width;
+    g.drawImage(im,Math.round(x-width/2),Math.round(y-h),Math.round(width),Math.round(h));
+  };
+  if(holidays.has("christmas")){
+    const [treeX,treeY,treeWidth]=layout.tree;
+    place(I.tree,treeX,treeY,treeWidth);
+    if(holidays.has("xmas")||holidays.has("xmaseve"))place(I.presents,treeX-treeWidth*0.46,treeY+4,45);
+    [I.sock1,I.sock2,I.sock3].forEach((im,i)=>{
+      g.save();g.translate(layout.rail[0]+i*21*grid.k,layout.rail[1]);
+      g.rotate(Math.sin(t/1700+i*2)*0.023);
+      place(im,0,im.height*grid.k*.62,im.width*grid.k*.62);g.restore();
+    });
+    const size=I.wreath.width*grid.k*.82;
+    const top=Math.min(grid.gy+grid.gh-size,Math.max(layout.wreath[1],y0+11/S));
+    place(I.wreath,layout.wreath[0],top+I.wreath.height*size/I.wreath.width,size);
+  }
+  if(holidays.has("halloween"))place(I.pumpkin,dx,dy,56);
+  if(holidays.has("thanksgiving"))place(I.harvest,dx,dy,56);
+  const garland=holidays.has("valentine")?I.hearts:holidays.has("newyear")?I.stars:null;
+  if(garland){
+    const width=grid.ww*0.46,top=Math.max(grid.wy+10,y0+12/S);
+    place(garland,grid.wx+grid.ww*0.63,top+width*garland.height/garland.width,width);
+  }
+  if(holidays.has("birthday"))paintBalloons(g,t,grid.k*1.1,rgb,dx,dy-40);
+  g.restore();
+}
 function petHit(x,y,u){scene.hot.push({id:"pet",x,y:y-12*u,r:Math.max(26,18*u)})}
 function petAsleep(s){return s.e<0.02}
 function petNote(p){const n=p.name||({cat:"The cat",dog:"The dog",fox:"The fox"})[p.kind],asleep=scene.sun&&petAsleep(scene.sun);
-  if(asleep)return n+" is fast asleep. Shh.";
+  if(asleep)return n+" is resting quietly.";
   return p.kind==="cat"?n+" blinks slowly at you. That's a cat hello.":p.kind==="dog"?n+" is so happy you're here.":n+" tilts its head, then goes back to watching the trees.";
 }
 // Outdoors: lounging in the near meadow, or at the end of the dock.

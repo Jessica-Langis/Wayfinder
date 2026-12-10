@@ -47,6 +47,6 @@ Preview links: `?season=cabin|spring|lake|fall` (the window's season: winter, sp
 
 ## Notes
 
-- The cabin art is in `scene/src/` (wide and portrait recliner cabin images with the glass cut out, one continuous view per season, and the Christmas stockings and wreath). The `01`–`05` images in `scene/` are the design references. `python scene/build-art.py` packs it into `scene/cabin-art.js`, which the page loads. If that file is missing, the older drawn cabin is used.
+- The cabin art is in `scene/src/` (wide and portrait recliner cabin images with the glass cut out, one continuous view per season, and pixel sprites for pets and holiday decorations). The `01`–`05` images in `scene/` are the design references. `python scene/build-art.py` packs it into `scene/cabin-art.js`, which the page loads. If that file is missing, the older drawn cabin is used.
 - Sunrise and sunset times are approximate for the Wenatchee, WA area, by month.
 - Places are for Chelan County. Check conditions, closures, seasonal access and permits before you go.
