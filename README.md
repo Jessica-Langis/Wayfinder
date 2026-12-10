@@ -2,7 +2,7 @@
 
 *Curiosity looks good on you.*
 
-Wayfinder hands you one small adventure at a time. It might be something familiar and cozy, something creative, or something you've never tried. It only suggests things you can do with the supplies you've ticked as on hand, in the time you have, in daylight if it's outdoors, and in the current season. A pixel-art cabin at the top follows the real clock and the seasons. Its window looks out on the same ridgeline and lake all year: spring blooms and patchy snow, summer's blue water and sage slopes, autumn's golden larches, winter's snow and pines. Dawn, daylight, dusk and night light the sky, the land and the room separately, so any season can be any time of day. It also shows the weather, the moon phase, holidays, your birthday and your pet. Tap it and things happen.
+Wayfinder hands you one small adventure at a time. It might be something familiar and cozy, something creative, or something you've never tried. It only suggests things you can do with the supplies you've ticked as on hand, in the time you have, in daylight if it's outdoors, and in the current season. A pixel-art cabin at the top follows the real clock and the seasons. Its window looks out on the same ridgeline and lake all year: spring blooms and patchy snow, summer's blue water and sage slopes, autumn's golden larches, winter's snow and pines. Dawn, daylight, dusk and night light the sky, the land and the room separately, so any season can be any time of day. The woven rug changes colors with the season and selected holidays. The cabin also shows the weather, the moon phase, your birthday and your pet. Tap it and things happen.
 
 > You don't have to be good at something to enjoy it. You don't have to finish something for it to be worthwhile. And you don't have to know where you're going to start exploring.
 
@@ -34,7 +34,7 @@ The categories are Make, Build, Learn, Wander, Nest, Read, Cook, Dream and Play,
 
 It's a single static file with no build step. Open `index.html` in a browser, or serve the folder with any static host. GitHub Pages works. On a phone you can add it to the home screen. A service worker keeps it working offline and picks up new versions on the next open.
 
-Preview links: `?season=cabin|spring|lake|fall` (the window's season: winter, spring, summer, autumn), `?hour=`, `?weather=`, `?holiday=`, `?date=`, `?pet=`, `?moon=`, `?scene=`, `?pan=0..1` (where a narrow screen looks).
+Preview links: `?season=cabin|spring|lake|fall` (the window's season: winter, spring, summer, autumn), `?hour=`, `?weather=`, `?holiday=`, `?date=`, `?pet=`, `?moon=`, `?scene=`, `?pan=0..1` (horizontal framing when the artwork is cropped).
 
 ## Data
 
@@ -47,6 +47,6 @@ Preview links: `?season=cabin|spring|lake|fall` (the window's season: winter, sp
 
 ## Notes
 
-- The cabin art is in `scene/src/` (one room image with the glass cut out, one view per season, and the Christmas stockings and wreath). The `01`–`05` images in `scene/` are the design references. `python scene/build-art.py` packs it into `scene/cabin-art.js`, which the page loads. If that file is missing, the older drawn cabin is used.
+- The cabin art is in `scene/src/` (wide and portrait recliner cabin images with the glass cut out, one continuous view per season, and the Christmas stockings and wreath). The `01`–`05` images in `scene/` are the design references. `python scene/build-art.py` packs it into `scene/cabin-art.js`, which the page loads. If that file is missing, the older drawn cabin is used.
 - Sunrise and sunset times are approximate for the Wenatchee, WA area, by month.
 - Places are for Chelan County. Check conditions, closures, seasonal access and permits before you go.
