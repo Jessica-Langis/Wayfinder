@@ -424,6 +424,9 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:640px){.toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.card.deal,.card.cheer{animation:none}.card.toss{transition:none}}
+.notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin:0 0 14px;border:1px solid currentColor;border-radius:12px;font-size:14px}
+.notice[hidden]{display:none}
+.notice span{flex:1 1 220px}
 .banner{position:fixed;z-index:60;top:0;left:0;right:0;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#7a2318;color:#fff;font-size:14px}
 .banner[hidden]{display:none}
 .banner .btn{background:#fff;color:#1a1a1a}
@@ -451,6 +454,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 </div>
 
 <div class="wrap">
+  <div class="notice" id="newversion" role="status" hidden><span>A new version of Wayfinder is ready.</span><button class="btn small primary" type="button" id="newversion-go">Reload</button></div>
   <nav class="tabs" aria-label="Sections">
     <a href="#today" data-v="today"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><span>Today</span></a>
     <a href="#explore" data-v="explore"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explore</span></a>
@@ -472,6 +476,8 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
       <div class="fgroup"><span class="mono">Lucky</span><button class="surprise" type="button" id="surprise">Surprise me</button></div>
     </div>
     <a class="rcnudge" id="rc-nudge" href="#log" hidden></a>
+    <div class="notice" id="recovered" role="alert" hidden></div>
+    <div class="notice" id="backupnudge" role="status" hidden></div>
     <p class="sub" id="daynote" hidden></p>
     <article class="card" id="card" aria-live="polite"></article>
     <div class="under" id="under"></div>
@@ -863,6 +869,12 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
         <label class="btn" for="importFile" style="display:inline-flex;align-items:center">Restore from a backup<input type="file" id="importFile" accept="application/json,.json" style="position:absolute;width:1px;height:1px;opacity:0"></label>
       </div>
       <div id="importConfirm"></div>
+      <label class="f" for="backupEvery">Remind me to back up
+        <select id="backupEvery"><option value="7">Every week</option><option value="14">Every two weeks</option><option value="30">Every month</option><option value="0">Never</option></select></label>
+      <p class="sub" id="backupLast"></p>
+      <p class="sub" id="storageStatus"></p>
+      <div><button class="btn small" type="button" id="photoScan">Find unused photos</button></div>
+      <div id="photoScanResult"></div>
       <div id="premigrate"></div>
     </section>
     <section class="panel">
@@ -1256,7 +1268,9 @@ function loadLocal(){
     state=defaults();return;
   }
   keepBeforeUpgrade(saved,raw);
+  const aside=x=>JSON.stringify((x&&x._legacy&&x._legacy.quarantine)||{}).length,had=aside(saved);
   state=adopt(saved);
+  if(aside(state)>had)setBackupMeta({setAside:true});
 }
 // The JSON this copy of the app last read or wrote. If storage holds something else, another tab wrote it.
 let baseRaw=null,unsaved=false;
@@ -1544,7 +1558,9 @@ const photos=(()=>{
     ok:typeof indexedDB!=="undefined",
     async put(id,blob){const d=await open();return new Promise((res,rej)=>{const tx=d.transaction("p","readwrite");tx.objectStore("p").put(blob,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})},
     async url(id){if(urls[id])return urls[id];try{const d=await open();const b=await new Promise((res,rej)=>{const q=d.transaction("p").objectStore("p").get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});if(!b)return null;urls[id]=URL.createObjectURL(b);return urls[id]}catch(e){return null}},
-    async del(id){try{const d=await open();d.transaction("p","readwrite").objectStore("p").delete(id)}catch(e){}}
+    async del(id){try{const d=await open();d.transaction("p","readwrite").objectStore("p").delete(id)}catch(e){}},
+    async blob(id){const d=await open();return new Promise((res,rej)=>{const q=d.transaction("p").objectStore("p").get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})},
+    async keys(){const d=await open();return new Promise((res,rej)=>{const q=d.transaction("p").objectStore("p").getAllKeys();q.onsuccess=()=>res(q.result.map(String));q.onerror=()=>rej(q.error)})}
   };
 })();
 async function shrinkPhoto(file,max=900,quality=0.78){
@@ -2099,7 +2115,7 @@ async function logDone(cur,note,bookId,page,photoIn,keep,feel){
   if(feel){entry.feel=feel;state.ratings[cur.id]=feel}
   if(!await attachPhoto(entry,photoIn))return false; // the form stays as it was
   clearTimeout(draftTimer);logForm=null;if(state.current&&state.current.id===cur.id)delete state.current.draft;
-  state.journal.unshift(entry);save();
+  state.journal.unshift(entry);save();askToPersist();
   const cd=$("card");cd.classList.remove("deal");cd.classList.add("cheer");
   if(entry.first&&entry.topic){state.pending={verdict:true,id:cur.id,t:cur.t,cat:cur.cat,topic:entry.topic,entry:entry.uid};save();setTimeout(()=>{cd.classList.remove("cheer");renderAll();popScene(cur.cat)},reduceMotion?0:450);return true}
   toast(feel==="nope"?"Logged. Wayfinder won't offer that one again.":feel==="again"?"Logged. You'll see that one again soon.":cur.cat==="wander"?"Logged. Fresh air counts.":cur.cat==="make"?"Logged. You made something.":cur.cat==="build"?"Logged. You built something for fun.":"Logged. That afternoon was yours.");
@@ -2141,7 +2157,7 @@ function toggleFree(f){
   const i=state.journal.findIndex(j=>j.free&&j.id===id&&j.date===td);
   if(i>=0){state.journal.splice(i,1);save();renderAll();toast("Took that off today.");return}
   state.journal.unshift({uid:uid("j"),id,t:f.label,cat:f.cat,date:td,note:"",free:true});
-  save();renderAll();setTimeout(()=>popScene(f.cat),0);toast("Logged. It's in the scene too.");
+  askToPersist();save();renderAll();setTimeout(()=>popScene(f.cat),0);toast("Logged. It's in the scene too.");
 }
 $("ftform").addEventListener("submit",e=>{
   e.preventDefault();const t=$("ft-label").value.trim();if(!t)return;
@@ -2710,7 +2726,7 @@ function applySeasonTheme(){const k=seasonKind(),root=document.documentElement;i
 function renderAll(){
   registerCustomCats();applyCompact();
   const parts=[renderHeader,renderFilters,renderCard,renderUnder,renderFreeTime,renderExplore,renderStudioMode,renderSparks,renderVault,renderSettings,renderReading,renderFinder,renderChallenge,renderLog,renderRecapNudge,
-    renderShelf,renderAlmost,renderCustom,renderHidden,renderPrefs,renderStatic,renderYours,renderCustomCats,renderPetPanel,renderBirthday,renderWxPanel,renderVision,renderVbLink,renderPremigrate];
+    renderShelf,renderAlmost,renderCustom,renderHidden,renderPrefs,renderStatic,renderYours,renderCustomCats,renderPetPanel,renderBirthday,renderWxPanel,renderVision,renderVbLink,renderPremigrate,renderBackup];
   // One broken section must never take the rest of the page down with it.
   for(const f of parts){try{f()}catch(e){console.error("Wayfinder: "+f.name+" failed",e)}}
 }
@@ -2751,17 +2767,108 @@ $("otherform").addEventListener("submit",async e=>{
   e.preventDefault();const t=$("o-title").value.trim();if(!t)return;
   const entry={uid:uid("j"),id:uid("other"),t:t.slice(0,80),cat:$("o-cat").value,date:today(),note:$("o-note").value.trim().slice(0,140),kept:$("o-keep").checked};
   if(!await attachPhoto(entry,$("o-photo")))return;
-  state.journal.unshift(entry);const ok=save();if(ok){e.target.reset();$("otherform").hidden=true}renderAll();toast("Logged.");
+  state.journal.unshift(entry);askToPersist();const ok=save();if(ok){e.target.reset();$("otherform").hidden=true}renderAll();toast("Logged.");
 });
-// backup
-$("savewarn-export").addEventListener("click",()=>exportBackup());
-$("exportBtn").addEventListener("click",()=>exportBackup());
+// ================= backup, restore and storage care =================
+const BACKUP_META="wayfinder.backup"; // reminder settings for this device; never part of the data itself
+function backupMeta(){let m=null;try{m=JSON.parse(localStorage.getItem(BACKUP_META))}catch(e){}return Object.assign({every:14,since:0,last:0,snooze:0,seenBad:[],setAside:false},isObj(m)?m:{})}
+function setBackupMeta(patch){try{localStorage.setItem(BACKUP_META,JSON.stringify(Object.assign(backupMeta(),patch)))}catch(e){}}
+const blobDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+function downloadText(filename,data){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+// Everything in one file: the data, plus every photo a journal entry points to.
 async function exportBackup(){
   if(!dataReady){toast("Still loading your data. Try again in a moment.");return}
-  const data=JSON.stringify({app:"wayfinder",exported:new Date().toISOString(),state},null,1);
+  const snapshot=JSON.parse(JSON.stringify(state)),pics={};let missing=0;
+  for(const id of new Set(snapshot.journal.map(j=>j.photo).filter(Boolean))){
+    try{const b=await photos.blob(id);if(b)pics[id]=await blobDataURL(b);else missing++}catch(e){missing++}
+  }
+  const data=JSON.stringify({app:"wayfinder",exported:new Date().toISOString(),state:snapshot,photos:pics},null,1);
   const filename="wayfinder-backup-"+today()+".json";
-  if(downloadsCap){try{await downloadsCap.save({filename,data});toast("Backup saved. Keep the file somewhere safe.");return}catch(e){toast(e&&e.code==="declined"?"Backup not saved.":e&&e.code==="rate_limited"?"One moment, then try again.":"Couldn't save a file here. Try on a computer.");return}}
-  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){toast("Couldn't save the file here.")}
+  try{
+    if(downloadsCap)await downloadsCap.save({filename,data});else downloadText(filename,data);
+  }catch(e){toast(e&&e.code==="declined"?"Backup not saved.":e&&e.code==="rate_limited"?"One moment, then try again.":"Couldn't save the file here. Try on a computer.");return}
+  setBackupMeta({last:Date.now()});renderBackup();askToPersist();
+  toast(missing?"Backup saved, but "+missing+" photo"+(missing>1?"s are":" is")+" no longer on this device.":"Backup saved. Keep the file somewhere safe.");
+}
+let persistAsked=false;
+function askToPersist(){
+  const st=navigator.storage;if(persistAsked||!st||!st.persist)return;persistAsked=true;
+  Promise.resolve(st.persisted?st.persisted():false).then(p=>p||st.persist()).then(()=>renderBackup()).catch(()=>{});
+}
+function renderBackup(){
+  const meta=backupMeta();if(!meta.since&&state.journal.length){setBackupMeta({since:Date.now()});meta.since=Date.now()}
+  $("backupEvery").value=String(meta.every);
+  $("backupLast").textContent=meta.last?"Last backup from this device: "+new Date(meta.last).toLocaleDateString()+".":"No backup saved from this device yet.";
+  const due=meta.every>0&&state.journal.length>0&&Date.now()-(meta.last||meta.since)>=meta.every*864e5&&Date.now()>=meta.snooze;
+  const nudge=$("backupnudge");nudge.hidden=!due;
+  nudge.replaceChildren(...(due?[el("span",null,meta.last?"It's been a while since your last backup.":"Your afternoons are only saved in this browser so far."),
+    el("button",{class:"btn small primary",type:"button",onclick:()=>exportBackup()},"Save a backup"),
+    el("button",{class:"btn small",type:"button",onclick:()=>{setBackupMeta({snooze:Date.now()+2*864e5});renderBackup()}},"Later")]:[]));
+  const st=navigator.storage;
+  if(st&&st.persisted)st.persisted().then(p=>{$("storageStatus").textContent=p?"This browser has agreed to keep Wayfinder's data.":"This browser may clear Wayfinder's data if space runs low or the site goes unused. Keep a backup, and add it to your home screen."}).catch(()=>{});
+  else $("storageStatus").textContent="This browser may clear site data on its own. Keep a backup.";
+  renderRecovered();
+}
+const badKeys=()=>{try{return Object.keys(localStorage).filter(k=>k===BAD_KEY||k.startsWith(BAD_KEY+"."))}catch(e){return []}};
+// Tell the person when something couldn't be read, so a fresh-looking app isn't a mystery.
+function renderRecovered(){
+  const meta=backupMeta(),box=$("recovered"),fresh=badKeys().filter(k=>!meta.seenBad.includes(k)),kids=[];
+  if(fresh.length)kids.push(el("span",null,"Some saved data on this device couldn't be read. It has been set aside, unchanged."),
+    el("button",{class:"btn small primary",type:"button",onclick:()=>fresh.forEach(k=>downloadText("wayfinder-"+k.replace(/^trailhead\.v1\./,"")+"-"+today()+".txt",localStorage.getItem(k)))},"Download"));
+  else if(meta.setAside)kids.push(el("span",null,"A few saved items couldn't be read as written. They're kept, unchanged, inside your data and every backup."),
+    el("button",{class:"btn small primary",type:"button",onclick:()=>exportBackup()},"Save a backup"));
+  if(kids.length)kids.push(el("button",{class:"btn small",type:"button",onclick:()=>{setBackupMeta({seenBad:badKeys(),setAside:false});renderRecovered()}},"OK"));
+  box.hidden=!kids.length;box.replaceChildren(...kids);
+}
+$("backupEvery").addEventListener("change",e=>{setBackupMeta({every:+e.target.value,snooze:0});renderBackup()});
+$("savewarn-export").addEventListener("click",()=>exportBackup());
+$("exportBtn").addEventListener("click",()=>exportBackup());
+// A photo is in use if any entry, or any safety copy kept on this device, mentions it. Vision pictures (vb:) are a cache of Drive.
+async function unusedPhotos(){
+  let text=JSON.stringify(state);
+  for(const k of Object.keys(localStorage))if(k.startsWith(LS))text+=localStorage.getItem(k);
+  const list=[];let bytes=0;
+  for(const id of await photos.keys()){
+    if(id.startsWith("vb:")||text.includes(id))continue;
+    const b=await photos.blob(id);list.push(id);bytes+=b?b.size:0;
+  }
+  return {list,bytes};
+}
+$("photoScan").addEventListener("click",async()=>{
+  const box=$("photoScanResult");
+  try{
+    const {list,bytes}=await unusedPhotos();
+    if(!list.length){box.replaceChildren(el("p",{class:"sub"},"Every photo belongs to an entry or a safety copy."));return}
+    box.replaceChildren(el("div",{class:"row-card"},el("span",null,list.length+" photo"+(list.length>1?"s aren't":" isn't")+" attached to any entry or safety copy ("+Math.max(1,Math.round(bytes/1024))+" KB). Delete for good?"),
+      el("div",{style:"display:flex;gap:6px"},el("button",{class:"btn small primary",type:"button",onclick:async()=>{
+          const again=await unusedPhotos();for(const id of again.list)if(list.includes(id))await photos.del(id);
+          box.replaceChildren(el("p",{class:"sub"},"Deleted."))}},"Delete"),
+        el("button",{class:"btn small",type:"button",onclick:()=>box.replaceChildren()},"Keep"))));
+  }catch(e){box.replaceChildren(el("p",{class:"sub"},"Couldn't check photos on this device. Nothing was deleted."))}
+});
+// Puts a backup's photos on this device without replacing any that are already here.
+async function restorePhotos(pics){
+  if(!isObj(pics))return;
+  const have=new Set(await photos.keys());
+  for(const [id,url] of Object.entries(pics))
+    if(!have.has(id)&&typeof url==="string"&&url.startsWith("data:image/"))await photos.put(id,await (await fetch(url)).blob());
+}
+async function applyRestore(s,pics){
+  const box=$("importConfirm"),fail=why=>box.replaceChildren(el("p",{class:"sub",style:"color:var(--bad)"},why+" Nothing was changed."));
+  // 1. keep what is here, under a new name every time
+  let key=LS+".before-restore."+Date.now();
+  try{while(localStorage.getItem(key)!=null)key+="x";
+    localStorage.setItem(key,JSON.stringify({app:"wayfinder",exported:new Date().toISOString(),note:"What was on this device just before a restore.",state}))}
+  catch(e){fail("There isn't room to keep a copy of what's here.");return}
+  // 2. photos first, so restored entries never point at nothing
+  try{await restorePhotos(pics)}catch(e){fail("The photos in that file couldn't be saved.");return}
+  // 3. swap the data, and swap back if it doesn't reach storage
+  const before=state;
+  try{baseRaw=localStorage.getItem(LS)}catch(e){}
+  state=adopt(JSON.parse(JSON.stringify(s)));registerCustomCats();state.curiosities.forEach(c=>{TOPIC_NAMES["curio:"+c.id]=c.text});
+  if(!state.current||!findIdea(state.current.id))draw();
+  if(!save()){state=before;registerCustomCats();renderAll();setUnsaved(false);fail("The backup didn't fit on this device.");return}
+  logForm=null;box.replaceChildren();renderAll();topo();toast("Backup restored.");
 }
 $("importFile").addEventListener("change",async e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -2770,34 +2877,40 @@ $("importFile").addEventListener("change",async e=>{
   // A Wayfinder backup from any version: {app:"wayfinder",state:{...}}; the very first version could also save the bare state.
   const s=isObj(parsed)&&parsed.app==="wayfinder"&&isObj(parsed.state)?parsed.state:isObj(parsed)&&Array.isArray(parsed.journal)&&Array.isArray(parsed.shelf)?parsed:null;
   if(!s){box.replaceChildren(el("p",{class:"sub",style:"color:var(--bad)"},"That file doesn't look like a Wayfinder backup. Nothing was changed."));return}
-  const n=Array.isArray(s.journal)?s.journal.length:0,nb=Array.isArray(s.books)?s.books.length:0;
-  box.replaceChildren(el("div",{class:"row-card"},el("span",null,"Replace what's here with the backup from "+(parsed.exported?new Date(parsed.exported).toLocaleDateString():"that file")+" ("+n+" logged afternoons, "+nb+" books)? What's here now is kept on this device in case you change your mind."),
-    el("div",{style:"display:flex;gap:6px"},el("button",{class:"btn small primary",type:"button",onclick:()=>{
-        try{localStorage.setItem(LS+".before-restore",JSON.stringify({app:"wayfinder",exported:new Date().toISOString(),note:"What was on this device just before a restore.",state}))}catch(err){}
-        try{baseRaw=localStorage.getItem(LS)}catch(err){}
-        state=adopt(JSON.parse(JSON.stringify(s)));registerCustomCats();state.curiosities.forEach(c=>{TOPIC_NAMES["curio:"+c.id]=c.text});
-        if(!state.current||!findIdea(state.current.id))draw();save();box.replaceChildren();renderAll();topo();toast("Backup restored.")}},"Replace"),
+  const n=Array.isArray(s.journal)?s.journal.length:0,nb=Array.isArray(s.books)?s.books.length:0,np=isObj(parsed.photos)?Object.keys(parsed.photos).length:0;
+  box.replaceChildren(el("div",{class:"row-card"},el("span",null,"Replace what's here with the backup from "+(parsed.exported?new Date(parsed.exported).toLocaleDateString():"that file")+" ("+n+" logged afternoons, "+nb+" books, "+np+" photos)? What's here now is kept on this device in case you change your mind."),
+    el("div",{style:"display:flex;gap:6px"},el("button",{class:"btn small primary",type:"button",onclick:e=>{e.currentTarget.disabled=true;applyRestore(s,parsed.photos)}},"Replace"),
       el("button",{class:"btn small",type:"button",onclick:()=>box.replaceChildren()},"Cancel"))));
 });
-// The copy kept from before the upgrade (and before the last restore), as downloadable backup files.
+// Safety copies: from before an upgrade, before each restore, and data that couldn't be read. Only you delete them.
 function renderPremigrate(){
   const box=$("premigrate");if(!box)return;const kids=[];
   const offer=(key,label)=>{let v=null;try{v=localStorage.getItem(key)}catch(e){}if(!v)return;
-    kids.push(el("div",{class:"row-card"},el("span",{class:"unl"},label),el("button",{class:"btn small",type:"button",onclick:()=>{
-      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([v],{type:"application/json"}));a.download=key.replace(/^trailhead\.v1\./,"wayfinder-")+"-"+today()+".json";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}},"Download")))};
-  for(let v=SCHEMA;v>=2;v--){
-    offer(LS+".before-v"+v,"Backup from before data version "+v+".");
-  }
-  offer(LS+".before-restore","What was here before your last restore is kept too.");
-  offer(BAD_KEY,"Some saved data on this device couldn't be read. It's set aside here, untouched.");
+    kids.push(el("div",{class:"row-card"},el("span",{class:"unl"},label),el("div",{style:"display:flex;gap:6px"},
+      el("button",{class:"btn small",type:"button",onclick:()=>downloadText(key.replace(/^trailhead\.v1\./,"wayfinder-")+"-"+today()+".json",v)},"Download"),
+      el("button",{class:"btn small",type:"button",onclick:()=>{if(window.confirm("Delete this safety copy for good?")){localStorage.removeItem(key);renderPremigrate()}}},"Delete"))))};
+  for(let v=SCHEMA;v>=2;v--)offer(LS+".before-v"+v,"Backup from before data version "+v+".");
+  let keys=[];try{keys=Object.keys(localStorage)}catch(e){}
+  keys.filter(k=>k===LS+".before-restore"||k.startsWith(LS+".before-restore.")).sort().reverse().forEach(k=>{
+    const when=+(k.split(".").pop().replace(/x/g,""))||0;offer(k,"What was here before a restore"+(when?" on "+new Date(when).toLocaleString():"")+".")});
+  badKeys().forEach(k=>offer(k,"Saved data that couldn't be read, set aside untouched."));
   if(preBackup==="failed")kids.push(el("p",{class:"sub",style:"color:var(--bad)"},"This device didn't have room to keep a copy from before the upgrade. Your data was upgraded without losing anything, but saving a backup now is a good idea."));
   box.replaceChildren(...kids);
 }
 
 // ================= living landscape (from the deployed version) =================
-// Approximate Wenatchee-area sunrise/sunset by month, local clock time (DST included).
-const SUNTAB=[[7.6,16.6],[7.1,17.3],[6.7,18.6],[6.4,19.7],[5.6,20.3],[5.2,20.8],[5.4,20.7],[6.0,20.1],[6.7,19.1],[7.4,18.1],[6.9,16.6],[7.5,16.2]];
-function sunTimes(d){const m=d.getMonth(),n=(m+1)%12,f=(d.getDate()-1)/31;const a=SUNTAB[m],b=SUNTAB[n];return {rise:a[0]+(b[0]-a[0])*f,set:a[1]+(b[1]-a[1])*f,maxE:0.42+0.55*(1-Math.abs(m-5.5)/6)}}
+// Sunrise and sunset for the Wenatchee, WA area, worked out from the date (NOAA's solar equations).
+// Returned as local clock hours. maxE is how high the drawn sun climbs, not an astronomical figure.
+const SUN_LAT=47.42,SUN_LON=-120.31;
+function sunTimes(d){
+  const R=Math.PI/180,sin=x=>Math.sin(x*R),y=d.getFullYear(),m=d.getMonth(),day=d.getDate();
+  const n=Math.round(Date.UTC(y,m,day,12)/864e5+2440587.5-2451545)-SUN_LON/360;
+  const M=(357.5291+0.98560028*n)%360,C=1.9148*sin(M)+0.02*sin(2*M)+0.0003*sin(3*M),L=(M+C+282.9372)%360;
+  const noon=2451545+n+0.0053*sin(M)-0.0069*sin(2*L),dec=Math.asin(sin(L)*sin(23.4397))/R;
+  const w=Math.acos((sin(-0.833)-sin(SUN_LAT)*sin(dec))/(Math.cos(SUN_LAT*R)*Math.cos(dec*R)))/R;
+  const midnight=new Date(y,m,day),clock=j=>{const t=new Date((j-2440587.5)*864e5);return (t.getDate()===day?t.getHours():t>midnight?24+t.getHours():t.getHours()-24)+t.getMinutes()/60+t.getSeconds()/3600};
+  return {rise:clock(noon-w/360),set:clock(noon+w/360),maxE:0.42+0.55*(1-Math.abs(m-5.5)/6)};
+}
 function fmtClock(h){let hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){hh++;mm=0}const ap=hh>=12?"PM":"AM";const h12=((hh+11)%12)+1;return h12+":"+String(mm).padStart(2,"0")+" "+ap}
 function sunState(d){
   const st=sunTimes(d),h=d.getHours()+d.getMinutes()/60;
@@ -5336,9 +5449,14 @@ window.addEventListener("resize",resizeScene);
 matchMedia("(max-width:640px)").addEventListener("change",applyCompact);
 if(typeof ResizeObserver==="function")new ResizeObserver(resizeScene).observe($("scene"));
 // For troubleshooting only: ?debug=1 exposes read-only helpers in the console. Nothing changes without it.
-if(/[?&]debug=1(&|$)/.test(location.search))window.wayfinderDebug={state:()=>JSON.parse(JSON.stringify(state)),eligible:o=>eligible(o).map(i=>i.id),moodsOf:id=>moodsOf(findIdea(id)),catInfo,migrateCopy:s=>adopt(JSON.parse(JSON.stringify(s)))};
-// Offline support and "Add to Home Screen". The page is always fetched fresh when online, so installed copies update on the next open.
-if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
+if(/[?&]debug=1(&|$)/.test(location.search))window.wayfinderDebug={sunTimes:day=>sunTimes(new Date(day+"T12:00")),state:()=>JSON.parse(JSON.stringify(state)),eligible:o=>eligible(o).map(i=>i.id),moodsOf:id=>moodsOf(findIdea(id)),catInfo,migrateCopy:s=>adopt(JSON.parse(JSON.stringify(s)))};
+// Offline support and "Add to Home Screen". A new version downloads in the background; you choose when to switch.
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
+  const sw=navigator.serviceWorker,had=!!sw.controller;
+  sw.register("sw.js",{updateViaCache:"none"}).then(reg=>document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})})).catch(()=>{});
+  sw.addEventListener("controllerchange",()=>{if(had)$("newversion").hidden=false});
+  $("newversion-go").addEventListener("click",()=>{save();location.reload()});
+}
 
 (async()=>{
   if(!window.claude||!window.claude.use){dataReady=true;setSync("Saved in this browser. Use Basecamp → Backup to keep a copy.");return}

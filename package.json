@@ -3,7 +3,7 @@
   "private": true,
   "description": "Development-only tooling. The app itself has no build step and no dependencies.",
   "scripts": {
-    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test": "node --test --test-concurrency=1 --test-timeout=120000 --test-force-exit tests/*.test.js",
     "stamp": "node tools/stamp.js"
   },
   "devDependencies": {
