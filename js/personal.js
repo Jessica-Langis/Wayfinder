@@ -68,9 +68,6 @@ function paintCatSign(g,x,y,u,cat,D,t){
   g.save();g.translate(-6*u,-34*u);g.scale(u/2,u/2);g.strokeStyle="#FFFFFF";g.lineWidth=2;g.lineCap="round";g.lineJoin="round";for(const p of iconPaths(cat))g.stroke(p);g.restore();
   g.restore();
 }
-const SIGN_SPOTS={spring:[0.17,0.655,0.905],fall:[0.17,0.63,0.905],lake:[0.215,0.07,0.31],plain:[0.3,0.6,0.85]};
-function customDraw(kind,c,m){const i=m.show.filter(x=>CATS[x]&&CATS[x].custom).indexOf(c);const spots=SIGN_SPOTS[kind]||SIGN_SPOTS.plain;
-  return function(g,t,k,glow,D,L,W,H,mm,dk){const x=W*spots[i%spots.length],y=kind==="lake"?(dk?dk.dy-5*k:H*0.82):groundAt(x,L);paintCatSign(g,x,y,k*0.75,c,typeof D==="function"?D:null,t)}}
 const CUSTOM_CABIN={solid(g,t,c,z,m){const cust=m.show.filter(x=>CATS[x]&&CATS[x].custom);cust.forEach((cat,i)=>{const x=c.wx+c.ww*(0.3+0.1*i),y=c.wy+c.wh;paintCatSign(g,x,y,c.k*0.7*z,cat,null,t)})}};
 function renderCustomCats(){
   const list=$("cc-list");if(!list)return;const cs=(state.customCats||[]).filter(c=>!c.hidden);
@@ -134,7 +131,7 @@ document.addEventListener("visibilitychange",()=>{
 });
 setInterval(()=>{updateSun();wxRefresh();if(reduceMotion)paintScene(0)},60000);
 {const hero=$("hero");let dn=null;
-  hero.addEventListener("pointerdown",e=>{const c=scene.cab;if(!c||!c.range||scene.kind!=="cabin"||!CX.ready)return;if(e.clientY<$("scene").getBoundingClientRect().top)return;dn={x:e.clientX,x0:c.x0,id:e.pointerId,moved:false}});
+  hero.addEventListener("pointerdown",e=>{const c=scene.cab;if(!c||!c.range||!CX.ready)return;if(e.clientY<$("scene").getBoundingClientRect().top)return;dn={x:e.clientX,x0:c.x0,id:e.pointerId,moved:false}});
   hero.addEventListener("pointermove",e=>{if(!dn||e.pointerId!==dn.id)return;const dx=e.clientX-dn.x;if(!dn.moved&&Math.abs(dx)<8)return;dn.moved=true;
     const c=scene.cab;if(!c)return;c.x0=Math.max(0,Math.min(c.range,dn.x0-dx/c.S));scene.pan=c.x0/c.range;if(reduceMotion)paintScene(0)});
   const end=()=>{if(dn&&dn.moved)scene.dragged=performance.now();dn=null};hero.addEventListener("pointerup",end);hero.addEventListener("pointercancel",end)}

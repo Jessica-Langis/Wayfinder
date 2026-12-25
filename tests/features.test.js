@@ -71,3 +71,25 @@ test("the cabin draws under every season, hour, weather, holiday and pet", async
     await ctx.close();
   }
 });
+
+test("tapping the cabin still answers, and the phone view still drags", async () => {
+  const { page, ctx, errors } = await h.open({ query: "?debug=1&pet=cat&hour=13" });
+  const tapped = await page.evaluate(() => {
+    const at = (x, y) => { const r = document.getElementById("scene").getBoundingClientRect(); sceneTap({ clientX: r.left + x, clientY: r.top + y }); };
+    return ["fire", "pet"].map(id => { const t = scene.hot.find(t => t.id === id); if (t) at(t.x, t.y); return !!t && id in scene.fx; })
+      .concat((at(scene.cab.gx + scene.cab.gw / 2, scene.cab.gy + scene.cab.gh / 3), scene.bursts.some(b => b.kind === "birds" || b.kind === "pulse")));
+  });
+  assert.deepStrictEqual(tapped, [true, true, true]);
+  clean(errors);
+  await ctx.close();
+  const phone = await h.open({ viewport: { width: 390, height: 800 } });
+  await phone.page.waitForTimeout(300);
+  const range = await phone.page.evaluate(() => scene.cab.range);
+  if (range) {
+    const before = await phone.page.evaluate(() => scene.cab.x0);
+    await phone.page.mouse.move(300, 250); await phone.page.mouse.down(); await phone.page.mouse.move(80, 252, { steps: 6 }); await phone.page.mouse.up();
+    assert.notEqual(await phone.page.evaluate(() => scene.cab.x0), before);
+  }
+  clean(phone.errors);
+  await phone.ctx.close();
+});
