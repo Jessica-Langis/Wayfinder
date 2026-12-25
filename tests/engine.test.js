@@ -4,14 +4,21 @@ const h = require("./helpers");
 test.before(h.start); test.after(h.stop);
 
 const clean = errors => assert.deepStrictEqual(errors.filter(e => !/Service Worker|ERR_/.test(e)), []);
+// waitForFunction polls on animation frames, which the mocked clock holds still; poll from here instead.
+async function until(page, fn) {
+  for (let n = 0; n < 60; n++) { if (await page.evaluate(fn)) return; await h.settle(page, 200); }
+  assert.fail("never happened: " + fn);
+}
 const card = (id, over) => Object.assign({ id, custom: true, t: "Card " + id, cat: "make", mins: 30, where: "home", needs: [], steps: ["one", "two"] }, over);
 const entry = (n, over) => Object.assign({ uid: "u" + n, id: "x" + n, t: "Entry " + n, cat: "make", date: "2026-10-10", note: "" }, over);
 // Many draws with a fixed random sequence, without saving: what comes up, by card and category.
 const sample = (page, n = 600) => page.evaluate(n => {
   let seed = 12345; const real = Math.random; Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const cards = {}, cats = {}, before = state.current;
+  // The card dealt at load is random, so start the sample from a clean history.
+  const cards = {}, cats = {}, before = state.current, history = state.todayHistory;
+  state.current = null; state.todayHistory = [];
   for (let k = 0; k < n; k++) { draw(); const i = state.current && findIdea(state.current.id); if (i) { cards[i.id] = (cards[i.id] || 0) + 1; cats[i.cat] = (cats[i.cat] || 0) + 1; } }
-  Math.random = real; state.current = before;
+  Math.random = real; state.current = before; state.todayHistory = history;
   return { cards, cats, n };
 }, n);
 const eligibleCards = page => page.evaluate(() => eligible().map(i => ({ id: i.id, cat: i.cat, mins: i.mins, where: i.where, needs: i.needs, evening: !!i.evening })));
@@ -46,7 +53,7 @@ test("learning: enjoyed categories come up more, disliked less, nothing disappea
     .concat(Array.from({ length: 4 }, (_, n) => entry(20 + n, { cat: "nest", feel: "nope", date: "2026-09-01" })));
   const { page, ctx } = await h.open({ seed: { v: 5, journal } });
   const after = await sample(page), share = (r, c) => (r.cats[c] || 0) / r.n;
-  assert.ok(share(after, "learn") > share(before, "learn") + 0.05, JSON.stringify([before.cats, after.cats]));
+  assert.ok(share(after, "learn") > share(before, "learn") * 1.3, JSON.stringify([before.cats, after.cats]));
   assert.ok(share(after, "nest") < share(before, "nest"));
   assert.ok(Object.keys(after.cats).length >= 6, "variety kept");
   assert.ok(Math.max(...Object.values(after.cats)) / after.n <= 0.52, "no category takes over");
@@ -165,7 +172,7 @@ test("a progress photo stays with the activity, into the log and the backup", as
   const { page, ctx, errors } = await h.open({ seed: { v: 5, custom: [card("a")], current: { id: "a", date: "2026-10-14", started: null } } });
   await btn(page, "#card", "I'm doing this").click();
   await page.setInputFiles("#progressphoto", { name: "p.png", mimeType: "image/png", buffer: png });
-  await page.waitForFunction(() => state.current.photo);
+  await until(page, () => !!state.current.photo);
   await btn(page, "#card", "Finish another day").click(); await h.settle(page);
   const photo = (await stored(page)).unfinished[0].photo;
   assert.ok(photo);
@@ -239,12 +246,12 @@ test("forecast: shows a window worded as a forecast, goes quiet when stale, offl
     return r.abort();
   });
   const { page, ctx, errors } = await h.open({ context, query: "", storage: WX });
-  await page.waitForFunction(() => dryWindow());
+  await until(page, () => !!dryWindow());
   assert.match(await page.textContent("#wxwindow"), /Looks dry and mild .*5:00 PM.*read /);
   await h.tab(page, "basecamp");
   await page.evaluate(() => { for (const d of document.querySelectorAll("#v-basecamp details")) d.open = true; });
   await page.fill("#wx-town", "Spokane"); await page.press("#wx-town", "Enter");
-  await page.waitForFunction(() => /Spokane/.test(document.getElementById("wx-status").textContent));
+  await until(page, () => /Spokane/.test(document.getElementById("wx-status").textContent));
   online = false;
   await page.clock.setSystemTime(new Date("2026-10-14T23:00:00-07:00"));
   await page.reload(); await h.settle(page);
