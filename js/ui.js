@@ -1,13 +1,28 @@
 "use strict";
 // ================= routing =================
 const VIEWS=["today","explore","studio","reading","vision","log","basecamp"];
+// Studio, Reading and Vision share the "Make & Read" tab. Their old links still work.
+const MAKE=[["studio","Studio"],["reading","Reading"],["vision","Vision"]];
 function route(){
-  let v=(location.hash||"").slice(1);if(v==="journal")v="log";if(v==="supplies")v="basecamp";if(!VIEWS.includes(v))v="today";
+  let v=(location.hash||"").slice(1);if(v==="journal")v="log";if(v==="supplies"||v==="settings")v="basecamp";
+  if(v==="make")v=MAKE.some(m=>m[0]===state.ui.make)?state.ui.make:"studio";
+  if(!VIEWS.includes(v))v="today";
+  const inMake=MAKE.some(m=>m[0]===v);
+  if(inMake&&state.ui.make!==v){state.ui.make=v;save()}
+  document.documentElement.setAttribute("data-view",v);
+  $("makenav").hidden=!inMake;if(inMake)seg("makenav",MAKE,v,go);
   VIEWS.forEach(x=>{$("v-"+x).hidden=x!==v});
   if(v==="log"&&state.ui.log==="cards"&&recapDirty)renderRecap(true);
   if(v==="vision"&&typeof vbFreshen==="function")vbFreshen();
   if(v==="today")rememberVisibleToday();
-  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  const tab=inMake?"make":v;
+  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(v==="basecamp")$("gear").setAttribute("aria-current","page");else $("gear").removeAttribute("aria-current");
+  if(v==="basecamp")renderJump();
+}
+function renderJump(){
+  const panels=[...document.querySelectorAll("#v-basecamp > section.panel")].filter(p=>!p.hidden&&p.querySelector("h2"));
+  $("jump").replaceChildren(...panels.map(p=>el("button",{class:"btn small",type:"button",onclick:()=>p.scrollIntoView({block:"start",behavior:reduceMotion?"auto":"smooth"})},p.querySelector("h2").textContent)));
 }
 function go(v){if(location.hash==="#"+v)route();else location.hash=v;window.scrollTo({top:0})}
 window.addEventListener("hashchange",route);
@@ -27,7 +42,19 @@ const GLYPHS={
 function glyph(cat){const sp=document.createElement("span");sp.style.display="inline-flex";sp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(GLYPHS[cat]||GLYPHS.dream)+'</svg>';return sp}
 const reduceMotion=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function dealCard(){const cd=$("card");if(reduceMotion)return;cd.classList.remove("deal");void cd.offsetWidth;cd.classList.add("deal")}
-let toastT;function toast(t){const e=$("toast");e.textContent=unsaved?"Not saved. See the warning at the top.":t;e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("show"),2600)}
+let toastT;
+function toast(t,undo){
+  const e=$("toast"),hide=()=>e.classList.remove("show","has-undo");
+  e.replaceChildren(unsaved?"Not saved. See the warning at the top.":t);
+  if(undo)e.append(el("button",{type:"button",class:"undo",onclick:()=>{hide();undo()}},"Undo"));
+  e.classList.add("show");e.classList.toggle("has-undo",!!undo);clearTimeout(toastT);toastT=setTimeout(hide,undo?8000:2600);
+}
+// Take one record out of a saved list, and offer to put it back where it was.
+function removeItem(key,item,label,after){
+  const at=state[key].indexOf(item);if(at<0)return;
+  state[key].splice(at,1);save();after();
+  toast(label,()=>{if(!state[key].some(x=>x===item||sameData(x,item)))state[key].splice(Math.min(at,state[key].length),0,item);save();after();toast("Back again.")});
+}
 function seg(id,opts,cur,onPick){$(id).replaceChildren(...opts.map(([v,l])=>el("button",{type:"button","aria-pressed":String(cur===v),onclick:()=>onPick(v)},l)))}
 
 // ================= photos (kept on this device) =================

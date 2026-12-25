@@ -72,7 +72,7 @@ const CUSTOM_CABIN={solid(g,t,c,z,m){const cust=m.show.filter(x=>CATS[x]&&CATS[x
 function renderCustomCats(){
   const list=$("cc-list");if(!list)return;const cs=(state.customCats||[]).filter(c=>!c.hidden);
   list.replaceChildren(...(cs.length?cs.map(c=>{const ch=el("span",{class:"chip",style:"--cat:"+c.color},glyph(c.id),c.label);
-    return el("div",{class:"row-card"},ch,el("button",{class:"btn small",type:"button",onclick:()=>{c.hidden=true;registerCustomCats();save();renderAll()}},"Remove"))}):[el("p",{class:"sub"},"None yet.")]));
+    return el("div",{class:"row-card"},ch,el("button",{class:"btn small",type:"button",onclick:()=>{c.hidden=true;registerCustomCats();save();renderAll();toast(c.label+" removed.",()=>{delete c.hidden;registerCustomCats();save();renderAll()})}},"Remove"))}):[el("p",{class:"sub"},"None yet.")]));
   const cr=$("cc-colors");if(!cr.childElementCount)CC_COLORS.forEach((h,i)=>cr.append(el("button",{type:"button",class:"ccsw","aria-pressed":String(i===0),"aria-label":"Color "+(i+1),style:"background:"+h,"data-v":h,onclick:e=>{[...cr.children].forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)))}})));
   const ir=$("cc-icons");if(!ir.childElementCount)Object.keys(CC_ICONS).forEach((n,i)=>{const b=el("button",{type:"button",class:"ccic","aria-pressed":String(i===0),"aria-label":n,"data-v":n,onclick:e=>{[...ir.children].forEach(x=>x.setAttribute("aria-pressed",String(x===e.currentTarget)))}});
     b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+CC_ICONS[n]+'</svg>';ir.append(b)});
@@ -92,8 +92,8 @@ function toneGreeting(h){const set=TONES[state.tone]||TONES.cozy;return h<12?set
 function compactOn(){const m=state.compact||"auto";if(m==="on")return true;if(m==="off")return false;
   try{return matchMedia("(max-width:640px), (display-mode: standalone)").matches||navigator.standalone===true||/[?&]compact=1/.test(location.search)}catch(e){return false}}
 function applyCompact(){const on=compactOn(),was=document.documentElement.classList.contains("compact");document.documentElement.classList.toggle("compact",on);
-  const fs=$("fsum");if(fs){const t=(TIMES.find(x=>x[0]===state.time)||[0,""])[1],w=(WHERES.find(x=>x[0]===state.where)||[0,""])[1],md=state.mood!=="any"?(MOODS.find(x=>x[0]===state.mood)||[0,""])[1]:"",e=(ENERGY.find(x=>x[0]===energyNow())||[0,""])[1];
-    $("fsum-t").textContent=[t,w,md,e?e+" energy":""].filter(Boolean).join(" · ")}
+  if($("fsum")){const w=state.where!=="any"?(WHERES.find(x=>x[0]===state.where)||[0,""])[1]:"",md=state.mood!=="any"?(MOODS.find(x=>x[0]===state.mood)||[0,""])[1]:"",e=(ENERGY.find(x=>x[0]===energyNow())||[0,""])[1];
+    $("fsum-t").textContent=[w,md,e?e+" energy":""].filter(Boolean).join(" · ")||"Where, mood, energy"}
   if(on!==was&&scene.ctx)setTimeout(topo,50)}
 function renderYours(){
   const tb=$("tone-seg");if(!tb)return;
@@ -152,9 +152,11 @@ setInterval(()=>{updateSun();wxRefresh();if(reduceMotion)paintScene(0)},60000);
   hero.addEventListener("pointermove",e=>{if(!dn||e.pointerId!==dn.id)return;const dx=e.clientX-dn.x;if(!dn.moved&&Math.abs(dx)<8)return;dn.moved=true;
     const c=scene.cab;if(!c)return;c.x0=Math.max(0,Math.min(c.range,dn.x0-dx/c.S));scene.pan=c.x0/c.range;if(reduceMotion)paintScene(0);else wake()});
   const end=()=>{if(dn&&dn.moved)scene.dragged=performance.now();dn=null};hero.addEventListener("pointerup",end);hero.addEventListener("pointercancel",end)}
-$("hero").addEventListener("click",e=>{sceneTap(e);wake()});$("hero").addEventListener("pointermove",sceneHover);
+$("hero").addEventListener("click",e=>{if(e.target.closest("a,button"))return;sceneTap(e);wake()});
+$("moonfact").addEventListener("click",()=>toast(moonNote()));
+$("petfact").addEventListener("click",()=>{const p=petNow();if(p)toast(petNote(p))});$("hero").addEventListener("pointermove",sceneHover);
 $("surprise").addEventListener("click",surprise);
-$("fsum").addEventListener("click",()=>{const o=document.documentElement.classList.toggle("fopen");$("fsum").setAttribute("aria-expanded",String(o));$("fsum").querySelector(".fsum-a").textContent=o?"Done":"Adjust"});
+$("fsum").addEventListener("click",()=>{const o=document.documentElement.classList.toggle("fopen");$("fsum").setAttribute("aria-expanded",String(o));$("fsum").querySelector(".fsum-a").textContent=o?"Less":"More"});
 $("heroLines").addEventListener("change",e=>{state.heroLines=e.target.checked;save();renderHeader()});
 $("cc-form").addEventListener("submit",e=>{e.preventDefault();const n=$("cc-name").value.trim().slice(0,20);if(!n)return;
   const col=($("cc-colors").querySelector('[aria-pressed="true"]')||{}).dataset,ic=($("cc-icons").querySelector('[aria-pressed="true"]')||{}).dataset;

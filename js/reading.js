@@ -12,6 +12,7 @@ function buildReading(){
   const ns=$("nightstand");const rb=readingBooks();
   if(!rb.length)ns.replaceChildren(el("p",{class:"sub"},"No book on the nightstand. Add one below, or start one from Up next. While a book is here, Wayfinder counts \"a book in progress\" as on hand."));
   else ns.replaceChildren(...rb.map(b=>{
+    if(bookEdit&&bookEdit.book===b)return bookEdit.node;
     const pct=b.pages?Math.round(100*(b.page||0)/b.pages):0;
     const pg=el("input",{type:"number",min:"0",max:b.pages||"",value:b.page||"",id:"pg-"+b.id,"aria-label":"Current page",style:"max-width:120px"});
     const qt=el("input",{type:"text",maxlength:"280",id:"qt-"+b.id,placeholder:"A line you want to keep"});
@@ -24,7 +25,8 @@ function buildReading(){
         el("button",{class:"btn small",type:"button",onclick:()=>{b.status="done";b.finished=today();if(b.pages)b.page=b.pages;save();renderAll();showShelfNote(b,null);toast("Finished. On the shelf it goes.")}},"Finished it")),
       (b.lines||[]).length?el("ul",{class:"quotes"},b.lines.map(l=>el("li",null,l.text,l.page?el("span",null,"p. "+l.page):null))):null,
       el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},el("div",{style:"flex:1 1 220px;min-width:0"},qt),qp,
-        el("button",{class:"btn small",type:"button",onclick:()=>{const t=qt.value.trim();if(!t)return;(b.lines=b.lines||[]).push({text:t.slice(0,280),page:qp.value||""});qt.value=qp.value="";save();renderReading()}},"Save line")));
+        el("button",{class:"btn small",type:"button",onclick:()=>{const t=qt.value.trim();if(!t)return;(b.lines=b.lines||[]).push({text:t.slice(0,280),page:qp.value||""});qt.value=qp.value="";save();renderReading()}},"Save line")),
+      bookButtons(b));
   }));
   const done=state.books.filter(b=>b.status==="done");
   $("shelfCount").textContent=done.length?done.length+" finished":"";
@@ -35,18 +37,38 @@ function buildReading(){
   if(!spines.length)for(let k=0;k<5;k++){const g=el("div",{class:"spine ghost"},k===0?"Your first":"");g.style.height=(95+((k*23)%45))+"px";spines.push(g)}
   $("bookshelf").replaceChildren(...spines);
   const want=state.books.filter(b=>b.status==="want");
-  $("wantList").replaceChildren(...(want.length?want.map(b=>el("div",{class:"row-card"},el("div",null,el("div",{class:"need"},b.title),b.author?el("div",{class:"unl"},b.author):null),
-    el("div",{style:"display:flex;gap:6px"},el("button",{class:"btn small",type:"button",onclick:()=>{b.status="reading";b.page=b.page||0;save();renderAll()}},"Start reading"),
-      el("button",{class:"btn small",type:"button",onclick:()=>{state.books=state.books.filter(x=>x.id!==b.id);save();renderAll()}},"Remove")))):[el("p",{class:"sub"},"Nothing queued. Add books you want to get to, including genres you've never tried.")]));
+  $("wantList").replaceChildren(...(want.length?want.map(b=>bookEdit&&bookEdit.book===b?bookEdit.node:el("div",{class:"row-card"},el("div",null,el("div",{class:"need"},b.title),b.author?el("div",{class:"unl"},b.author):null),
+    el("div",{class:"rowbtns"},el("button",{class:"btn small",type:"button",onclick:()=>{b.status="reading";b.page=b.page||0;save();renderAll()}},"Start reading"),
+      bookButtons(b)))):[el("p",{class:"sub"},"Nothing queued. Add books you want to get to, including genres you've never tried.")]));
+  const open=$("shelfnote"),shown=open&&state.books.find(b=>b.id===open.dataset.book);
+  if(open&&(!shown||shown.status!=="done"))open.remove();
 }
 function showShelfNote(b,q){
   const old=$("shelfnote");if(old)old.remove();
-  $("bookshelf").after(el("div",{class:"book",id:"shelfnote"},el("div",{class:"tt"},b.title),b.author?el("div",{class:"au"},b.author):null,
+  if(bookEdit&&bookEdit.book===b){const n=el("div",{class:"book",id:"shelfnote","data-book":b.id},bookEdit.node);$("bookshelf").after(n);return}
+  $("bookshelf").after(el("div",{class:"book",id:"shelfnote","data-book":b.id},el("div",{class:"tt"},b.title),b.author?el("div",{class:"au"},b.author):null,
     el("div",{class:"mono"},b.finished?"Finished "+new Date(b.finished+"T12:00").toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"}):"Finished"),
     q?el("ul",{class:"quotes"},el("li",null,q.text,q.page?el("span",null,"p. "+q.page):null)):el("p",{class:"sub"},"No saved lines from this one."),
     el("div",{class:"fgroup"},el("span",{class:"mono"},"How was it? This tunes your suggestions"),
       el("div",{class:"seg",role:"group","aria-label":"Rate this book"},BOOK_RATES.map(([v,l])=>el("button",{type:"button","aria-pressed":String(b.rating===v),onclick:e=>{b.rating=b.rating===v?"":v;save();[...e.currentTarget.parentNode.children].forEach((x,i)=>x.setAttribute("aria-pressed",String(BOOK_RATES[i][0]===b.rating)))}},l)))),
-    el("div",null,el("button",{class:"btn small",type:"button",onclick:()=>{b.status="reading";save();renderAll()}},"Move back to the nightstand"))));
+    el("div",{class:"rowbtns"},el("button",{class:"btn small",type:"button",onclick:()=>{b.status="reading";save();renderAll()}},"Move back to the nightstand"),bookButtons(b))));
+}
+
+// Edit and remove, wherever a book is shown.
+let bookEdit=null;
+function bookButtons(b){return el("div",{class:"rowbtns"},
+  el("button",{class:"btn small",type:"button","aria-label":"Edit "+b.title,onclick:()=>editBook(b)},"Edit"),
+  el("button",{class:"btn small",type:"button","aria-label":"Remove "+b.title,onclick:()=>removeItem("books",b,"Book removed.",()=>{if(!state.current)draw();renderAll()})},"Remove"))}
+function editBook(b){
+  const title=el("input",{type:"text",id:"be-title",required:"",maxlength:100}),author=el("input",{type:"text",id:"be-author",maxlength:60}),pages=el("input",{type:"number",id:"be-pages",min:0,max:3000});
+  title.value=b.title;author.value=b.author||"";pages.value=b.pages||"";
+  const close=()=>{const inNote=!!$("shelfnote")&&b.status==="done";bookEdit=null;renderAll();if(inNote)showShelfNote(b,null)};
+  const node=el("form",{class:"form",onsubmit:e=>{e.preventDefault();const t=title.value.trim();if(!t)return;
+      b.title=t.slice(0,100);b.author=author.value.trim().slice(0,60);b.pages=Math.max(0,parseInt(pages.value,10)||0);if(b.pages&&b.page>b.pages)b.page=b.pages;
+      save();close();toast("Book updated.")}},
+    el("label",{class:"f",for:"be-title"},"Title",title),el("div",{class:"grid2"},el("label",{class:"f",for:"be-author"},"Author",author),el("label",{class:"f",for:"be-pages"},"Pages",pages)),
+    el("div",{class:"next-step-buttons"},el("button",{class:"btn primary",type:"submit"},"Save"),el("button",{class:"btn",type:"button",onclick:close},"Cancel")));
+  bookEdit={book:b,node};renderReading();if(b.status==="done")showShelfNote(b,null);title.focus();
 }
 
 // ================= READING: book finder (from the deployed version) =================
@@ -103,7 +125,7 @@ let findCtl=null;
 async function runFinder(){
   const btn=$("findGo"),st=$("findStatus");
   const local=()=>{const list=localSuggest();state.bookSuggest=list;return list};
-  if(!sampleFn){const l=local();st.textContent=l.length?"From the built-in list. Fresher picks need \"Ask Claude\" turned on.":"You've been through the built-in list. Turn on \"Ask Claude\" for more.";save();renderFinder();return}
+  if(!sampleFn){const l=local();st.textContent=l.length?"From Wayfinder's built-in list of "+LOCAL_BOOKS.length+" books.":"You've been through all "+LOCAL_BOOKS.length+" books on the built-in list that match. Try other genres.";save();renderFinder();return}
   btn.disabled=true;st.textContent="Looking through the stacks…";
   if(findCtl)findCtl.abort();findCtl=new AbortController();
   const tp=tasteProfile(),L=a=>a.length?a.slice(0,40).join("; "):"none yet";

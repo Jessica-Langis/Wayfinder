@@ -41,7 +41,7 @@ function recordToday(id,passed=false){
 }
 function rememberVisibleToday(){
   const current=state.current;
-  if(current&&!current.started&&!state.pending?.verdict&&!$("v-today").hidden&&recordToday(current.id))save();
+  if(current&&!state.setup&&!current.started&&!state.pending?.verdict&&!$("v-today").hidden&&recordToday(current.id))save();
 }
 function daylightOK(card,win){
   if(card.where!=="out")return true;
@@ -113,6 +113,7 @@ function weightOf(i){
   const tp=topicOf(i);if(tp&&state.interests[tp]==="yes")x*=1.6;
   const tr=TRAIL_OF[i.id];if(tr&&trailStarted(tr.trail))x*=1.3;
   if(i.custom)x*=1.4;
+  if(state.likes.includes(i.cat))x*=1.6;
   if(i.fromCurio)x*=1.3;
   if(i.studio)x*=0.5;
   x*=energyWeight(i);

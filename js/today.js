@@ -20,6 +20,12 @@ const nextStepPanels=new Map();
 function showNextStepPanel(area,showEditor=false,card=null){
   const host=$("next-step-"+area),row=state.nextSteps[area];
   nextStepPanels.set(area,row);
+  if(!showEditor&&!row){
+    // Nothing saved: Today shows nothing (the card offers "Save for a night like this"), elsewhere one quiet link.
+    const add=area==="today"?null:el("button",{class:"linkish add-step",type:"button",onclick:()=>showNextStepPanel(area,true)},"Add a next step");
+    host.replaceChildren(...(add?[add]:[]));
+    return add;
+  }
   const panel=el("section",{class:"panel next-step",tabindex:"-1", "aria-label":"Saved next step"});
   host.replaceChildren(panel);
   if(!showEditor){
@@ -50,7 +56,7 @@ function showNextStepPanel(area,showEditor=false,card=null){
   effort.value=card?(card.energy==="low"?"low":"ok"):row?.energy||(area==="reading"?"low":"ok");
   date.value=card?"":row?.date||"";
 
-  const close=()=>showNextStepPanel(area).focus();
+  const close=()=>showNextStepPanel(area)?.focus();
   const submit=e=>{
     e.preventDefault();
     if(!title.value.trim()||!step.value.trim()){
@@ -78,7 +84,7 @@ function showNextStepPanel(area,showEditor=false,card=null){
       el("button",{class:"btn primary",type:"submit"},replacing?"Replace saved step":"Save next step"),
       el("button",{class:"btn",type:"button",onclick:close},"Cancel"),
       row&&!replacing?el("button",{class:"btn",type:"button",onclick:()=>{
-        delete state.nextSteps[area];save();close();renderNextSteps();toast("Saved step removed.");
+        delete state.nextSteps[area];save();close();renderNextSteps();toast("Saved step removed.",()=>{if(!state.nextSteps[area])state.nextSteps[area]=row;save();renderNextSteps()});
       }},"Remove saved step"):null)));
   title.focus();
   return panel;
@@ -120,6 +126,27 @@ function renderNextSteps(){
     el("div",null,el("button",{class:"btn small",type:"button",onclick:()=>focusNextStep(match)},"Open saved step"))));
 }
 
+// Start and pass sit above the details, so they're reachable without scrolling.
+function startActions(cur){
+  return el("div",{class:"actions early"},
+    el("button",{class:"btn primary",type:"button",onclick:()=>{state.current.date=today();state.current.started=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});save();renderCard();focusCard(".status")}},"I'm doing this"),
+    el("button",{class:"btn",type:"button",onclick:e=>{
+      e.currentTarget.disabled=true;
+      recordToday(cur.id,true);
+      save();
+      const cd=$("card"),passed=state.current;
+      cd.classList.remove("deal");cd.classList.add("toss");
+      setTimeout(()=>{
+        cd.classList.remove("toss");
+        if(state.current!==passed||state.current.started)return;
+        draw(cur.id);save();renderAll();dealCard();focusCard();
+      },reduceMotion?0:260);
+    }},"Not this one"));
+}
+// Screen readers hear the new card's name, not the whole card again.
+function announce(text){const a=$("announce");if(a.textContent!==text)a.textContent=text}
+// Buttons are replaced when the card redraws; put the keyboard on the card's heading instead of losing it.
+function focusCard(sel){const t=$("card").querySelector(sel||"h2, h3");if(!t)return;t.tabIndex=-1;t.focus({preventScroll:true})}
 function renderCard(){
   renderNextSteps();
   const card=$("card");
@@ -129,7 +156,7 @@ function renderCard(){
     const p=state.pending,c=catInfo(p.cat);card.style.setProperty("--cat",catVar(p.cat));
     const pick=v=>{state.interests[p.topic]=v;const e=state.journal.find(j=>j.uid===p.entry);if(e)e.verdict=v;state.pending=null;
       toast(v==="yes"?"Noted. More of this will come your way.":v==="maybe"?"Noted. It'll come around again sometime.":"Noted. Wayfinder won't push it.");
-      draw(p.id);save();renderAll();dealCard()};
+      draw(p.id);save();renderAll();dealCard();focusCard()};
     card.replaceChildren(
       el("div",{class:"card-top"},el("span",{class:"chip"},glyph(p.cat),"First Expedition"),el("span",{class:"mono"},"Logged")),
       el("div",{class:"verdict"},el("h3",null,"Would you explore this again?"),el("p",{class:"sub",style:"margin:0"},p.t+". There's no wrong answer. This just helps Wayfinder learn what you like by doing, not guessing."),
@@ -143,10 +170,11 @@ function renderCard(){
   if(!cur){
     card.style.removeProperty("--cat");
     card.replaceChildren(el("div",{class:"empty"},el("h2",{style:"font-size:24px;margin-bottom:8px"},"Nothing fits right now"),
-      "Try more time, a different mood, or \"Either\" for where. After dark, outdoor ideas wait for daylight. You can also tick more supplies in Basecamp."));
+      "Try more time, a different mood, or \"Either\" for where. After dark, outdoor ideas wait for daylight. You can also tick more supplies in Settings."));
     return;
   }
   const c=catInfo(cur.cat);card.style.setProperty("--cat",catVar(cur.cat));
+  announce("Today's card: "+cur.t);
   const ribbons=[];const tr=TRAIL_OF[cur.id];
   if(isFirstNow(cur))ribbons.push(el("span",{class:"ribbon solid"},"First Expedition"));
   if(tr)ribbons.push(el("span",{class:"ribbon"},tr.trail.name+" Trail · stop "+(tr.idx+1)+" of "+tr.trail.stages.length));
@@ -177,13 +205,25 @@ function renderCard(){
       el("span",{class:"mark","aria-hidden":"true"},glyph(cur.cat)),
       el("h2",null,cur.t),
       cur.why?el("p",{class:"why"},cur.why):null,
+      state.current.started?null:startActions(cur),
       el("div",{class:"cols"},
         el("div",null,el("h3",null,"You'll use"),cur.needs.length?el("ul",null,cur.needs.map(n=>el("li",null,supplyName(n)))):el("p",{style:"margin:0"},"Nothing special")),
         el("div",null,el("h3",null,cur.evening?"Start here":"The trail"),el("ol",null,(cur.steps||[]).map(s=>el("li",null,s)))))),
     extra.length?el("div",{class:"pair"},extra):null
   ];
-  if(state.current.started){
-    kids.push(el("div",{class:"status"},"Started at "+state.current.started+". Take your time."));
+  const c0=state.current,stale=c0.started&&c0.date!==today()&&!c0.finishing;
+  const startedDay=c0.started&&(c0.since||c0.date);
+  if(stale){
+    kids.push(el("div",{class:"stale"},el("h3",null,"Did you finish this?"),
+      el("p",{class:"sub"},"You started it "+fmtDay(startedDay,{weekday:"long",month:"short",day:"numeric"})+" at "+c0.started+"."),
+      el("div",{class:"actions early"},
+        el("button",{class:"btn primary",type:"button",onclick:()=>{c0.finishing=true;save();renderCard();focusCard(".status")}},"Yes, log it"),
+        // Still going: ask again tomorrow, and remember when it began.
+        el("button",{class:"btn",type:"button",onclick:()=>{c0.since=startedDay;c0.date=today();save();renderCard();focusCard(".status")}},"Not yet"),
+        el("button",{class:"btn",type:"button",onclick:()=>{const id=cur.id;recordToday(id,true);state.current=null;draw(id);save();renderAll();dealCard();focusCard()}},"Set it aside"))));
+  }else if(c0.started){
+    kids.push(el("div",{class:"status"},startedDay===today()?"Started at "+c0.started+". Take your time."
+      :(c0.finishing?"Logging for "+fmtDay(c0.date,{weekday:"long",month:"short",day:"numeric"})+".":"Started "+fmtDay(startedDay,{weekday:"long"})+" at "+c0.started+". Take your time.")));
     const rb=readingBooks(),key=[cur.id,state.current.date,isFirstNow(cur),rb.map(b=>b.id).join()].join("|");
     if(!logForm||logForm.key!==key){
       const note=el("input",{type:"text",id:"donenote",maxlength:"140",placeholder:"How did it go? One line is plenty"});
@@ -205,25 +245,10 @@ function renderCard(){
       }
       const actions=el("div",{class:"actions"},
         el("button",{class:"btn primary",type:"button",onclick:e=>{e.currentTarget.disabled=true;const btn=e.currentTarget;logDone(cur,note.value,bookSel&&bookSel.value,pageIn&&pageIn.value,photoIn,keep.checked,feel).then(done=>{if(!done)btn.disabled=false})}},"Done, log it"),
-        el("button",{class:"btn",type:"button",onclick:()=>{state.current.started=null;save();renderCard()}},"Not finished, that's fine"));
+        el("button",{class:"btn",type:"button",onclick:()=>{const s=state.current;s.started=null;delete s.since;delete s.finishing;s.date=today();save();renderCard();focusCard()}},"Not finished, that's fine"));
       logForm={key,nodes:[el("div",{class:"lognote"},fields),actions]};
     }
     kids.push(...logForm.nodes);
-  }else{
-    kids.push(el("div",{class:"actions"},
-      el("button",{class:"btn primary",type:"button",onclick:()=>{state.current.started=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});save();renderCard()}},"I'm doing this"),
-      el("button",{class:"btn",type:"button",onclick:e=>{
-        e.currentTarget.disabled=true;
-        recordToday(cur.id,true);
-        save();
-        const cd=$("card"),passed=state.current;
-        cd.classList.remove("deal");cd.classList.add("toss");
-        setTimeout(()=>{
-          cd.classList.remove("toss");
-          if(state.current!==passed||state.current.started)return;
-          draw(cur.id);save();renderAll();dealCard();
-        },reduceMotion?0:260);
-      }},"Not this one")));
   }
   kids.push(el("div",{class:"pair"},el("button",{class:"linkish",type:"button",
     onclick:()=>focusNextStep(nextStepArea(cur),true,cur)},"Save for a night like this")));
@@ -241,15 +266,16 @@ async function logDone(cur,note,bookId,page,photoIn,keep,feel){
   let n=(note||"").trim().slice(0,140);
   if(bookId&&page){const b=state.books.find(x=>x.id===bookId);const p=parseInt(page,10);
     if(b&&p>=0){b.page=b.pages?Math.min(p,b.pages):p;if(!n)n=`${b.title}, up to page ${b.page}`;if(b.pages&&b.page>=b.pages){b.status="done";b.finished=today()}}}
-  const entry={uid:uid("j"),id:cur.id,t:cur.t,cat:cur.cat,date:today(),note:n,kept:!!keep,first:isFirstNow(cur)||undefined,topic:topicOf(cur)||undefined};
+  const at=state.current&&state.current.id===cur.id&&state.current.finishing?state.current.date:today();
+  const entry={uid:uid("j"),id:cur.id,t:cur.t,cat:cur.cat,date:at,note:n,kept:!!keep,first:isFirstNow(cur)||undefined,topic:topicOf(cur)||undefined};
   if(feel){entry.feel=feel;state.ratings[cur.id]=feel}
   if(!await attachPhoto(entry,photoIn))return false; // the form stays as it was
   clearTimeout(draftTimer);logForm=null;if(state.current&&state.current.id===cur.id)delete state.current.draft;
   state.journal.unshift(entry);save();askToPersist();
   const cd=$("card");cd.classList.remove("deal");cd.classList.add("cheer");
-  if(entry.first&&entry.topic){state.pending={verdict:true,id:cur.id,t:cur.t,cat:cur.cat,topic:entry.topic,entry:entry.uid};save();setTimeout(()=>{cd.classList.remove("cheer");renderAll();popScene(cur.cat)},reduceMotion?0:450);return true}
+  if(entry.first&&entry.topic){state.pending={verdict:true,id:cur.id,t:cur.t,cat:cur.cat,topic:entry.topic,entry:entry.uid};save();setTimeout(()=>{cd.classList.remove("cheer");renderAll();popScene(cur.cat);focusCard()},reduceMotion?0:450);return true}
   toast(feel==="nope"?"Logged. Wayfinder won't offer that one again.":feel==="again"?"Logged. You'll see that one again soon.":cur.cat==="wander"?"Logged. Fresh air counts.":cur.cat==="make"?"Logged. You made something.":cur.cat==="build"?"Logged. You built something for fun.":"Logged. That afternoon was yours.");
-  setTimeout(()=>{cd.classList.remove("cheer");draw(cur.id);save();renderAll();popScene(cur.cat);dealCard()},reduceMotion?0:600);
+  setTimeout(()=>{cd.classList.remove("cheer");draw(cur.id);save();renderAll();popScene(cur.cat);dealCard();focusCard()},reduceMotion?0:600);
   return true;
 }
 function renderUnder(){
@@ -280,7 +306,7 @@ function renderFreeTime(){
     b.style.setProperty("--cat",catVar(f.cat));return b}));
   const mine=state.freeTypes.filter(f=>f.custom);
   $("ft-custom").replaceChildren(...mine.map(f=>el("div",{class:"row-card"},el("div",null,el("div",{class:"need"},f.label),el("div",{class:"unl"},"Counts as "+catInfo(f.cat).label)),
-    el("button",{class:"btn small",type:"button",onclick:()=>{state.freeTypes=state.freeTypes.filter(x=>x!==f);save();renderFreeTime()}},"Remove"))));
+    el("button",{class:"btn small",type:"button",onclick:()=>removeItem("freeTypes",f,"Removed.",renderFreeTime)},"Remove"))));
 }
 function toggleFree(f){
   const id="ft-"+f.id,td=today();

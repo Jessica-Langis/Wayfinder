@@ -14,7 +14,7 @@ function defaults(){return {v:SCHEMA,shelf:DEFAULT_SHELF.slice(),journal:[],cust
   prefs:{start:14,newness:"sometimes",family:"off",chores:"rarely",season:"auto"},pending:null,ui:{ex:"wonder",studio:"spark",log:"all",placeFilter:"season"},
   // from the deployed version
   ratings:{},energy:{date:"",level:""},freeTypes:JSON.parse(JSON.stringify(FREE_DEFAULTS)),bookPrefs:{genres:["thriller","action","romance","antihero"],series:false},bookNo:[],bookSuggest:[],
-  readGoal:0,heroLines:true,customCats:[],tone:"cozy",compact:"auto",pet:{kind:"",coat:0,name:""},birthday:"",recapSeen:""}}
+  likes:[],setup:"",readGoal:0,heroLines:true,customCats:[],tone:"cozy",compact:"auto",pet:{kind:"",coat:0,name:""},birthday:"",recapSeen:""}}
 let state=defaults();
 let holdSaves=false,dataReady=false,dbRef=null,saveTimer=null,sampleFn=null,downloadsCap=null,sparkCtl=null,preBackup="";
 function today(){const d=new Date();return ymd(d)}
@@ -76,6 +76,8 @@ function migrate(s){
   records(s,"customCats",c=>{if(typeof c.id!=="string"||!/^[A-Za-z0-9_-]{1,40}$/.test(c.id)){if(c._origId===undefined)c._origId=c.id;c.id="cc"+hash(JSON.stringify(c)).toString(36)}c.label=str(c.label,20,"Mine")});
   records(s,"freeTypes",f=>{if(!str(f.id,60))f.id="x"+hash(JSON.stringify(f)).toString(36);f.label=str(f.label,30,"Something else");if(typeof f.cat!=="string")f.cat="nest"});
   records(s,"bookNo");records(s,"bookSuggest",x=>{x.title=str(x.title,100,"Untitled")});
+  if(!Array.isArray(s.likes)){if(s.likes!=null)stash(s,"likes",s.likes);s.likes=[]}else s.likes=s.likes.filter(k=>typeof k==="string");
+  if(s.setup!=="todo")s.setup="";
   if(!Array.isArray(s.shelf)){stash(s,"shelf",s.shelf);s.shelf=d.shelf}else s.shelf=s.shelf.filter(k=>typeof k==="string");
   // ---- single values
   if(!TIMES.some(t=>t[0]===s.time))s.time=180;
@@ -125,7 +127,8 @@ function quarantine(raw){
 function loadLocal(){
   let raw=null;try{raw=localStorage.getItem(LS)}catch(e){}
   baseRaw=raw;
-  if(raw==null){state=defaults();return}
+  // Only someone with nothing saved is asked the first-run questions.
+  if(raw==null){state=defaults();state.setup="todo";return}
   let saved=null;try{saved=JSON.parse(raw)}catch(e){}
   if(!isObj(saved)){
     // Never overwrite data we can't read: set it aside first, then start fresh.

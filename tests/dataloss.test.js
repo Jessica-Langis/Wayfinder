@@ -20,8 +20,9 @@ test("C2: changing a preference keeps a started card", async () => {
 
 for (const accept of [false, true]) {
   test(`C2: opening another card asks first (${accept ? "accepted" : "declined"})`, async () => {
-    const { page, ctx } = await h.open();
-    await h.startCard(page);
+    // A card of the test's own, so it can never be the one opened below.
+    const mine = { id: "c1", custom: true, t: "Mine", cat: "make", mins: 30, where: "home", needs: [], steps: [] };
+    const { page, ctx } = await h.open({ seed: { v: 5, custom: [mine], current: { id: "c1", date: "2026-10-14", started: "2:00 PM" } } });
     const before = await current(page);
     let asked = 0;
     page.on("dialog", d => { asked++; accept ? d.accept() : d.dismiss(); });

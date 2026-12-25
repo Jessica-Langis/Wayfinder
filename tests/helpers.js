@@ -29,7 +29,7 @@ async function start() { browser = await chromium.launch(); site = await serve()
 async function stop() { await browser.close(); await site.close(); }
 
 // time is local Pacific wall-clock time. seed is written to localStorage once, before the app runs.
-async function open({ time = "2026-10-14T14:10:00-07:00", seed, raw, storage, hash = "", query = "?debug=1", url, context, sw = false, viewport = { width: 1280, height: 800 } } = {}) {
+async function open({ time = "2026-10-14T14:10:00-07:00", seed, raw, storage, hash = "", query = "?debug=1", url, context, sw = false, viewport = { width: 1280, height: 800 }, fresh = false } = {}) {
   const ctx = context || await browser.newContext({ viewport, timezoneId: "America/Los_Angeles", locale: "en-US", serviceWorkers: sw ? "allow" : "block", acceptDownloads: true });
   // Tests never leave this machine: fonts, weather and the vision script are all refused unless a test mocks them.
   if (!context) await ctx.route(u => u.hostname !== "localhost" && u.protocol.startsWith("http"), r => r.abort());
@@ -39,6 +39,8 @@ async function open({ time = "2026-10-14T14:10:00-07:00", seed, raw, storage, ha
   page.on("console", m => { if (m.type() === "error" && !/ERR_FAILED/.test(m.text())) errors.push(m.text()); });
   if (time) await page.clock.install({ time: new Date(time) });
   const items = Object.assign({}, storage);
+  // Most tests are about someone who has used the app before; `fresh` is a first visit, with the setup questions.
+  if (!fresh && seed === undefined && raw === undefined && !items["trailhead.v1"]) items["trailhead.v1"] = '{"v":5}';
   if (seed) items["trailhead.v1"] = JSON.stringify(seed);
   if (raw !== undefined) items["trailhead.v1"] = raw;
   if (Object.keys(items).length) await page.addInitScript(entries => {
