@@ -152,7 +152,9 @@ setInterval(()=>{updateSun();wxRefresh();if(reduceMotion)paintScene(0)},60000);
   hero.addEventListener("pointermove",e=>{if(!dn||e.pointerId!==dn.id)return;const dx=e.clientX-dn.x;if(!dn.moved&&Math.abs(dx)<8)return;dn.moved=true;
     const c=scene.cab;if(!c)return;c.x0=Math.max(0,Math.min(c.range,dn.x0-dx/c.S));scene.pan=c.x0/c.range;if(reduceMotion)paintScene(0);else wake()});
   const end=()=>{if(dn&&dn.moved)scene.dragged=performance.now();dn=null};hero.addEventListener("pointerup",end);hero.addEventListener("pointercancel",end)}
-$("hero").addEventListener("click",e=>{sceneTap(e);wake()});$("hero").addEventListener("pointermove",sceneHover);
+$("hero").addEventListener("click",e=>{if(e.target.closest("a,button"))return;sceneTap(e);wake()});
+$("moonfact").addEventListener("click",()=>toast(moonNote()));
+$("petfact").addEventListener("click",()=>{const p=petNow();if(p)toast(petNote(p))});$("hero").addEventListener("pointermove",sceneHover);
 $("surprise").addEventListener("click",surprise);
 $("fsum").addEventListener("click",()=>{const o=document.documentElement.classList.toggle("fopen");$("fsum").setAttribute("aria-expanded",String(o));$("fsum").querySelector(".fsum-a").textContent=o?"Less":"More"});
 $("heroLines").addEventListener("change",e=>{state.heroLines=e.target.checked;save();renderHeader()});

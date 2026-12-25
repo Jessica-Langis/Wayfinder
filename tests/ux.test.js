@@ -3,7 +3,7 @@ const test = require("node:test"), assert = require("node:assert");
 const h = require("./helpers");
 test.before(h.start); test.after(h.stop);
 const PHONE = { width: 390, height: 664 };
-const visibleView = page => page.evaluate(() => [...document.querySelectorAll(".wrap > .view")].filter(v => !v.hidden).map(v => v.id).join());
+const visibleView = page => page.evaluate(() => [...document.querySelectorAll("main > .view")].filter(v => !v.hidden).map(v => v.id).join());
 const current = page => page.evaluate(() => [...document.querySelectorAll('[aria-current="page"]')].map(a => a.dataset.v || a.id).join());
 
 test("U7: four tabs and a gear, and every old link still opens its section", async () => {
@@ -199,4 +199,48 @@ test("U2: it can be skipped, survives being left half done, and never appears ov
     assert.equal(await page.isVisible("#setup"), false, name);
     await ctx.close();
   }
+});
+
+const small = page => page.evaluate(() => [...document.querySelectorAll("button, .btn, summary, select, input:not([type=checkbox]):not([type=file]), textarea, nav a, a.gear")]
+  .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest("[hidden]") && !e.matches(".sr-only, .spine") && getComputedStyle(e).visibility !== "hidden" && r.height < 43.5; })
+  .map(e => (e.id || e.className || e.tagName) + " " + Math.round(e.getBoundingClientRect().height)));
+
+test("U11: touch targets are at least 44px on every screen", async () => {
+  const seed = { v: 5, journal: [entry(1)], books: [{ id: "r", title: "Now", status: "reading", lines: [] }, { id: "w", title: "Later", status: "want", lines: [] }],
+    custom: [card], vault: [{ id: "v1", kind: "note", text: "rust", date: "2026-10-01" }] };
+  const { page, ctx } = await h.open({ viewport: PHONE, seed });
+  for (const view of ["today", "explore", "studio", "reading", "vision", "log", "basecamp"]) {
+    await h.tab(page, view);
+    assert.deepStrictEqual(await small(page), [], view);
+  }
+  await ctx.close();
+});
+
+test("U11: landmarks, keyboard focus after actions, scene facts, landscape", async () => {
+  const { page, ctx, errors } = await h.open({ query: "?debug=1&pet=cat" });
+  assert.deepStrictEqual(await page.evaluate(() => ["header", "nav", "main", "footer"].map(t => document.querySelectorAll("body " + t).length >= 1)), [true, true, true, true]);
+  const focused = () => page.evaluate(() => { const a = document.activeElement; return a === document.body ? "body" : a.tagName + "." + a.className; });
+  await page.locator("#card button", { hasText: "I'm doing this" }).press("Enter");
+  assert.match(await focused(), /status/);
+  await page.locator("#card button", { hasText: "Not finished" }).press("Enter");
+  assert.match(await focused(), /^H2/);
+  await page.locator("#card button", { hasText: "Not this one" }).press("Enter"); await h.settle(page);
+  assert.match(await focused(), /^H[23]/);
+  assert.match(await page.textContent("#announce"), /Today's card: /);
+  await page.locator("#moonfact").press("Enter");
+  assert.match(await page.textContent("#toast"), /moon/i);
+  await page.locator("#petfact").press("Enter");
+  assert.match(await page.textContent("#toast"), /cat|blink/i);
+  await page.setViewportSize({ width: 844, height: 390 }); await h.settle(page);
+  assert.ok(await page.evaluate(() => document.getElementById("hero").offsetHeight) <= 130);
+  assert.equal(JSON.parse(require("fs").readFileSync(h.ROOT + "/manifest.webmanifest")).orientation, "any");
+  assert.deepStrictEqual(errors.filter(e => !/ERR_|Service/.test(e)), []);
+  await ctx.close();
+});
+
+test("U9: nothing sends you to a feature this site doesn't have", async () => {
+  const { page, ctx } = await h.open();
+  await h.tab(page, "reading"); await page.click("#findGo"); await h.settle(page);
+  assert.doesNotMatch(await page.textContent("#findStatus"), /Claude/);
+  await ctx.close();
 });

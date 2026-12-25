@@ -142,6 +142,7 @@ function renderStatic(){
   const box=$("a-needs");if(!box.childElementCount)SUPPLIES.forEach(([k,l])=>box.append(el("button",{class:"tog",type:"button","data-k":k,"aria-pressed":"false",onclick:e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true")}},l)));
 }
 function renderHeader(){
+  $("petfact").hidden=!petNow();
   const d=new Date();
   $("today").textContent=d.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"})+" · Chelan County";
   const h=d.getHours(),hd=holDate();scene.hol=holidaysOn(hd);computeMood();

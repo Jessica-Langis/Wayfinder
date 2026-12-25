@@ -125,7 +125,7 @@ let findCtl=null;
 async function runFinder(){
   const btn=$("findGo"),st=$("findStatus");
   const local=()=>{const list=localSuggest();state.bookSuggest=list;return list};
-  if(!sampleFn){const l=local();st.textContent=l.length?"From the built-in list. Fresher picks need \"Ask Claude\" turned on.":"You've been through the built-in list. Turn on \"Ask Claude\" for more.";save();renderFinder();return}
+  if(!sampleFn){const l=local();st.textContent=l.length?"From Wayfinder's built-in list of "+LOCAL_BOOKS.length+" books.":"You've been through all "+LOCAL_BOOKS.length+" books on the built-in list that match. Try other genres.";save();renderFinder();return}
   btn.disabled=true;st.textContent="Looking through the stacks…";
   if(findCtl)findCtl.abort();findCtl=new AbortController();
   const tp=tasteProfile(),L=a=>a.length?a.slice(0,40).join("; "):"none yet";
