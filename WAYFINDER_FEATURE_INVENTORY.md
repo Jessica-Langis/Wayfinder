@@ -79,7 +79,7 @@ A personal afternoon companion for one person: one small, doable thing at a time
 | Add to home screen | 📖 | Keep; one image serves both icon purposes |
 | Cabin hero with time, season rug, weather, moon, pet, holidays | ◐ | Keep; lighten (R10) |
 | Spring orchard, summer dock, fall forest outdoor scenes | 💀 | Remove (S1) |
-| Vector fallback cabin | 📖 only if art fails to load | Remove |
+| Vector fallback cabin | 📖 only if art fails to load | Keep; it is reachable |
 | Streak lantern and birds | 💀 | Remove |
 | claude.ai sync, sampling, downloads | ⛔ | Ask (S2) |
 
@@ -102,7 +102,7 @@ A personal afternoon companion for one person: one small, doable thing at a time
 
 | ID | Change | Sev | Impact | Effort | Risk | Depends on | Evidence |
 |---|---|---|---|---|---|---|---|
-| S1 | Delete unreachable scene, fallback and streak code; fix the text | Medium | Faster, maintainable, honest | M | Medium: shared helpers, verify with screenshots | R7, D8 | `index.html:2707, 4432`; large parts of 2850–4260 |
+| S1 | Delete unreachable scene and streak code (archive the artwork first); fix the text | Medium | Faster, maintainable, honest | M | Medium: shared helpers, verify with screenshots | R7, D8 | `index.html:2707, 4432`; large parts of 2850–4260 |
 | S2 | Remove claude.ai artifact paths, including remote-replaces-local sync | Low | Less to break | S | Low | D5 | `index.html:5203-5222` |
 | S3 | One "Saved for later" list in place of next step, night save, vault and up next (books may stay separate) | Medium | One place to look | L | Medium: data migration | R7, C4 | Today, Studio, Explore, Reading |
 | S4 | Four tabs: Today, Explore, Make & Read, Log; Settings behind a gear | Medium | Easier to find things | L | Medium | D2 | U7 |

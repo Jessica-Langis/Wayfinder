@@ -69,4 +69,6 @@ All small, low risk, large payoff: **C1** evening deck, **C5** save warning, **R
 
 ## A suggested first assignment
 
+Superseded by [Assignment 01](WAYFINDER_ASSIGNMENT_01.md), which sets a wider scope. The suggestion below is kept for reference.
+
 0.1, 0.2 and 0.4 together, then 0.3. Then use it for two weeks before approving Phase 2: what you actually open should decide what gets merged or removed.
