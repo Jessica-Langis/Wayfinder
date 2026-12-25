@@ -4,13 +4,29 @@
 //
 // The block below is written by tools/stamp.js. Run `npm run stamp` after changing any file in the list.
 // -- stamp:start --
-const VERSION = "bf38ca92f00f";
+const VERSION = "d9fa319b48f1";
 const FILES = {
-  "index.html": "3cedde1b17eedca070a635777f6284a22c5c1d6d4413a344bb86f3a9bc801796",
+  "index.html": "4c5ab6ebac9f40f34348c1433fb792b5a825a544e39aa5341f1eb12788a94205",
   "manifest.webmanifest": "4c14089a58d5ca76149c4b21b185022bebb225526b306ff801dda03183dacc78",
   "icons/favicon-32.png": "5002bfff3a146e9c641a72bf3c7a6be18032a59acd14accddecc2f3bae400310",
   "icons/apple-touch-icon.png": "321209a4b567f7911e21839ba044f2a3ecfba16c72b2a1e1b22cd54fabfa040d",
+  "css/base.css": "99380802633a1375a05392444727f528c622d4efe75c381bb95aea613d520c51",
+  "css/app.css": "4c8abcf73aa98a224c36eeb7fe4708cb48fa5dbbcc0917dab86036233a4d75eb",
   "scene/cabin-art.js": "997ed5c9d2352431cfcd045d3b48e0c5041380fa21ce86a5b1916fdbd7363904",
+  "js/content.js": "36bf53bfaf55a8cdd560d792571232978d69993bd2e171e6e21e2743d3d707a2",
+  "js/storage.js": "cade02231f224aed273904a3de77aefbd3bd4f4c48b5268cad9821f2c1073c70",
+  "js/recommend.js": "353213929bc208f00601ee64572b8e0a34b63051f670133c414b4b2198e96066",
+  "js/ui.js": "97f8ec25425d52b3d9157fc1009ff806534c92f8aaacbecece38845e9c7d668f",
+  "js/vision.js": "e98a74642578548467c24f6f0c392124d7010284daadc6fd7c6493f9bd7b91b1",
+  "js/today.js": "eb8f1501b186e73b1f66343b7a1729aaeba0fb9e3b0b3708246c0c175b34f49b",
+  "js/explore.js": "fcdaa5ed2f1f2a4a228261ba154d94fcdb8177accce5091e31171f986a8ee18e",
+  "js/studio.js": "9eb68f885dab4d82e98cf4dd7b8def914d2ba6b9b7ecff8b7d6e2ace8d1757d8",
+  "js/reading.js": "2e471250dbee5e3efbfe961505000956ec09c92ed964e9ca3cfa3ea45b620a54",
+  "js/log-basecamp.js": "a6f0ca22bdc09467dbba679baf1db16b9b62daae2c3f2eb95b23ec2b00acb0d9",
+  "js/backup.js": "9f2156ec1a79b1314df8f21778380e7bccdb3024d245d78d5674d607044c144a",
+  "js/scene.js": "56f1d804f8b1cd5d4985acc65739baae12f74a6b72af331877a5b4e848cec1a2",
+  "js/personal.js": "9ef6987d09e78f4eedcdea458372a06f1c386062f13acad8a5078c10f5ecf570",
+  "js/boot.js": "4d62f6bcdf551d818b82d515a5da777c5431d29c0ee6c8c6f73696b417191873",
   "icons/icon-192.png": "f69a778d775dd1a0bfa6182df85188bad53781649c00ce5fafa429e2c276685e",
   "icons/icon-512.png": "72268e5fe920df1f36f2cec6b78ae4bbd77ec156dc977c0f06d243d42767e934"
 };
