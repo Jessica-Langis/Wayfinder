@@ -56,3 +56,78 @@ test("U8: empty saved-step panels stay out of the way", async () => {
   assert.equal(await page.locator("#next-step-reading .add-step").count(), 1);
   await ctx.close();
 });
+
+const undo = async page => { await page.click("#toast .undo"); await h.settle(page); };
+const entry = (n, over) => Object.assign({ uid: "u" + n, id: "x" + n, t: "Entry " + n, cat: "make", date: "2026-10-01", note: "" }, over);
+
+test("U3/U4: a log entry can be edited and deleted, and undo puts it back in place", async () => {
+  const { page, ctx, errors } = await h.open({ seed: { v: 5, journal: [entry(1), entry(2), entry(3)] } });
+  await h.tab(page, "log");
+  await page.click('[aria-label="Edit Entry 2"]');
+  await page.fill("#e-title", "Renamed"); await page.fill("#e-date", "2026-10-05"); await page.fill("#e-note", "better");
+  await h.tab(page, "today"); await h.tab(page, "log"); // nothing typed is lost by looking away
+  assert.equal(await page.inputValue("#e-title"), "Renamed");
+  await page.click(".entry-edit [type=submit]"); await h.settle(page);
+  let j = (await h.stored(page)).journal;
+  assert.deepStrictEqual([j[1].t, j[1].date, j[1].note], ["Renamed", "2026-10-05", "better"]);
+  assert.match(await page.locator("#logbody .jrow").first().innerText(), /Renamed/, "newest day first");
+  await page.click('[aria-label="Edit Renamed"]'); await page.click(".entry-edit .danger"); await h.settle(page);
+  assert.equal((await h.stored(page)).journal.length, 2);
+  await undo(page);
+  assert.deepStrictEqual((await h.stored(page)).journal.map(x => x.uid), ["u1", "u2", "u3"]);
+  assert.deepStrictEqual(errors.filter(e => !/ERR_|Service/.test(e)), []);
+  await ctx.close();
+});
+
+test("U5: every entry can be reached, by scrolling on or by searching", async () => {
+  const { page, ctx } = await h.open({ seed: { v: 5, journal: Array.from({ length: 190 }, (_, n) => entry(n, { t: n === 180 ? "Larch needle" : "Entry " + n })) } });
+  await h.tab(page, "log");
+  assert.equal(await page.locator("#logbody .jrow").count(), 40);
+  await page.click("#logmore"); await page.click("#logmore");
+  assert.equal(await page.locator("#logbody .jrow").count(), 190);
+  await page.fill("#logsearch", "larch");
+  assert.equal(await page.locator("#logbody .jrow").count(), 1);
+  await ctx.close();
+});
+
+test("U3: books can be edited and removed wherever they are", async () => {
+  const books = [{ id: "r", title: "Now", status: "reading", lines: [] }, { id: "w", title: "Later", status: "want", lines: [] }, { id: "d", title: "Done", status: "done", finished: "2026-09-01", lines: [] }];
+  const { page, ctx, errors } = await h.open({ seed: { v: 5, books } });
+  await h.tab(page, "reading");
+  for (const [title, open] of [["Now"], ["Later"], ["Done", true]]) {
+    if (open) await page.click('#bookshelf [aria-label="Done"]');
+    await page.click(`[aria-label="Edit ${title}"]`);
+    await page.fill("#be-title", title + " 2"); await page.press("#be-title", "Enter"); await h.settle(page);
+    assert.ok((await h.stored(page)).books.some(b => b.title === title + " 2"), title);
+    await page.click(`[aria-label="Remove ${title} 2"]`); await h.settle(page);
+    assert.equal((await h.stored(page)).books.length, 2, title);
+    await undo(page);
+    assert.equal((await h.stored(page)).books.length, 3, title);
+  }
+  assert.deepStrictEqual(errors.filter(e => !/ERR_|Service/.test(e)), []);
+  await ctx.close();
+});
+
+test("U3/U4: your own cards can be edited, removed and brought back; other removals undo too", async () => {
+  const card = { id: "c1", custom: true, t: "Mine", cat: "make", mins: 45, where: "home", needs: ["paper"], steps: ["one"] };
+  const { page, ctx, errors } = await h.open({ seed: { v: 5, custom: [card], vault: [{ id: "v1", kind: "note", text: "rust", date: "2026-10-01" }], customPlaces: [{ id: "p1", custom: true, name: "Bench", kind: "park", seasons: ["any"] }] } });
+  await h.tab(page, "basecamp");
+  await page.locator("#customList button", { hasText: "Edit" }).click();
+  assert.equal(await page.inputValue("#a-min"), "45");
+  await page.fill("#a-title", "Mine, better"); await page.click("#a-save"); await h.settle(page);
+  let s = await h.stored(page);
+  assert.deepStrictEqual([s.custom.length, s.custom[0].id, s.custom[0].t, s.custom[0].mins, s.custom[0].needs], [1, "c1", "Mine, better", 45, ["paper"]]);
+  await page.locator("#customList button", { hasText: "Remove" }).click(); await h.settle(page);
+  assert.equal((await h.stored(page)).custom.length, 0);
+  await undo(page);
+  assert.equal((await h.stored(page)).custom.length, 1);
+  await h.tab(page, "studio");
+  await page.locator("#vault button", { hasText: "Remove" }).click(); await undo(page);
+  await h.tab(page, "explore"); await page.locator("#exnav button", { hasText: "Field Guide" }).click();
+  await page.locator("#placefilter button", { hasText: "All" }).click();
+  await page.locator("#places button", { hasText: "Remove" }).click(); await undo(page);
+  s = await h.stored(page);
+  assert.deepStrictEqual([s.vault.length, s.customPlaces.length], [1, 1]);
+  assert.deepStrictEqual(errors.filter(e => !/ERR_|Service/.test(e)), []);
+  await ctx.close();
+});

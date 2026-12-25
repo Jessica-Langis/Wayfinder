@@ -72,7 +72,7 @@ const CUSTOM_CABIN={solid(g,t,c,z,m){const cust=m.show.filter(x=>CATS[x]&&CATS[x
 function renderCustomCats(){
   const list=$("cc-list");if(!list)return;const cs=(state.customCats||[]).filter(c=>!c.hidden);
   list.replaceChildren(...(cs.length?cs.map(c=>{const ch=el("span",{class:"chip",style:"--cat:"+c.color},glyph(c.id),c.label);
-    return el("div",{class:"row-card"},ch,el("button",{class:"btn small",type:"button",onclick:()=>{c.hidden=true;registerCustomCats();save();renderAll()}},"Remove"))}):[el("p",{class:"sub"},"None yet.")]));
+    return el("div",{class:"row-card"},ch,el("button",{class:"btn small",type:"button",onclick:()=>{c.hidden=true;registerCustomCats();save();renderAll();toast(c.label+" removed.",()=>{delete c.hidden;registerCustomCats();save();renderAll()})}},"Remove"))}):[el("p",{class:"sub"},"None yet.")]));
   const cr=$("cc-colors");if(!cr.childElementCount)CC_COLORS.forEach((h,i)=>cr.append(el("button",{type:"button",class:"ccsw","aria-pressed":String(i===0),"aria-label":"Color "+(i+1),style:"background:"+h,"data-v":h,onclick:e=>{[...cr.children].forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)))}})));
   const ir=$("cc-icons");if(!ir.childElementCount)Object.keys(CC_ICONS).forEach((n,i)=>{const b=el("button",{type:"button",class:"ccic","aria-pressed":String(i===0),"aria-label":n,"data-v":n,onclick:e=>{[...ir.children].forEach(x=>x.setAttribute("aria-pressed",String(x===e.currentTarget)))}});
     b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+CC_ICONS[n]+'</svg>';ir.append(b)});

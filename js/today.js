@@ -84,7 +84,7 @@ function showNextStepPanel(area,showEditor=false,card=null){
       el("button",{class:"btn primary",type:"submit"},replacing?"Replace saved step":"Save next step"),
       el("button",{class:"btn",type:"button",onclick:close},"Cancel"),
       row&&!replacing?el("button",{class:"btn",type:"button",onclick:()=>{
-        delete state.nextSteps[area];save();close();renderNextSteps();toast("Saved step removed.");
+        delete state.nextSteps[area];save();close();renderNextSteps();toast("Saved step removed.",()=>{if(!state.nextSteps[area])state.nextSteps[area]=row;save();renderNextSteps()});
       }},"Remove saved step"):null)));
   title.focus();
   return panel;
@@ -289,7 +289,7 @@ function renderFreeTime(){
     b.style.setProperty("--cat",catVar(f.cat));return b}));
   const mine=state.freeTypes.filter(f=>f.custom);
   $("ft-custom").replaceChildren(...mine.map(f=>el("div",{class:"row-card"},el("div",null,el("div",{class:"need"},f.label),el("div",{class:"unl"},"Counts as "+catInfo(f.cat).label)),
-    el("button",{class:"btn small",type:"button",onclick:()=>{state.freeTypes=state.freeTypes.filter(x=>x!==f);save();renderFreeTime()}},"Remove"))));
+    el("button",{class:"btn small",type:"button",onclick:()=>removeItem("freeTypes",f,"Removed.",renderFreeTime)},"Remove"))));
 }
 function toggleFree(f){
   const id="ft-"+f.id,td=today();

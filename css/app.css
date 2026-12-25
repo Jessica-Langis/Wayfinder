@@ -431,3 +431,9 @@ html[data-view]:not([data-view="today"]) :is(.hero-date,.hero p,.chips){display:
   .card-body h2{font-size:24px}
 }
 @media (min-width:641px){html[data-view]:not([data-view="today"]) nav.tabs{margin-top:-6px}}
+
+.rowbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.entry-edit{padding:12px 0}
+.toast.has-undo{pointer-events:auto;display:flex;gap:14px;align-items:center}
+.toast .undo{background:var(--bg);color:var(--ink);border:0;border-radius:999px;padding:6px 14px;font-family:var(--f-display);font-weight:700;min-height:36px}
+.toast:not(.show) .undo{visibility:hidden}

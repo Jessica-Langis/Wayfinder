@@ -20,6 +20,7 @@ function renderLog(){
   seg("lognav",[["all","Every afternoon"],["box","Memory Box"],["cards","Postcards"]],state.ui.log,v=>{state.ui.log=v;save();renderLog()});
   const body=$("logbody");
   $("recap").hidden=state.ui.log!=="cards";
+  $("logsearch").hidden=state.ui.log!=="all"||state.journal.length<8;
   if(state.ui.log==="cards"){body.replaceChildren();renderRecap();return}
   if(state.ui.log==="box"){
     const kept=state.journal.filter(j=>j.kept);
@@ -30,12 +31,45 @@ function renderLog(){
     return;
   }
   if(!state.journal.length){body.replaceChildren(el("p",{class:"sub"},"Nothing logged yet. When you finish today's card, tap \"Done, log it\" and it lands here with your note and an optional photo."));return}
-  body.replaceChildren(el("div",{class:"journal"},state.journal.slice(0,40).map(x=>{
+  const q=$("logsearch").value.trim().toLowerCase();
+  // Newest day first; entries from the same day keep the order they were logged in.
+  const all=[...state.journal].sort((a,b)=>b.date.localeCompare(a.date))
+    .filter(x=>!q||[x.t,x.note,catInfo(x.cat).label,fmtDay(x.date,{month:"long",day:"numeric",year:"numeric"})].join(" ").toLowerCase().includes(q));
+  if(!all.length){body.replaceChildren(el("p",{class:"sub"},"Nothing matches that."));return}
+  const rows=all.slice(0,logLimit).map(x=>{
+    if(logEdit&&logEdit.entry===x)return logEdit.node;
     const keepBtn=el("button",{class:"keep",type:"button","aria-pressed":String(!!x.kept),"aria-label":x.kept?"Remove from Memory Box":"Keep in Memory Box",title:x.kept?"In the Memory Box":"Keep in the Memory Box",onclick:()=>{x.kept=!x.kept;save();renderLog();renderUnder()}},glyph("keep"),x.kept?"Kept":"Keep");
     return el("div",{class:"jrow"},el("div",{class:"d"},fmtDay(x.date,{month:"short",day:"numeric"})),
       el("div",null,el("span",{class:"chip",style:`--cat:${catVar(x.cat)};margin-right:8px`},glyph(x.cat),catInfo(x.cat).label),el("span",{class:"t"},x.t),
         x.first?el("span",{class:"mono",style:"margin-left:6px"},"· first try"):null,x.note?el("div",{class:"n"},x.note):null,x.photo?photoImg(x.photo,x.t):null),
-      keepBtn)})));
+      el("div",{class:"rowbtns"},keepBtn,el("button",{class:"btn small edit",type:"button","aria-label":"Edit "+x.t,onclick:()=>editEntry(x)},"Edit")))});
+  const more=all.length>logLimit?el("button",{class:"btn",type:"button",id:"logmore",onclick:()=>{logLimit+=100;renderLog()}},"Show older ("+(all.length-logLimit)+")"):null;
+  body.replaceChildren(el("div",{class:"journal"},rows),...(more?[more]:[]));
+}
+let logLimit=40,logEdit=null;
+$("logsearch").addEventListener("input",()=>{logLimit=40;renderLog()});
+// The editor is kept as built, so a redraw never loses what's being typed.
+function editEntry(x){
+  const title=el("input",{type:"text",id:"e-title",required:"",maxlength:80}),date=el("input",{type:"date",id:"e-date",max:today()}),note=el("input",{type:"text",id:"e-note",maxlength:140});
+  const cats=visibleCats().map(c=>[c[0],c[1].label]);if(!cats.some(c=>c[0]===x.cat))cats.push([x.cat,catInfo(x.cat).label]);
+  const cat=el("select",{id:"e-cat"},cats.map(([v,l])=>el("option",{value:v},l)));
+  title.value=x.t;date.value=x.date;note.value=x.note||"";cat.value=x.cat;
+  const close=()=>{logEdit=null;renderAll()};
+  const node=el("form",{class:"form entry-edit",onsubmit:e=>{e.preventDefault();const t=title.value.trim();if(!t)return;
+      Object.assign(x,{t:t.slice(0,80),cat:cat.value,note:note.value.trim().slice(0,140)});if(isDay(date.value)&&date.value<=today())x.date=date.value;
+      save();close();toast("Entry updated.")}},
+    el("label",{class:"f",for:"e-title"},"What you did",title),
+    el("div",{class:"grid2"},el("label",{class:"f",for:"e-date"},"Date",date),el("label",{class:"f",for:"e-cat"},"Kind",cat)),
+    el("label",{class:"f",for:"e-note"},"Note",note),
+    el("div",{class:"next-step-buttons"},el("button",{class:"btn primary",type:"submit"},"Save"),el("button",{class:"btn",type:"button",onclick:close},"Cancel"),
+      el("button",{class:"btn danger",type:"button",onclick:()=>deleteEntry(x)},"Delete")));
+  logEdit={entry:x,node};renderLog();title.focus();
+}
+function deleteEntry(x){
+  logEdit=null;
+  // A deleted first try shouldn't keep asking whether you'd explore it again.
+  const asking=state.pending&&state.pending.verdict&&state.pending.entry===x.uid?state.pending:null;if(asking)state.pending=null;
+  removeItem("journal",x,"Entry deleted.",()=>{if(asking&&state.journal.some(j=>j.uid===x.uid)&&!state.pending){state.pending=asking;save()}renderAll()});
 }
 function fmtDay(ds,opts){if(!isDay(ds))return "Undated";const d=new Date(ds+"T12:00");return isNaN(d)?"Undated":d.toLocaleDateString([],opts)}
 function openOther(){$("otherform").hidden=false;$("o-photo-wrap").hidden=!photos.ok;setTimeout(()=>$("o-title").focus(),50)}
@@ -58,7 +92,30 @@ function renderCustom(){
   $("customCount").textContent=mine.length?mine.length+" in the deck":"";
   $("customList").replaceChildren(...mine.map(c=>el("div",{class:"jrow",style:"grid-template-columns:76px 1fr auto"},el("div",{class:"d"},fmtMins(c.mins)),
     el("div",null,el("span",{class:"chip",style:`--cat:${catVar(c.cat)};margin-right:8px`},glyph(c.cat),c.spark?"Spark":catInfo(c.cat).label),el("span",{class:"t"},c.t)),
-    el("button",{class:"btn small",type:"button",onclick:()=>{if(state.current&&state.current.id===c.id&&!mayReplaceStarted(null))return;state.custom=state.custom.filter(x=>x.id!==c.id);if(state.current&&state.current.id===c.id)draw();save();renderAll()}},"Remove"))));
+    el("div",{class:"rowbtns"},el("button",{class:"btn small",type:"button",onclick:()=>editCard(c)},"Edit"),
+      el("button",{class:"btn small",type:"button",onclick:()=>removeCard(c)},"Remove")))));
+}
+function removeCard(c){
+  if(state.current&&state.current.id===c.id&&!mayReplaceStarted(null))return;
+  const cur=state.current;
+  if(editingCard===c.id)closeCardForm();
+  if(cur&&cur.id===c.id){state.current=null;draw(c.id)}
+  removeItem("custom",c,"Card removed.",()=>{if(findIdea(c.id)&&cur&&cur.id===c.id)state.current=cur;save();renderAll()});
+  renderAll();
+}
+// The "add a card" form doubles as the editor.
+let editingCard=null;
+function editCard(c){
+  editingCard=c.id;
+  const pick=(id,v,label)=>{const sel=$(id);if(![...sel.options].some(o=>o.value===String(v)))sel.append(el("option",{value:v},label));sel.value=String(v)};
+  $("a-title").value=c.t;pick("a-cat",c.cat,catInfo(c.cat).label);pick("a-min",c.mins,fmtMins(c.mins));$("a-where").value=c.where;
+  document.querySelectorAll("#a-needs .tog").forEach(b=>b.setAttribute("aria-pressed",String(c.needs.includes(b.dataset.k))));
+  $("a-steps").value=(c.steps||[]).join("\n");
+  $("a-save").textContent="Save changes";$("a-cancel").hidden=false;$("addbox").open=true;$("addbox").scrollIntoView({block:"start"});$("a-title").focus();
+}
+function closeCardForm(){
+  editingCard=null;$("addform").reset();document.querySelectorAll("#a-needs .tog").forEach(b=>b.setAttribute("aria-pressed","false"));
+  $("a-save").textContent="Add to the deck";$("a-cancel").hidden=true;$("addbox").open=false;
 }
 function renderHidden(){
   const gone=allIdeas().filter(i=>state.ratings[i.id]==="nope");
@@ -110,10 +167,13 @@ $("addform").addEventListener("submit",e=>{
   e.preventDefault();const t=$("a-title").value.trim();if(!t)return;
   const needs=[...document.querySelectorAll("#a-needs .tog[aria-pressed=true]")].map(b=>b.dataset.k);
   const steps=$("a-steps").value.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,10);
-  state.custom.push({id:uid("c"),custom:true,cat:$("a-cat").value,t:t.slice(0,80),mins:+$("a-min").value,where:$("a-where").value,needs,steps,why:"",pair:""});
-  e.target.reset();document.querySelectorAll("#a-needs .tog").forEach(b=>b.setAttribute("aria-pressed","false"));
-  $("addbox").open=false;save();renderAll();
+  const fields={cat:$("a-cat").value,t:t.slice(0,80),mins:+$("a-min").value,where:$("a-where").value,needs,steps};
+  const old=editingCard&&state.custom.find(c=>c.id===editingCard);
+  if(old){Object.assign(old,fields);toast("Card updated.")}
+  else state.custom.push(Object.assign({id:uid("c"),custom:true,why:"",pair:""},fields));
+  closeCardForm();save();renderAll();
 });
+$("a-cancel").addEventListener("click",closeCardForm);
 $("setform").addEventListener("submit",e=>{
   e.preventDefault();const mat=$("st-mat").value.trim();if(!mat)return;const v=id=>$(id).value.trim();
   state.settings.unshift({id:uid("t"),mat:mat.slice(0,60),type:v("st-type"),on:v("st-on"),cut:v("st-cut"),pres:v("st-pres"),pass:v("st-pass"),temp:v("st-temp"),time:v("st-time"),peel:v("st-peel"),res:v("st-res"),notes:v("st-notes").slice(0,400),date:today()});

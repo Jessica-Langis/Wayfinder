@@ -149,7 +149,7 @@ function renderVault(){
       el("div",{style:"display:flex;gap:6px;flex-wrap:wrap"},
         v.kind==="idea"?el("button",{class:"btn small primary",type:"button",onclick:()=>doToday(ideaFrom(v.spark,v.medium,v.cat))},"Do this today"):null,
         v.kind==="slate"?el("button",{class:"btn small primary",type:"button",onclick:()=>{state.slate=v.slate;doToday(slateIdea())}},"Do this today"):null,
-        el("button",{class:"btn small",type:"button",onclick:()=>{state.vault=state.vault.filter(x=>x.id!==v.id);save();renderVault()}},"Remove")));
+        el("button",{class:"btn small",type:"button",onclick:()=>removeItem("vault",v,"Removed from the vault.",renderVault)},"Remove")));
   }));
 }
 function renderSettings(){
@@ -164,6 +164,6 @@ function renderSettings(){
     return el("div",{class:"setting"},el("div",{class:"top"},el("span",{class:"name"},s.mat),el("span",{class:"pill "+s.res},resLabel[s.res]||"")),
       el("div",{class:"mono"},s.type+(s.on?" · on "+s.on:"")),kv.length?el("div",{class:"kv"},kv.map(([k,v])=>el("span",null,el("b",null,k),v))):null,
       s.notes?el("div",{class:"sub"},s.notes):null,
-      el("div",null,el("button",{class:"btn small",type:"button",onclick:()=>{state.settings=state.settings.filter(x=>x.id!==s.id);save();renderSettings();renderCard()}},"Delete")))}));
+      el("div",null,el("button",{class:"btn small",type:"button",onclick:()=>removeItem("settings",s,"Setting deleted.",()=>{renderSettings();renderCard()})},"Delete")))}));
 }
 

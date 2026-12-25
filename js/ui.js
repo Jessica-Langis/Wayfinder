@@ -42,7 +42,19 @@ const GLYPHS={
 function glyph(cat){const sp=document.createElement("span");sp.style.display="inline-flex";sp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(GLYPHS[cat]||GLYPHS.dream)+'</svg>';return sp}
 const reduceMotion=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function dealCard(){const cd=$("card");if(reduceMotion)return;cd.classList.remove("deal");void cd.offsetWidth;cd.classList.add("deal")}
-let toastT;function toast(t){const e=$("toast");e.textContent=unsaved?"Not saved. See the warning at the top.":t;e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("show"),2600)}
+let toastT;
+function toast(t,undo){
+  const e=$("toast"),hide=()=>e.classList.remove("show","has-undo");
+  e.replaceChildren(unsaved?"Not saved. See the warning at the top.":t);
+  if(undo)e.append(el("button",{type:"button",class:"undo",onclick:()=>{hide();undo()}},"Undo"));
+  e.classList.add("show");e.classList.toggle("has-undo",!!undo);clearTimeout(toastT);toastT=setTimeout(hide,undo?8000:2600);
+}
+// Take one record out of a saved list, and offer to put it back where it was.
+function removeItem(key,item,label,after){
+  const at=state[key].indexOf(item);if(at<0)return;
+  state[key].splice(at,1);save();after();
+  toast(label,()=>{if(!state[key].some(x=>x===item||sameData(x,item)))state[key].splice(Math.min(at,state[key].length),0,item);save();after();toast("Back again.")});
+}
 function seg(id,opts,cur,onPick){$(id).replaceChildren(...opts.map(([v,l])=>el("button",{type:"button","aria-pressed":String(cur===v),onclick:()=>onPick(v)},l)))}
 
 // ================= photos (kept on this device) =================

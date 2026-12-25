@@ -16,7 +16,7 @@ function renderCabinet(){
       made?el("button",{class:"btn small primary",type:"button",onclick:()=>setCurrent(made.id)},"Do its first adventure today")
        :match?el("button",{class:"btn small primary",type:"button",onclick:()=>setCurrent(match.id),title:match.t},"Try: "+match.t)
        :el("button",{class:"btn small primary",type:"button",onclick:e=>curioToCard(c,e.currentTarget)},"Turn into a first adventure"),
-      el("button",{class:"btn small",type:"button",onclick:()=>{if(c.cardId&&state.current&&state.current.id===c.cardId&&!mayReplaceStarted(null))return;state.curiosities=state.curiosities.filter(x=>x.id!==c.id);if(c.cardId)state.custom=state.custom.filter(x=>x.id!==c.cardId);save();renderAll()}},"Remove")));
+      el("button",{class:"btn small",type:"button",onclick:()=>{if(c.cardId&&state.current&&state.current.id===c.cardId&&!mayReplaceStarted(null))return;const made=c.cardId&&state.custom.find(x=>x.id===c.cardId),cur=state.current;if(made)state.custom=state.custom.filter(x=>x!==made);removeItem("curiosities",c,"Removed from the cabinet.",()=>{const back=state.curiosities.some(x=>x.id===c.id);if(back&&made&&!findIdea(made.id)){state.custom.push(made);if(cur&&cur.id===made.id)state.current=cur}renderAll()})}},"Remove")));
   }));
   const have=new Set(state.curiosities.map(c=>c.text.toLowerCase()));
   const seeds=CURIO_SEEDS.filter(s=>!have.has(s.toLowerCase()));
@@ -115,7 +115,7 @@ function renderPlaces(){
         planCard?el("button",{class:"btn small",type:"button",onclick:()=>setCurrent(planCard.id)},"Plan it"):null,
         el("button",{class:"btn small",type:"button","aria-pressed":String(st.status==="someday"),style:st.status==="someday"?"border-color:var(--accent);color:var(--accent)":"",onclick:()=>setSt("someday")},"Someday"),
         el("button",{class:"btn small",type:"button","aria-pressed":String(st.status==="been"),style:st.status==="been"?"border-color:var(--c-wander);color:var(--c-wander)":"",onclick:()=>setSt("been")},"Been there"),
-        p.custom?el("button",{class:"btn small",type:"button",onclick:()=>{state.customPlaces=state.customPlaces.filter(x=>x.id!==p.id);save();renderPlaces()}},"Remove"):null));
+        p.custom?el("button",{class:"btn small",type:"button",onclick:()=>removeItem("customPlaces",p,"Place removed.",renderPlaces)},"Remove"):null));
   }):[el("p",{class:"sub"},f==="season"?"Nothing listed for this season.":"Nothing here yet.")]));
 }
 

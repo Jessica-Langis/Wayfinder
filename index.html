@@ -344,6 +344,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
         <label class="check" for="o-keep"><input type="checkbox" id="o-keep"> Keep in the Memory Box</label>
         <div style="display:flex;gap:8px"><button class="btn primary" type="submit">Log it</button><button class="btn" type="button" id="o-cancel">Cancel</button></div>
       </form>
+      <input type="search" id="logsearch" placeholder="Search your log" aria-label="Search your log" hidden>
       <div id="logbody"></div>
       <div id="recap" hidden>
         <p class="sub">A month's scene, what you got up to, books you finished and a favorite note. Just a keepsake. Save it or send it along if you like.</p>
@@ -387,7 +388,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
           <label class="f" for="a-where">Where<select id="a-where"><option value="home">At home</option><option value="out">Out</option></select></label>
           <div><span class="mono">Needs from the shelf</span><div class="shelf" id="a-needs" style="margin-top:6px"></div></div>
           <label class="f" for="a-steps">Steps, one per line<textarea id="a-steps" placeholder="Pick the design&#10;Hoop with stabilizer&#10;Stitch it"></textarea></label>
-          <div><button class="btn primary" type="submit">Add to the deck</button></div>
+          <div class="next-step-buttons"><button class="btn primary" type="submit" id="a-save">Add to the deck</button><button class="btn" type="button" id="a-cancel" hidden>Cancel</button></div>
         </form>
       </details>
       <div class="journal" id="customList"></div>
