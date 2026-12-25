@@ -8,7 +8,7 @@ Wayfinder hands you one small adventure at a time. It might be something familia
 
 ## Sections
 
-- **Today**: one card, filtered by time, stay in or get out, mood (what sounds fun: cozy, curious, restless) and energy (how much effort you have: low, okay, up for it). After 4 pm, Today favors short evening invitations and familiar favorites. Evening outdoor cards use today’s remaining daylight, and bread prep only appears if the kitchen supplies are checked in Basecamp. Passing on a card sets it aside for the day without changing your preferences. Outdoor cards wait out bad weather. "Surprise me" picks something unexpected. Below the card you can tap what your free time went to. Tap "I'm doing this," then "Done, log it." You can add a note, a photo, and keep it in the Memory Box. Afterward it asks how it went, and that changes how often the card comes back. After a First Expedition it asks: *Would you explore this again?*
+- **Today**: one card, filtered by time, stay in or get out, mood (what sounds fun: cozy, curious, restless) and energy (how much effort you have: low, okay, up for it). After 4 pm, Today leans toward short evening invitations and familiar favorites without dropping everything else. A card you marked "Not for me" is never offered again until you bring it back in Basecamp. Evening outdoor cards use today’s remaining daylight, and bread prep only appears if the kitchen supplies are checked in Basecamp. Passing on a card sets it aside for the day without changing your preferences. Outdoor cards wait out bad weather. "Surprise me" picks something unexpected. Below the card you can tap what your free time went to. Tap "I'm doing this," then "Done, log it." You can add a note, a photo, and keep it in the Memory Box. Afterward it asks how it went, and that changes how often the card comes back. After a First Expedition it asks: *Would you explore this again?*
 - **Explore**
   - *Discover*: the Curiosity Cabinet ("I wonder if I could…"), First Expeditions, and what you've discovered from actually trying things.
   - *Skill Trails*: optional, unlocked paths for hand embroidery, knitting, machine embroidery, drawing, photography, sewing by hand and creative coding. Wayfinder remembers where you left off and sometimes offers the next stop.
@@ -38,21 +38,36 @@ Today can show one saved step that fits the time, place and energy you selected.
 
 ## Running it
 
-It's a single static file with no build step. Open `index.html` in a browser, or serve the folder with any static host. GitHub Pages works. On a phone you can add it to the home screen. A service worker keeps it working offline and picks up new versions on the next open.
+It's a static site with no build step: `index.html`, `css/` and `js/` (ordinary scripts, loaded in order). Open `index.html` in a browser, or serve the folder with any static host. GitHub Pages works. On a phone you can add it to the home screen. A service worker keeps it working offline; when a new version has downloaded, a notice offers to reload.
+
+**After changing any file the page loads, run `npm run stamp` and commit `sw.js` too.** The stamp records each file's fingerprint. Without it, phones that already have the app keep the old version.
+
+## Tests
+
+```bash
+npm install
+```
+
+```bash
+npm test
+```
+
+The tests run in headless Chromium and never contact anything outside the machine.
 
 Preview links: `?season=cabin|spring|lake|fall` (the window's season: winter, spring, summer, autumn), `?hour=`, `?weather=`, `?holiday=`, `?date=`, `?pet=`, `?moon=`, `?scene=`, `?pan=0..1` (horizontal framing when the artwork is cropped).
 
 ## Data
 
-- Everything saves to the browser's `localStorage` under the key `trailhead.v1`. Older saved data is upgraded in place, and nothing is lost: fields the app no longer uses are kept, and anything it can't read is set aside instead of deleted. Before the first upgrade it keeps a copy of your data, and Basecamp → Backup can download that copy.
+- Everything saves to the browser's `localStorage` under the key `trailhead.v1`. Older saved data is upgraded in place, and nothing is lost: fields the app no longer uses are kept, and anything it can't read is set aside instead of deleted, and Today tells you so. Before the first upgrade it keeps a copy of your data, and Basecamp → Backup can download that copy.
 - Weather settings are saved separately under `wayfinder.weather`. Weather comes from Open-Meteo and is only fetched if you turn it on.
-- Photos are compressed and stored in the browser's IndexedDB on that device only. They aren't included in backup files.
+- Photos are compressed and stored in the browser's IndexedDB on that device. Backup files include the photos attached to journal entries. Basecamp can find photos nothing refers to and delete them after asking.
 - Vision board pictures go to a Google Drive folder (one subfolder per board) and captions and notes to a Google Sheet, through `vision_gas_script.gs`, an Apps Script you deploy under your own Google account. Setup steps are at the top of that file. Only Google accounts on the script's `ALLOWED_EMAILS` list can sign in, and the sign-in must be made for the script's `CLIENT_ID`. The folder ID, sheet ID, client ID and email list live in the script's Script Properties, not in this repo. Sign-in needs the hosted site (or localhost), not a file opened from disk. The script link and a 30-day sign-in are saved on each device under `wayfinder.visionlink` and aren't in backups. Pictures are copied to the device the first time they're shown so the board loads quickly. Deleting a pin or board moves its pictures to the Drive trash.
-- Use **Basecamp → Backup** to save a JSON file, and **Restore from a backup** to load one on another device.
+- Use **Basecamp → Backup** to save a JSON file, and **Restore from a backup** to load one on another device. Each restore first keeps a copy of what it replaces. A reminder appears every 14 days (7, 30 or off are selectable).
 - On claude.ai, the artifact version also syncs through your account and can use Claude for sparks, remixes and curiosity cards. Outside claude.ai, built-in ideas are used instead.
 
 ## Notes
 
 - The cabin art is in `scene/src/` (wide and portrait recliner cabin images with the glass cut out, one continuous view per season, and pixel sprites for pets and holiday decorations). Seasonal decorations follow the holiday calendar, and recent activities add their own props on the same pixel grid. The `01`–`05` images in `scene/` are the design references. `python scene/build-art.py` packs it into `scene/cabin-art.js`, which the page loads. If that file is missing, the older drawn cabin is used.
-- Sunrise and sunset times are approximate for the Wenatchee, WA area, by month.
+- Sunrise and sunset are calculated for the Wenatchee, WA area (within 2 minutes of an independent astronomy library on the dates tested).
+- The retired outdoor scenes are kept in `archive/outdoor-scenes/`.
 - Places are for Chelan County. Check conditions, closures, seasonal access and permits before you go.

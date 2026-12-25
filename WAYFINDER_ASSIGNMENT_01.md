@@ -1,6 +1,6 @@
 # Assignment 01: Stabilize, protect and restructure
 
-**Status: awaiting owner go-ahead. No application code has changed.**
+**Status: implemented on the branch, awaiting owner review. Not merged or deployed. Results are in the [validation report](WAYFINDER_VALIDATION_01.md).**
 
 No earlier Assignment 01 text exists in this repository. This brief is built from the [upgrade roadmap](WAYFINDER_UPGRADE_ROADMAP.md) and the owner's added requirements. Finding IDs refer to the [audit](WAYFINDER_AUDIT.md) and its companion documents.
 
