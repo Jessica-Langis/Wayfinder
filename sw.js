@@ -4,7 +4,7 @@
 //
 // The block below is written by tools/stamp.js. Run `npm run stamp` after changing any file in the list.
 // -- stamp:start --
-const VERSION = "1845e74e9654";
+const VERSION = "2894e48b50b1";
 const FILES = {
   "index.html": "30b022118dfa3def2e1e4d2ea0839298700b3c22cd242f470ebd25b00c81c774",
   "manifest.webmanifest": "60301f7c2f3d9bab886059f122a2e9b986c44fc6215a8efcbcb6dcd595cd5357",
@@ -19,13 +19,13 @@ const FILES = {
   "js/engine.js": "c3e1f9bb65abf473cff7308df4f6bcc138aa5ae9537d828ea70ab346c181ab95",
   "js/ui.js": "93711cc3dab30af5feee3d4d6ac1bc090c340080f79cb387a5673bf25a812e9d",
   "js/vision.js": "56d165ea0f370cc90ea2416cdd4031e8e1f04653376ecd5ce86b84874a599ba7",
-  "js/today.js": "845205ebd84da795a28051557d5b31044fb2c4360ff1bf920c15ac8581caa7fd",
+  "js/today.js": "87c72f6ce1fa718b595d665c5e0c5b6d863b86a92bc4c29af03a414676cf5a6e",
   "js/explore.js": "3cd8a6f7f42bf5a9dc8f917619acd71a028f2c350bbdcd5a1710612a8d135d31",
   "js/studio.js": "f24e03bf1e3efbf48371a0c665eedc40e53a9676846e273a41926541bfbf51e0",
   "js/reading.js": "8e1cbdc346ef3633484072198ef99979593944c32496504c7f40fe8858dccd9c",
   "js/log-basecamp.js": "1eb7c136a1e3209c4c6180ef2dfaa6e72bc83efbf268c91f4e49ef97154d4d67",
   "js/setup.js": "54d23f0ad2b307fa2c00641f26ad311d300914e432870e2cc4c81f0b51abbe12",
-  "js/continue.js": "c2f0586ed845ccba5818d543631bd06b56e98eaf83bbdf1b72fc944e838dcf2c",
+  "js/continue.js": "4b8532ac8c008d93cf6d6ff04fba6be733333cc29bcf08b0b758a479d0684e50",
   "js/keep.js": "ad98d403db691b3b3e03df8873d50c2e59c953c9397d102bf4d3332fe3fa9a76",
   "js/backup.js": "6276ed21d9c9404eec2836e26c4a37220561d74558b200272e0776b30c40ea50",
   "js/scene.js": "fdb372c9eedde296ad3510ac8b4de6309e2848f4ebfb42d342cc7e470396a446",
