@@ -93,3 +93,21 @@ test("tapping the cabin still answers, and the phone view still drags", async ()
   clean(phone.errors);
   await phone.ctx.close();
 });
+
+test("R10: the scene idles slowly, speeds up for a tap, and stops off screen", async () => {
+  const { page, ctx } = await h.open({ time: null, query: "?debug=1&hour=13" });
+  await page.waitForFunction(() => CX.ready);
+  await page.evaluate(() => { window.frames_ = 0; const paint = paintScene; paintScene = t => { window.frames_++; paint(t); }; });
+  const frames = async () => { await page.evaluate(() => { frames_ = 0; }); await page.waitForTimeout(1000); return page.evaluate(() => frames_); };
+  const idle = await frames();
+  assert.ok(idle >= 4 && idle <= 10, "idle " + idle);
+  await page.evaluate(() => addBurst("spark", 100, 100));
+  assert.ok(await frames() > idle + 3, "a reaction animates faster");
+  await page.evaluate(() => { document.body.style.minHeight = "4000px"; scrollTo(0, 2000); });
+  await page.waitForTimeout(300);
+  assert.equal(await frames(), 0, "off screen");
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  assert.ok(await frames() >= 4, "resumes");
+  await ctx.close();
+});

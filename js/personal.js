@@ -115,13 +115,30 @@ function updateSun(){
   else{chip.classList.remove("night");const left=(s.set-s.h);const hrs=Math.floor(left),mins=Math.round((left-hrs)*60);
     txt.textContent=pre+"Sunset "+fmtClock(s.set)+" · "+(hrs?hrs+" hr ":"")+mins+" min "+(pre?"left":"of light left")}
 }
+// The scene idles slowly (about 8 frames a second), speeds up while something is reacting to you,
+// and stops altogether when it is scrolled away or the tab is hidden.
+const IDLE_MS=110,LIVE_MS=40;
+let heroShown=true,frameTimer=0;
+function sceneLive(){
+  const now=performance.now();
+  return scene.bursts.length>0||(scene.pop&&scene.pop.t0!=null)||Object.values(scene.fx).some(t=>now-t<3000);
+}
+function schedule(){
+  if(reduceMotion||!heroShown||document.hidden||frameTimer||scene.raf)return;
+  frameTimer=setTimeout(()=>{frameTimer=0;scene.raf=requestAnimationFrame(loop)},sceneLive()?LIVE_MS:IDLE_MS);
+}
+function wake(){ // draw on the next frame instead of waiting out the idle gap
+  if(reduceMotion||!heroShown||scene.raf)return;
+  clearTimeout(frameTimer);frameTimer=0;scene.raf=requestAnimationFrame(loop);
+}
 function loop(now){
   scene.raf=0;
-  if(document.hidden)return;
-  if(now-scene.last>45){scene.last=now;paintScene(now)}
-  if(!reduceMotion)scene.raf=requestAnimationFrame(loop);
+  if(document.hidden||!heroShown)return;
+  paintScene(now);
+  schedule();
 }
-function topo(){buildScene();updateSun();paintScene(performance.now());if(!reduceMotion&&!scene.raf)scene.raf=requestAnimationFrame(loop)}
+function topo(){buildScene();updateSun();paintScene(performance.now());schedule()}
+if(window.IntersectionObserver)new IntersectionObserver(es=>{heroShown=es[es.length-1].isIntersecting;if(heroShown)wake()}).observe($("scene"));
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden)return;
   const previous=state.current;
@@ -133,9 +150,9 @@ setInterval(()=>{updateSun();wxRefresh();if(reduceMotion)paintScene(0)},60000);
 {const hero=$("hero");let dn=null;
   hero.addEventListener("pointerdown",e=>{const c=scene.cab;if(!c||!c.range||!CX.ready)return;if(e.clientY<$("scene").getBoundingClientRect().top)return;dn={x:e.clientX,x0:c.x0,id:e.pointerId,moved:false}});
   hero.addEventListener("pointermove",e=>{if(!dn||e.pointerId!==dn.id)return;const dx=e.clientX-dn.x;if(!dn.moved&&Math.abs(dx)<8)return;dn.moved=true;
-    const c=scene.cab;if(!c)return;c.x0=Math.max(0,Math.min(c.range,dn.x0-dx/c.S));scene.pan=c.x0/c.range;if(reduceMotion)paintScene(0)});
+    const c=scene.cab;if(!c)return;c.x0=Math.max(0,Math.min(c.range,dn.x0-dx/c.S));scene.pan=c.x0/c.range;if(reduceMotion)paintScene(0);else wake()});
   const end=()=>{if(dn&&dn.moved)scene.dragged=performance.now();dn=null};hero.addEventListener("pointerup",end);hero.addEventListener("pointercancel",end)}
-$("hero").addEventListener("click",sceneTap);$("hero").addEventListener("pointermove",sceneHover);
+$("hero").addEventListener("click",e=>{sceneTap(e);wake()});$("hero").addEventListener("pointermove",sceneHover);
 $("surprise").addEventListener("click",surprise);
 $("fsum").addEventListener("click",()=>{const o=document.documentElement.classList.toggle("fopen");$("fsum").setAttribute("aria-expanded",String(o));$("fsum").querySelector(".fsum-a").textContent=o?"Done":"Adjust"});
 $("heroLines").addEventListener("change",e=>{state.heroLines=e.target.checked;save();renderHeader()});

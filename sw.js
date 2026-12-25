@@ -4,7 +4,7 @@
 //
 // The block below is written by tools/stamp.js. Run `npm run stamp` after changing any file in the list.
 // -- stamp:start --
-const VERSION = "a1da64acbf9f";
+const VERSION = "532f3bcf662f";
 const FILES = {
   "index.html": "4c5ab6ebac9f40f34348c1433fb792b5a825a544e39aa5341f1eb12788a94205",
   "manifest.webmanifest": "4c14089a58d5ca76149c4b21b185022bebb225526b306ff801dda03183dacc78",
@@ -25,7 +25,7 @@ const FILES = {
   "js/log-basecamp.js": "f485e1639aeddbc5b1575282b1e7b1e00812aa3153a6a3499f037daaf0b80306",
   "js/backup.js": "9f2156ec1a79b1314df8f21778380e7bccdb3024d245d78d5674d607044c144a",
   "js/scene.js": "be5a898c7c40d5528e0049ccd850fae12f289c5e9e6fe0d65ae1bf73770c2fbd",
-  "js/personal.js": "f7541873246f28e4118650b1c95e5f85c2ab3afe5e6eb7e0c9330991e300edeb",
+  "js/personal.js": "7d002310071bd0ee240d3ee62d5115a6b7f5c9989870111c35878cc40b7f7d9e",
   "js/boot.js": "4d62f6bcdf551d818b82d515a5da777c5431d29c0ee6c8c6f73696b417191873",
   "icons/icon-192.png": "f69a778d775dd1a0bfa6182df85188bad53781649c00ce5fafa429e2c276685e",
   "icons/icon-512.png": "72268e5fe920df1f36f2cec6b78ae4bbd77ec156dc977c0f06d243d42767e934"
