@@ -17,8 +17,8 @@ const putPhoto = (page, key) => page.evaluate(key => new Promise(res => {
 }), key);
 async function logWithPhoto(page) {
   await h.startCard(page);
-  await page.setInputFiles("#donephoto", ICON);
-  await page.click("#card >> text=Done, log it");
+  await page.setInputFiles("#progressphoto", ICON);
+  await page.click("#card >> text=Done");
   await h.settle(page); await page.waitForTimeout(300); await h.settle(page);
 }
 async function exportFile(page) {

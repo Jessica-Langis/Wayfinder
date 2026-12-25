@@ -81,6 +81,8 @@ const surprises = (page, n) => page.evaluate(n => {
   }
   return seen;
 }, n);
-const startCard = async page => { await page.click("#card >> text=I'm doing this"); };
+// Starts the card and unfolds the optional note and photo, as someone adding them would.
+const startCard = async page => { await page.click("#card >> text=I'm doing this"); await openNote(page); };
+const openNote = page => page.click("#card details.lognote summary");
 
-module.exports = { ROOT, serve, start, stop, open, settle, stored, tab, redraws, surprises, startCard, site: () => site, browser: () => browser };
+module.exports = { ROOT, serve, start, stop, open, settle, stored, tab, redraws, surprises, startCard, openNote, site: () => site, browser: () => browser };

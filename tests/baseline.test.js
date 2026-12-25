@@ -20,7 +20,7 @@ test("start, note and log a card", async () => {
   const id = (await h.stored(page)).current.id;
   await h.startCard(page);
   await page.fill("#donenote", "went well");
-  await page.click("#card >> text=Done, log it");
+  await page.click("#card >> text=Done");
   await h.settle(page);
   const s = await h.stored(page);
   assert.equal(s.journal[0].id, id);

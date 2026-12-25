@@ -7,7 +7,7 @@ function seasonSentence(){
   const cats=[...new Set(ents.map(j=>j.cat))].map(c=>verbs[c]||(CATS[c]&&CATS[c].custom?"spent time on "+CATS[c].label.toLowerCase():"")).filter(Boolean);
   const firsts=ents.filter(j=>j.first).map(j=>TOPIC_NAMES[j.topic]||j.t);
   const books=state.books.filter(b=>b.status==="done"&&b.finished&&b.finished>=start).map(b=>b.title);
-  if(!ents.length&&!books.length)return "The "+ed.name.replace(/^The /,"")+" has just begun. Whatever you do this afternoon is the first page.";
+  if(!ents.length&&!books.length)return "The "+ed.name.replace(/^The /,"")+" has just begun. Whatever you do next is the first page.";
   const list=a=>a.length<=1?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
   let s="So far this "+ed.name.replace(/^The /,"")+", you've "+(cats.length?list(cats):"kept going")+".";
   if(firsts.length)s+=" First tries: "+list([...new Set(firsts)].map(x=>x.toLowerCase()))+".";
@@ -17,13 +17,13 @@ function seasonSentence(){
 function renderLog(){
   $("logEdition").textContent=EDITIONS[seasonOfDate(new Date())].name;
   $("seasonLine").textContent=seasonSentence();
-  seg("lognav",[["all","Every afternoon"],["wall","Keepsakes"],["cards","Postcards"]],state.ui.log,v=>{state.ui.log=v;save();renderLog()});
+  seg("lognav",[["all","Everything"],["wall","Keepsakes"],["cards","Postcards"]],state.ui.log,v=>{state.ui.log=v;save();renderLog()});
   const body=$("logbody");
   $("recap").hidden=state.ui.log!=="cards";
   $("logsearch").hidden=state.ui.log!=="all"||state.journal.length<8;
   if(state.ui.log==="cards"){body.replaceChildren();renderRecap();return}
   if(state.ui.log==="wall"){renderWall(body);return}
-  if(!state.journal.length){body.replaceChildren(el("p",{class:"sub"},"Nothing logged yet. When you finish today's card, tap \"Done, log it\" and it lands here with your note and an optional photo."));return}
+  if(!state.journal.length){body.replaceChildren(el("p",{class:"sub"},"Nothing logged yet. When you finish today's card, tap \"Done\" and it lands here, with a note and photo if you add them."));return}
   const q=$("logsearch").value.trim().toLowerCase();
   // Newest day first; entries from the same day keep the order they were logged in.
   const all=[...state.journal].sort((a,b)=>b.date.localeCompare(a.date))

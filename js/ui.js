@@ -1,8 +1,8 @@
 "use strict";
 // ================= routing =================
 const VIEWS=["today","explore","studio","reading","vision","log","basecamp"];
-// Studio, Reading and Vision share the "Make & Read" tab. Their old links still work.
-const MAKE=[["studio","Studio"],["reading","Reading"],["vision","Vision"]];
+// Studio and Vision share the "Make" tab. Their old links still work.
+const MAKE=[["studio","Studio"],["vision","Vision"]];
 function route(){
   let v=(location.hash||"").slice(1);if(v==="journal")v="log";if(v==="supplies"||v==="settings")v="basecamp";
   if(v==="make")v=MAKE.some(m=>m[0]===state.ui.make)?state.ui.make:"studio";

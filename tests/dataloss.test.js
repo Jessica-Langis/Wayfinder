@@ -53,13 +53,14 @@ test("C3: the finish form survives other taps and a reload keeps the note", asyn
   await h.startCard(page);
   await page.fill("#donenote", "typed but not saved");
   await page.check("#donekeep");
-  await page.setInputFiles("#donephoto", h.ROOT + "/icons/icon-192.png");
+  await page.setInputFiles("#progressphoto", h.ROOT + "/icons/icon-192.png");
   await page.click("#ft-chips >> text=Reading");
   await h.settle(page);
   assert.equal(await page.inputValue("#donenote"), "typed but not saved");
   assert.equal(await page.isChecked("#donekeep"), true);
-  assert.equal(await page.evaluate(() => document.getElementById("donephoto").files.length), 1);
+  assert.equal(await page.locator(".progress-photo img").count(), 1);
   await page.reload(); await h.settle(page);
+  assert.equal(await page.locator(".progress-photo img").count(), 1);
   assert.equal(await page.inputValue("#donenote"), "typed but not saved");
   await ctx.close();
 });
