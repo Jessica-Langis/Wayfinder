@@ -1,5 +1,7 @@
 # How Wayfinder picks
 
+The deck has 166 built-in cards: the original 148 and 18 winter and spring additions.
+
 No AI, no server. Code: `js/recommend.js` (rules and the draw), `js/engine.js` (scoring).
 
 ## 1. Hard rules: a card that fails one is never dealt

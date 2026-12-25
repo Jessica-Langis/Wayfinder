@@ -4,32 +4,33 @@
 //
 // The block below is written by tools/stamp.js. Run `npm run stamp` after changing any file in the list.
 // -- stamp:start --
-const VERSION = "3aa4f9148804";
+const VERSION = "df44a63a8f19";
 const FILES = {
-  "index.html": "5c3d238ee81f25f53b06af65888558e03e44352ff390fe021fac4072b959e377",
-  "manifest.webmanifest": "160c4925cab2745171901d715b71c5a35e265abc32651674050bfcbb927b8009",
+  "index.html": "89d08b7c0f4e49f7b07cc39b3a1bff08f5fe71299edcbd84beacbbb14c60730a",
+  "manifest.webmanifest": "60301f7c2f3d9bab886059f122a2e9b986c44fc6215a8efcbcb6dcd595cd5357",
   "icons/favicon-32.png": "5002bfff3a146e9c641a72bf3c7a6be18032a59acd14accddecc2f3bae400310",
   "icons/apple-touch-icon.png": "321209a4b567f7911e21839ba044f2a3ecfba16c72b2a1e1b22cd54fabfa040d",
   "css/base.css": "99380802633a1375a05392444727f528c622d4efe75c381bb95aea613d520c51",
-  "css/app.css": "9ab0ea126d78d1f3abc1456e836641adc5ab1f880aebcbfc025735ac775b22bc",
+  "css/app.css": "ea96d0beda4ca558017d984d1cdcca0bfda799689c7e5212a62ec9e2e0c86b48",
   "scene/cabin-art.js": "997ed5c9d2352431cfcd045d3b48e0c5041380fa21ce86a5b1916fdbd7363904",
-  "js/content.js": "7322f8ccbc15559e8648e942c1d04cceed5722706ffd588c818cffbc75b6c9cc",
-  "js/storage.js": "33ed271f27e9dbc980f3ba1dd8097f51c5ca599917546b21fdde6539f0910f5a",
+  "js/content.js": "1b679aa68bc8e94209ce85d1f7891e53dda364c112119d6e9f24b9794de5e784",
+  "js/storage.js": "cec2162022dba8543ce532f17533cc58473d4f426555871677550161d00c7842",
   "js/recommend.js": "3dee486fa1c1804d3579e155c0a56c0701a6bce5e673ac73110fb5491aaa31f6",
   "js/engine.js": "66375575161cdd2815a91ad1908af107ac53137f43068b3d3c7b0dacc4e9b8ce",
   "js/ui.js": "d78d1f4db760ec0b4046a68d34ba52690e1d9a12468f817a15e205a88cbdd201",
   "js/vision.js": "56d165ea0f370cc90ea2416cdd4031e8e1f04653376ecd5ce86b84874a599ba7",
-  "js/today.js": "342013853aaf2ddb26eb149d78f07b0a0f82ba689e80f710246a7a35584b57d0",
+  "js/today.js": "6f573f25750bc41844eceb3b4524a6848b56aef1ea7e2929381c7b7d20783ed3",
   "js/explore.js": "c72e2bc9b810569ec4beb434665178d447ffe8d1732619deaba7831e0a605081",
   "js/studio.js": "529142de6a14e2c224bc633c58e39dcb5a9fe1d3e01d5ebd29d0c7a4ce7938fc",
   "js/reading.js": "8e1cbdc346ef3633484072198ef99979593944c32496504c7f40fe8858dccd9c",
-  "js/log-basecamp.js": "81dfc476d17910f2e0d1789177be2a82f3c8b0ba8923fbb92c1e7d4f162349ec",
+  "js/log-basecamp.js": "91b58978cef59ae1e2d84c4f06b888bb3af1a0f895e1f7f7cb495c1b6425e46d",
   "js/setup.js": "528e724c08a38a0c8c63d3fae9c756e72e7433ad98e50d9c21a4be0ac67f731a",
   "js/continue.js": "6d940d9978e8000ee3f8ee0ba9f0dc88db4f6ea0e073da7eb3e4f747fad92b7e",
+  "js/keep.js": "7c47afd95ed5e414e7978d257f794d86c0cc0957d889578bdfb3dafe04ce2c5f",
   "js/backup.js": "6276ed21d9c9404eec2836e26c4a37220561d74558b200272e0776b30c40ea50",
-  "js/scene.js": "beda972f5545e33657f00635cae6b8fa000210a5c8523deafc686bd5c4ae93a3",
+  "js/scene.js": "fdb372c9eedde296ad3510ac8b4de6309e2848f4ebfb42d342cc7e470396a446",
   "js/personal.js": "28e1367e4443be291694bb78cf1a7eaea5fd2966974b39f224c2cbfed62ad601",
-  "js/boot.js": "3d99de9ac0f4301916dd83296939849c7554046f4a4f2707513070670ae885c4",
+  "js/boot.js": "147f4b65aa60019ab5d7c208fb19a496dae2b38e6da3fcf7308b2fd289c4dadf",
   "icons/icon-192.png": "f69a778d775dd1a0bfa6182df85188bad53781649c00ce5fafa429e2c276685e",
   "icons/icon-512.png": "72268e5fe920df1f36f2cec6b78ae4bbd77ec156dc977c0f06d243d42767e934"
 };

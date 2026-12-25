@@ -17,11 +17,12 @@ function seasonSentence(){
 function renderLog(){
   $("logEdition").textContent=EDITIONS[seasonOfDate(new Date())].name;
   $("seasonLine").textContent=seasonSentence();
-  seg("lognav",[["all","Every afternoon"],["box","Memory Box"],["cards","Postcards"]],state.ui.log,v=>{state.ui.log=v;save();renderLog()});
+  seg("lognav",[["all","Every afternoon"],["wall","Made"],["box","Memory Box"],["cards","Postcards"]],state.ui.log,v=>{state.ui.log=v;save();renderLog()});
   const body=$("logbody");
   $("recap").hidden=state.ui.log!=="cards";
   $("logsearch").hidden=state.ui.log!=="all"||state.journal.length<8;
   if(state.ui.log==="cards"){body.replaceChildren();renderRecap();return}
+  if(state.ui.log==="wall"){renderWall(body);return}
   if(state.ui.log==="box"){
     const kept=state.journal.filter(j=>j.kept);
     if(!kept.length){body.replaceChildren(el("p",{class:"sub"},"Nothing kept yet. Tap the bookmark on any afternoon you want to remember, or tick \"Keep in the Memory Box\" when you log one. Kept moments sometimes resurface on Today."));return}

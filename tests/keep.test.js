@@ -1,0 +1,67 @@
+// Quick ideas, a year ago, the wall of things made, and the seasonal additions.
+const test = require("node:test"), assert = require("node:assert");
+const h = require("./helpers");
+test.before(h.start); test.after(h.stop);
+const clean = errors => assert.deepStrictEqual(errors.filter(e => !/Service Worker|ERR_/.test(e)), []);
+const PHONE = { width: 390, height: 664 };
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpUOgAAAABJRU5ErkJggg==", "base64");
+const entry = (n, over) => Object.assign({ uid: "u" + n, id: "x" + n, t: "Entry " + n, cat: "make", date: "2026-10-10", note: "" }, over);
+
+test("an idea can be saved in two taps from any screen, and is kept if you close the box", async () => {
+  const { page, ctx, errors } = await h.open({ viewport: PHONE });
+  await h.tab(page, "explore");
+  await page.click("#quickadd");
+  await page.fill("#q-title", "Try a granny square");
+  await page.click("#q-cancel"); await page.click("#quickadd");
+  assert.equal(await page.inputValue("#q-title"), "Try a granny square");
+  await page.press("#q-title", "Enter"); await h.settle(page);
+  const c = (await h.stored(page)).custom[0];
+  assert.deepStrictEqual([c.t, c.cat, c.mins, c.where, c.needs], ["Try a granny square", "make", 30, "home", []]);
+  assert.equal(await page.isVisible("#quick"), false);
+  assert.ok(await page.evaluate(id => eligible().some(i => i.id === id), c.id), "can be dealt");
+  clean(errors);
+  await ctx.close();
+});
+
+test("the home-screen shortcut opens straight to the box", async () => {
+  const { page, ctx, errors } = await h.open({ hash: "#add" });
+  assert.equal(await page.isVisible("#q-title"), true);
+  assert.equal(await page.evaluate(() => location.hash), "#today");
+  clean(errors);
+  await ctx.close();
+});
+
+test("something from this week in an earlier year shows on Today, and nothing else does", async () => {
+  const journal = [entry(1, { t: "Last year's tote", date: "2025-10-16" }), entry(2, { t: "Last month", date: "2026-09-14" }), entry(3, { t: "Far off", date: "2025-11-20" })];
+  const { page, ctx } = await h.open({ seed: { v: 5, journal } });
+  assert.match(await page.locator("#yearago").innerText(), /this time last year[\s\S]*Last year's tote/i);
+  await page.clock.setSystemTime(new Date("2026-06-01T12:00:00-07:00"));
+  await page.reload(); await h.settle(page);
+  assert.equal(await page.locator("#yearago").count(), 0);
+  await ctx.close();
+});
+
+test("the wall shows what was made by season, and takes a photo afterwards", async () => {
+  const journal = [entry(1, { t: "Tote", date: "2026-12-05" }), entry(2, { t: "Spring patch", date: "2026-04-02" }), entry(3, { t: "A walk", cat: "wander" }), entry(4, { t: "Gamed", cat: "play", free: true })];
+  const { page, ctx, errors } = await h.open({ viewport: PHONE, seed: { v: 5, journal, ui: { log: "wall" } } });
+  await h.tab(page, "log");
+  assert.deepStrictEqual(await page.locator(".wall-season h3").allInnerTexts(), ["Winter 2026–27", "Spring 2026"]);
+  assert.equal(await page.locator(".walltile").count(), 2);
+  await page.setInputFiles('[aria-label="Add a photo of Tote"]', { name: "p.png", mimeType: "image/png", buffer: png });
+  await h.settle(page);
+  await page.locator(".walltile img").waitFor();
+  assert.ok((await h.stored(page)).journal[0].photo);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  clean(errors);
+  await ctx.close();
+});
+
+test("new winter and spring cards are offered in their season only", async () => {
+  for (const [time, mine, other] of [["2027-01-12T17:00:00-08:00", /^wn/, /^sp\d/], ["2027-04-12T17:00:00-07:00", /^sp\d/, /^wn/]]) {
+    const { page, ctx } = await h.open({ time });
+    const ids = await page.evaluate(() => eligible().map(i => i.id));
+    assert.ok(ids.filter(i => mine.test(i)).length >= 5, ids.join());
+    assert.ok(!ids.some(i => other.test(i)));
+    await ctx.close();
+  }
+});

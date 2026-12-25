@@ -29,6 +29,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
 
 <header class="hero" id="hero">
   <canvas id="scene" aria-hidden="true"></canvas>
+  <button class="gear quick" id="quickadd" type="button" aria-label="Add an idea" title="Add an idea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   <a class="gear" id="gear" href="#basecamp" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.400-2.400 1a7.600 7.600 0 0 0-1.700-1l-.3-2.600h-4l-.3 2.600a7.600 7.600 0 0 0-1.700 1l-2.400-1-2 3.400 2 1.500a7.600 7.600 0 0 0 0 2l-2 1.500 2 3.400 2.400-1a7.600 7.600 0 0 0 1.700 1l.3 2.600h4l.3-2.600a7.600 7.600 0 0 0 1.700-1l2.400 1 2-3.400z"/></svg></a>
   <button class="sr-only focusable scene-fact" type="button" id="moonfact">About tonight's moon</button>
   <button class="sr-only focusable scene-fact" type="button" id="petfact" hidden>Say hi to your pet</button>
@@ -43,7 +44,19 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
     </div>
   </div>
 </header>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="quick" aria-labelledby="quick-h">
+    <form class="form" id="quickform">
+      <h2 id="quick-h">Something to try</h2>
+      <label class="f" for="q-title">What is it<input type="text" id="q-title" required maxlength="80" autocomplete="off" placeholder="Try a granny square"></label>
+      <div class="grid2">
+        <label class="f" for="q-cat">Kind<select id="q-cat"></select></label>
+        <label class="f" for="q-min">About how long<select id="q-min"><option value="10">10 min</option><option value="30" selected>30 min</option><option value="60">1 hour</option><option value="180">A few hours</option></select></label>
+      </div>
+      <label class="check" for="q-out"><input type="checkbox" id="q-out"> It happens outside</label>
+      <div class="next-step-buttons"><button class="btn primary" type="submit">Save it</button><button class="btn" type="button" id="q-cancel">Cancel</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="banner" id="savewarn" role="alert" hidden>
   <span>Your latest change is not saved on this device. Save a backup now so nothing is lost.</span>
   <button class="btn small" type="button" id="savewarn-export">Save a backup</button>
@@ -516,6 +529,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
 <script src="js/log-basecamp.js"></script>
 <script src="js/setup.js"></script>
 <script src="js/continue.js"></script>
+<script src="js/keep.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/personal.js"></script>

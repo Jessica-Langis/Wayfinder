@@ -300,6 +300,7 @@ function renderUnder(){
       if(made)return setCurrent(made.id);if(m)return setCurrent(m.id);await curioToCard(c,null);if(c.cardId)setCurrent(c.cardId)}},"Want a beginner's first look instead?");
     kids.push(el("div",{class:"memory"},el("div",null,el("div",{class:"mono"},"From your Curiosity Cabinet"),el("div",null,"You wondered about ",el("em",null,c.text.charAt(0).toLowerCase()+c.text.slice(1)),". ",btn))));
   }
+  const ago=yearAgo();if(ago)kids.push(ago);
   kids.push(el("div",null,"Did something else? ",el("button",{class:"linkish",type:"button",onclick:()=>{go("log");openOther()}},"Log it in your Trail Log")));
   box.replaceChildren(...kids);
 }

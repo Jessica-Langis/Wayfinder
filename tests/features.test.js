@@ -8,7 +8,10 @@ const clean = errors => assert.deepStrictEqual(errors.filter(e => !/Service Work
 test("every card, trail, place and built-in book is still there", async () => {
   const { page, ctx } = await h.open();
   const now = await page.evaluate("({cards:DECK.map(c=>c.id),trails:TRAILS.map(t=>[t.id,t.stages.length]),places:PLACES.map(p=>p.id),books:LOCAL_BOOKS.map(b=>b[0])})");
-  assert.deepStrictEqual(now, was);
+  // Cards can be added, but none may disappear or change place: ratings and history point at these ids.
+  assert.deepStrictEqual(now.cards.filter(id => was.cards.includes(id)), was.cards);
+  assert.equal(new Set(now.cards).size, now.cards.length, "ids are unique");
+  assert.deepStrictEqual({ ...now, cards: 0 }, { ...was, cards: 0 });
   await ctx.close();
 });
 

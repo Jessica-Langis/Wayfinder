@@ -6,6 +6,13 @@ Wayfinder hands you one small adventure at a time. It might be something familia
 
 > You don't have to be good at something to enjoy it. You don't have to finish something for it to be worthwhile. And you don't have to know where you're going to start exploring.
 
+## Things to come back for
+
+- **+** beside the gear saves an idea in a few seconds; it becomes a card. Long-pressing the installed icon offers the same.
+- **Trail Log → Made** is a wall of what you've made, by season; photos can be added later.
+- Today mentions what you did this week in an earlier year, once there is one.
+- Winter and spring have extra at-home cards.
+
 ## How picks work
 
 Hard rules (supplies, time, daylight, season, weather, "Not for me") decide what can be offered; what you've done and liked tilts the odds. See [docs/RECOMMENDATIONS.md](docs/RECOMMENDATIONS.md). Unfinished activities wait under "Pick up where you left off".

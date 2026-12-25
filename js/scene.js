@@ -848,14 +848,19 @@ async function wxRefresh(force){
   const st=wxLoad();if(!st.on||st.lat==null){applyWx();return}
   if(!force&&st.at&&Date.now()-st.at<30*60e3){applyWx();return}
   renderWxPanel();
+  // A reply that arrives after the town was changed, or weather turned off, is dropped.
+  const keep=fill=>{const now=wxLoad();if(!now.on||now.lat!==st.lat||now.lon!==st.lon)return;fill(now);wxStore(now)};
   const ac=window.AbortController?new AbortController():null,to=setTimeout(()=>ac&&ac.abort(),10000);
   try{
     const u="https://api.open-meteo.com/v1/forecast?latitude="+st.lat+"&longitude="+st.lon+"&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&forecast_days=2&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto";
     const r=await fetch(u,ac?{signal:ac.signal}:undefined);if(!r.ok)throw new Error("weather "+r.status);const j=await r.json();
-    st.cur={temp:Math.round(j.current.temperature_2m),code:j.current.weather_code,wind:j.current.wind_speed_10m};const h=j.hourly;
-    st.hours=h&&Array.isArray(h.time)?h.time.map((t,k)=>[t,h.temperature_2m[k],(h.precipitation_probability||[])[k],h.weather_code[k],h.wind_speed_10m[k]]):[];
-    st.at=Date.now();delete st.err;wxStore(st);
-  }catch(e){st.err=Date.now();wxStore(st)}
+    const h=j.hourly;
+    keep(now=>{
+      now.cur={temp:Math.round(j.current.temperature_2m),code:j.current.weather_code,wind:j.current.wind_speed_10m};
+      now.hours=h&&Array.isArray(h.time)?h.time.map((t,k)=>[t,h.temperature_2m[k],(h.precipitation_probability||[])[k],h.weather_code[k],h.wind_speed_10m[k]]):[];
+      now.at=Date.now();delete now.err;
+    });
+  }catch(e){keep(now=>{now.err=Date.now()})}
   clearTimeout(to);
   applyWx();
 }
