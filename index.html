@@ -72,8 +72,11 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
     </div>
     <button class="fsum" id="fsum" type="button" aria-controls="filters" aria-expanded="false"><span id="fsum-t"></span><span class="fsum-a">More</span></button>
     <div class="notice" id="recovered" role="alert" hidden></div>
+    <div id="resume"></div>
     <p class="sub" id="daynote" hidden></p>
     <article class="card" id="card" aria-label="Today's card"></article>
+    <p class="sub" id="wxwindow" hidden></p>
+    <div id="alts"></div>
     <div class="under" id="under"></div>
     <div id="next-step-match"></div>
     <div id="next-step-today"></div>
@@ -406,8 +409,14 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
     <section class="panel">
       <div class="head"><h2>Preferences</h2><span class="mono">How Wayfinder picks</span></div>
       <div class="grid2" id="prefs"></div>
+      <details class="box" id="freebox"><summary>Usual free time (optional)</summary>
+        <p class="sub">Set this and Today starts with the right length. Tapping a time on Today always wins for that day.</p>
+        <div class="rows" id="freeprofile"></div>
+      </details>
       <div class="fgroup"><span class="mono">What sounds good (comes up more often)</span><div class="shelf" id="likes" role="group" aria-label="What sounds good"></div></div>
-      <div><button class="btn small" type="button" id="setup-again">Ask me the three questions again</button></div>
+      <div class="next-step-buttons"><button class="btn small" type="button" id="setup-again">Ask me the three questions again</button>
+        <button class="btn small" type="button" id="forget-learned">Forget what it has learned</button></div>
+      <p class="sub">Forgetting clears what was picked up from what you've done and skipped. Your log, "Not for me" answers and "What sounds good" stay.</p>
     </section>
     <section class="panel" id="yours">
       <div class="head"><h2>Make it yours</h2><span class="mono">How it talks and looks</span></div>
@@ -450,6 +459,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
         <button class="btn" type="button" id="wx-off" hidden>Turn off</button>
       </div>
       <p class="sub" id="wx-status" aria-live="polite"></p>
+      <form class="form" id="wx-town-form"><label class="f" for="wx-town">Or type a town<input type="text" id="wx-town" maxlength="60" autocomplete="address-level2"></label><div><button class="btn small" type="submit">Use this town</button></div></form>
     </section>
     <section class="panel" id="vblink">
       <div class="head"><h2>Vision board</h2><span class="mono">Google Drive</span></div>
@@ -496,6 +506,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
 <script src="js/content.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/recommend.js"></script>
+<script src="js/engine.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/vision.js"></script>
 <script src="js/today.js"></script>
@@ -504,6 +515,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
 <script src="js/reading.js"></script>
 <script src="js/log-basecamp.js"></script>
 <script src="js/setup.js"></script>
+<script src="js/continue.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/personal.js"></script>

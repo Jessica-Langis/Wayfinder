@@ -27,8 +27,8 @@ function isFirstNow(card){return !!card.first&&!state.interests[topicOf(card)]}
 // Established outdoor cards still plan for tomorrow after 6. Evening cards use today's remaining light.
 function planWindow(evening=false){
   const d=new Date(),h=d.getHours()+d.getMinutes()/60;
-  if(!evening&&h>=18){const t=new Date(d.getTime()+864e5);return {start:state.prefs.start,set:sunTimes(t).set,tomorrow:true}}
-  return {start:evening?h:Math.max(h,state.prefs.start),set:sunTimes(d).set,tomorrow:false};
+  if(!evening&&h>=18){const t=new Date(d.getTime()+864e5);return {start:startHour(t),set:sunTimes(t).set,tomorrow:true}}
+  return {start:evening?h:Math.max(h,startHour(d)),set:sunTimes(d).set,tomorrow:false};
 }
 const todayWindow=()=>new Date().getHours()>=16?"evening":"day";
 function recordToday(id,passed=false){
@@ -74,8 +74,11 @@ function eligible(opts){
   }
   const passed=new Set(state.todayHistory.filter(row=>row.passed&&row.date===today()).map(row=>row.id));
   const wet=badWeather()&&state.where!=="out";
+  // Work in progress is offered through "Pick up where you left off", never dealt again at random.
+  const waiting=new Set(state.unfinished.map(r=>r.id));
   return allIdeas().filter(i=>{
     if(!i||!Array.isArray(i.needs))return false;
+    if(waiting.has(i.id))return false;
     if(!i.needs.every(n=>shelf.has(n)))return false;
     if(!opts.loose){
       if(i.mins>state.time)return false;
@@ -88,7 +91,7 @@ function eligible(opts){
     if(!daylightOK(i,i.evening?planWindow(true):win))return false;
     if(passed.has(i.id))return false;
     const cooldown=state.ratings[i.id]==="again"?1:i.evening?2:10;
-    if((recent.get(i.id)??10)<cooldown)return false;
+    if(similarIds(i.id).some(id=>(recent.get(id)??10)<(id===i.id?cooldown:Math.min(cooldown,5))))return false;
     if(i.chore&&state.prefs.chores==="never")return false;
     if(turnedDown(i))return false;
     const tr=TRAIL_OF[i.id];
@@ -103,26 +106,6 @@ function eligible(opts){
   });
 }
 function moodsOf(i){const m=new Set(Array.isArray(i.moods)?i.moods:catInfo(i.cat).mood);if(i.first)m.add("curious");if(i.where==="out")m.add("restless");return [...m]}
-function weightOf(i){
-  const ed=EDITIONS[season()],lastCats=state.journal.slice(0,5).map(j=>j.cat);
-  let x=(ed.boost[i.cat]||1);
-  x*=Math.pow(0.6,lastCats.filter(c=>c===i.cat).length);
-  if(i.chore)x*=i.evening?0.55:0.12;
-  if(i.seasons)x*=1.3;
-  if(isFirstNow(i))x*={rarely:0.35,sometimes:1,often:2.2}[state.prefs.newness]||1;
-  const tp=topicOf(i);if(tp&&state.interests[tp]==="yes")x*=1.6;
-  const tr=TRAIL_OF[i.id];if(tr&&trailStarted(tr.trail))x*=1.3;
-  if(i.custom)x*=1.4;
-  if(state.likes.includes(i.cat))x*=1.6;
-  if(i.fromCurio)x*=1.3;
-  if(i.studio)x*=0.5;
-  x*=energyWeight(i);
-  if(i.where==="out"&&niceWeather())x*=1.4;
-  const fl=state.ratings[i.id];if(fl==="again")x*=1.7;
-  const lastShown=state.todayHistory.find(row=>row.id===i.id);
-  if(lastShown){const age=daysAgo(lastShown.date);if(age>=0&&age<4)x*=age===0?0.2:fl==="again"?0.9:0.55;}
-  return x;
-}
 // Energy is how much effort you have today (mood is what sounds good). It leans the deck; it never hides anything. Resets each morning.
 const ENERGY=[["low","Low"],["ok","Okay"],["up","Up for it"]];
 function energyNow(){const e=state.energy||{};return e.date===today()?e.level:""}
@@ -141,6 +124,7 @@ function surprise(){
   if(state.current?.started)return;
   const pool=eligible({loose:true,noStudio:true}).filter(i=>i.id!==cur);
   if(!pool.length){toast("Nothing new to surprise you with right now.");return}
+  keepCurrent();
   const pick=pool[Math.floor(Math.random()*pool.length)];state.current={id:pick.id,date:today(),started:null,surprise:true};state.pending=null;pruneOnce();save();renderAll();dealCard();
   const cd=$("card");if(cd.scrollIntoView)cd.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});toast("Surprise! "+pick.t+".");
 }
@@ -154,12 +138,15 @@ function leanEvening(pool,w){
   return w.map((x,k)=>is[k]?Math.min(x*lift,Math.max(x,rest/4)):x);
 }
 function draw(excludeId){
+  keepCurrent();
   let pool=eligible().filter(i=>i.id!==excludeId);
   if(!pool.length)pool=eligible();
   if(!pool.length){state.current=null;pruneOnce();return}
   const evening=todayWindow()==="evening";
   if(new Date().getHours()>=18){const now=pool.filter(i=>i.where!=="out"||i.evening);if(now.length)pool=now} // no "for tomorrow" outings tonight
-  let w=pool.map(weightOf);if(evening)w=leanEvening(pool,w);
+  const ctx=scoreContext();
+  let w=pool.map(i=>weightOf(i,ctx));if(evening)w=leanEvening(pool,w);
+  w=balance(pool,w);
   let r=Math.random()*w.reduce((a,b)=>a+b,0),pick=pool[0];
   for(let k=0;k<pool.length;k++){r-=w[k];if(r<=0){pick=pool[k];break}}
   state.current={id:pick.id,date:today(),started:null,window:todayWindow()};
@@ -168,12 +155,13 @@ function draw(excludeId){
 function pruneOnce(){state.custom=state.custom.filter(c=>!c.once||(state.current&&state.current.id===c.id))}
 function mayReplaceStarted(nextId){
   const c=state.current,card=c&&c.started&&findIdea(c.id);
-  return !card||c.id===nextId||window.confirm("You've started \u201c"+card.t+"\u201d. Set it aside and switch?");
+  return !card||c.id===nextId||window.confirm("You've started \u201c"+card.t+"\u201d. Keep it for later and switch?");
 }
 // Opens a card you picked yourself. Returns false if you chose to keep the one you started.
 function setCurrent(id){
+  if(state.unfinished.some(r=>r.id===id))return resume(id);
   if(!mayReplaceStarted(id))return false;
-  if(!(state.current&&state.current.id===id&&state.current.started))state.current={id,date:today(),started:null,chosen:true};
+  if(!(state.current&&state.current.id===id&&state.current.started)){keepCurrent();state.current={id,date:today(),started:null,chosen:true}}
   state.pending=null;save();renderAll();go("today");dealCard();return true;
 }
 

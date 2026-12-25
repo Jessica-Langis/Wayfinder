@@ -86,7 +86,7 @@ function ideaFrom(sp,medium,cat){
     why:[sp.motif&&("The idea: "+sp.motif+"."),sp.on&&("Goes on "+sp.on+"."),sp.size&&("About "+sp.size+".")].filter(Boolean).join(" ")||sp.why||"",
     steps:sp.steps&&sp.steps.length?sp.steps:["Make it"],pair:sp.tip||""};
 }
-function doToday(idea){if(!mayReplaceStarted(idea.id))return;state.current=null;pruneOnce();state.custom.push(idea);const missing=idea.needs.filter(n=>!owned().has(n));setCurrent(idea.id);if(missing.length)toast("Heads up: needs "+missing.map(supplyName).join(", "))}
+function doToday(idea){if(!mayReplaceStarted(idea.id))return;keepCurrent();state.current=null;pruneOnce();state.custom.push(idea);const missing=idea.needs.filter(n=>!owned().has(n));setCurrent(idea.id);if(missing.length)toast("Heads up: needs "+missing.map(supplyName).join(", "))}
 function saveVault(item){state.vault.unshift(Object.assign({id:uid("v"),date:today()},item));save();renderVault();toast("Saved to the vault.")}
 function renderSparks(){
   const box=$("sparks");const sp=state.sparks&&state.sparks.list;

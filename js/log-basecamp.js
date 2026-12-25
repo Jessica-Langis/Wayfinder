@@ -158,7 +158,7 @@ const KIND_OF_SEASON={winter:"cabin",spring:"spring",summer:"lake",autumn:"fall"
 function applySeasonTheme(){const k=seasonKind(),root=document.documentElement;if(root.getAttribute("data-season")!==k){root.setAttribute("data-season",k);root.removeAttribute("data-sky");if(scene.sun)updateSun()}}
 function renderAll(){
   registerCustomCats();applyCompact();
-  const parts=[renderSetup,renderHeader,renderFilters,renderCard,renderUnder,renderFreeTime,renderExplore,renderStudioMode,renderSparks,renderVault,renderSettings,renderReading,renderFinder,renderChallenge,renderLog,renderRecapNudge,
+  const parts=[renderSetup,renderResume,renderWindow,renderAlternatives,renderFreeProfile,renderHeader,renderFilters,renderCard,renderUnder,renderFreeTime,renderExplore,renderStudioMode,renderSparks,renderVault,renderSettings,renderReading,renderFinder,renderChallenge,renderLog,renderRecapNudge,
     renderShelf,renderAlmost,renderCustom,renderHidden,renderPrefs,renderStatic,renderYours,renderCustomCats,renderPetPanel,renderBirthday,renderWxPanel,renderVision,renderVbLink,renderPremigrate,renderBackup];
   // One broken section must never take the rest of the page down with it.
   for(const f of parts){try{f()}catch(e){console.error("Wayfinder: "+f.name+" failed",e)}}
@@ -203,6 +203,6 @@ $("otherform").addEventListener("submit",async e=>{
   e.preventDefault();const t=$("o-title").value.trim();if(!t)return;
   const entry={uid:uid("j"),id:uid("other"),t:t.slice(0,80),cat:$("o-cat").value,date:today(),note:$("o-note").value.trim().slice(0,140),kept:$("o-keep").checked};
   if(!await attachPhoto(entry,$("o-photo")))return;
-  state.journal.unshift(entry);askToPersist();const ok=save();if(ok){e.target.reset();$("otherform").hidden=true}renderAll();toast("Logged.");
+  entry.at=Date.now();state.journal.unshift(entry);askToPersist();const ok=save();if(ok){e.target.reset();$("otherform").hidden=true}renderAll();toast("Logged.");
 });
 $("setup-again").addEventListener("click",()=>{state.setup="todo";setupStep=0;setupDraft=null;save();renderAll();go("today")});

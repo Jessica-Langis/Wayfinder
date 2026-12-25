@@ -9,7 +9,7 @@ function downloadText(filename,data){const a=document.createElement("a");a.href=
 async function exportBackup(){
   if(!dataReady){toast("Still loading your data. Try again in a moment.");return}
   const snapshot=JSON.parse(JSON.stringify(state)),pics={};let missing=0;
-  for(const id of new Set(snapshot.journal.map(j=>j.photo).filter(Boolean))){
+  for(const id of new Set(snapshot.journal.concat(snapshot.unfinished||[],snapshot.current||[]).map(j=>j.photo).filter(Boolean))){
     try{const b=await photos.blob(id);if(b)pics[id]=await blobDataURL(b);else missing++}catch(e){missing++}
   }
   const data=JSON.stringify({app:"wayfinder",exported:new Date().toISOString(),state:snapshot,photos:pics},null,1);
