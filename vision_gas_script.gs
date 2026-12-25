@@ -15,7 +15,7 @@
 //    2. Project Settings (gear icon) → Script Properties → Add:
 //         FOLDER_ID       the Drive folder's ID (the part of its link
 //                         after /folders/, without any ?… on the end)
-//         CLIENT_ID       a Google Sign-In OAuth client ID (Family Hub's
+//         CLIENT_ID       a Google Sign-In OAuth client ID (an existing one, such as another app's
 //                         works). In Google Cloud Console → APIs &
 //                         Services → Credentials → that client → add
 //                         Wayfinder's site to Authorized JavaScript

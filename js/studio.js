@@ -59,7 +59,7 @@ async function runSparks(e){
   btn.disabled=true;st.textContent="Thinking up three ideas…";
   if(sparkCtl)sparkCtl.abort();sparkCtl=new AbortController();
   const shelf=[...owned()].map(supplyName).join(", ");
-  const prompt=`You help someone in Chelan County, Washington who loves the outdoors, hiking, paddleboarding, reading and quiet mornings with coffee. Don't assume artistic skill: keep ideas beginner-friendly and forgiving. They mostly make things for themselves and their home.
+  const prompt=`You help someone who enjoys making things, reading and being outdoors. Don't assume artistic skill: keep ideas beginner-friendly and forgiving. They mostly make things for themselves and their home.
 Suggest exactly 3 distinct, specific project ideas.
 Theme or mood: ${theme||"surprise me, something for "+season()}
 Season: ${EDITIONS[season()].name} (${EDITIONS[season()].line}). Lean the colors toward this season.

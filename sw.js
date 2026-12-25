@@ -4,16 +4,16 @@
 //
 // The block below is written by tools/stamp.js. Run `npm run stamp` after changing any file in the list.
 // -- stamp:start --
-const VERSION = "021272d6c47c";
+const VERSION = "3aa4f9148804";
 const FILES = {
-  "index.html": "ab6c4fe144a760ae18cdc62dd34ab8a9bbb2efed57d4a677e87b18ecdbb58196",
+  "index.html": "5c3d238ee81f25f53b06af65888558e03e44352ff390fe021fac4072b959e377",
   "manifest.webmanifest": "160c4925cab2745171901d715b71c5a35e265abc32651674050bfcbb927b8009",
   "icons/favicon-32.png": "5002bfff3a146e9c641a72bf3c7a6be18032a59acd14accddecc2f3bae400310",
   "icons/apple-touch-icon.png": "321209a4b567f7911e21839ba044f2a3ecfba16c72b2a1e1b22cd54fabfa040d",
   "css/base.css": "99380802633a1375a05392444727f528c622d4efe75c381bb95aea613d520c51",
   "css/app.css": "9ab0ea126d78d1f3abc1456e836641adc5ab1f880aebcbfc025735ac775b22bc",
   "scene/cabin-art.js": "997ed5c9d2352431cfcd045d3b48e0c5041380fa21ce86a5b1916fdbd7363904",
-  "js/content.js": "36bf53bfaf55a8cdd560d792571232978d69993bd2e171e6e21e2743d3d707a2",
+  "js/content.js": "7322f8ccbc15559e8648e942c1d04cceed5722706ffd588c818cffbc75b6c9cc",
   "js/storage.js": "33ed271f27e9dbc980f3ba1dd8097f51c5ca599917546b21fdde6539f0910f5a",
   "js/recommend.js": "3dee486fa1c1804d3579e155c0a56c0701a6bce5e673ac73110fb5491aaa31f6",
   "js/engine.js": "66375575161cdd2815a91ad1908af107ac53137f43068b3d3c7b0dacc4e9b8ce",
@@ -21,9 +21,9 @@ const FILES = {
   "js/vision.js": "56d165ea0f370cc90ea2416cdd4031e8e1f04653376ecd5ce86b84874a599ba7",
   "js/today.js": "342013853aaf2ddb26eb149d78f07b0a0f82ba689e80f710246a7a35584b57d0",
   "js/explore.js": "c72e2bc9b810569ec4beb434665178d447ffe8d1732619deaba7831e0a605081",
-  "js/studio.js": "c56eeeaa293b21058aa1576807cc5df4b7d057f8c36f300429b69c3d20d4021f",
+  "js/studio.js": "529142de6a14e2c224bc633c58e39dcb5a9fe1d3e01d5ebd29d0c7a4ce7938fc",
   "js/reading.js": "8e1cbdc346ef3633484072198ef99979593944c32496504c7f40fe8858dccd9c",
-  "js/log-basecamp.js": "fd650eae4be052be3b57ee43f1d4f61ae5ea268cdff28b2e0da76631b16617db",
+  "js/log-basecamp.js": "81dfc476d17910f2e0d1789177be2a82f3c8b0ba8923fbb92c1e7d4f162349ec",
   "js/setup.js": "528e724c08a38a0c8c63d3fae9c756e72e7433ad98e50d9c21a4be0ac67f731a",
   "js/continue.js": "6d940d9978e8000ee3f8ee0ba9f0dc88db4f6ea0e073da7eb3e4f747fad92b7e",
   "js/backup.js": "6276ed21d9c9404eec2836e26c4a37220561d74558b200272e0776b30c40ea50",

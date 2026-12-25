@@ -144,7 +144,7 @@ function renderStatic(){
 function renderHeader(){
   $("petfact").hidden=!petNow();
   const d=new Date();
-  $("today").textContent=d.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"})+" · Chelan County";
+  $("today").textContent=d.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});
   const h=d.getHours(),hd=holDate();scene.hol=holidaysOn(hd);computeMood();
   const hg=holidayGreeting(scene.hol,hd),hl=hg?null:heroLine(),gr=$("greet");gr.classList.toggle("quote",!!hl);
   gr.textContent=hg?hg:hl?"“"+hl.t+"” — "+hl.b:toneGreeting(14);
