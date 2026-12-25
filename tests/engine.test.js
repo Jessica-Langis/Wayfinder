@@ -244,7 +244,7 @@ test("forecast: shows a window worded as a forecast, goes quiet when stale, offl
   let online = true;
   await context.route(u => u.hostname !== "localhost" && u.protocol.startsWith("http"), r => {
     const u = r.request().url();
-    if (online && u.includes("api.open-meteo.com")) return r.fulfill({ json: forecast("2026-10-14"), headers: { "access-control-allow-origin": "*" } });
+    if (online && u.startsWith("https://api.open-meteo.com/")) return r.fulfill({ json: forecast("2026-10-14"), headers: { "access-control-allow-origin": "*" } });
     if (online && u.includes("geocoding-api")) return r.fulfill({ json: { results: [{ name: "Spokane", latitude: 47.66, longitude: -117.43 }] }, headers: { "access-control-allow-origin": "*" } });
     return r.abort();
   });
@@ -254,7 +254,8 @@ test("forecast: shows a window worded as a forecast, goes quiet when stale, offl
   await h.tab(page, "basecamp");
   await page.evaluate(() => { for (const d of document.querySelectorAll("#v-basecamp details")) d.open = true; });
   await page.fill("#wx-town", "Spokane"); await page.press("#wx-town", "Enter");
-  await until(page, () => /Spokane/.test(document.getElementById("wx-status").textContent));
+  // "Showing", not just the name: the "Looking up" message names the town before the answer arrives.
+  await until(page, () => /Showing Spokane/.test(document.getElementById("wx-status").textContent));
   online = false;
   await page.clock.setSystemTime(new Date("2026-10-14T23:00:00-07:00"));
   await page.reload(); await h.settle(page);
