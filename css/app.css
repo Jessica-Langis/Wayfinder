@@ -439,3 +439,8 @@ html[data-view]:not([data-view="today"]) :is(.hero-date,.hero p,.chips){display:
 .toast.has-undo{pointer-events:auto;display:flex;gap:14px;align-items:center}
 .toast .undo{background:var(--bg);color:var(--ink);border:0;border-radius:999px;padding:6px 14px;font-family:var(--f-display);font-weight:700;min-height:36px}
 .toast:not(.show) .undo{visibility:hidden}
+
+#v-today.in-setup>:not(#setup):not(#recovered){display:none!important}
+#setup h2{margin:0;font-family:var(--f-display)}
+.setup-nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:10px 0;z-index:2}
+@media (max-width:640px){.setup-nav{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}

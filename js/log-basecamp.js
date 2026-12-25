@@ -124,6 +124,7 @@ function renderHidden(){
     el("button",{class:"btn small",type:"button",onclick:()=>{delete state.ratings[i.id];save();renderAll()}},"Bring back"))));
 }
 function renderPrefs(){
+  $("likes").replaceChildren(...likeButtons(state.likes,()=>{save()}));
   const P=state.prefs;
   const mk=(id,label,opts,val,onc)=>{const s=el("select",{id},opts.map(([v,l])=>el("option",{value:v},l)));s.value=String(val);s.addEventListener("change",()=>{onc(s.value);if(!(state.current&&state.current.started))draw();save();renderAll()});return el("label",{class:"f",for:id},label,s)};
   const hours=[];for(let h=11;h<=18;h++)hours.push([String(h),fmtClock(h)]);
@@ -156,7 +157,7 @@ const KIND_OF_SEASON={winter:"cabin",spring:"spring",summer:"lake",autumn:"fall"
 function applySeasonTheme(){const k=seasonKind(),root=document.documentElement;if(root.getAttribute("data-season")!==k){root.setAttribute("data-season",k);root.removeAttribute("data-sky");if(scene.sun)updateSun()}}
 function renderAll(){
   registerCustomCats();applyCompact();
-  const parts=[renderHeader,renderFilters,renderCard,renderUnder,renderFreeTime,renderExplore,renderStudioMode,renderSparks,renderVault,renderSettings,renderReading,renderFinder,renderChallenge,renderLog,renderRecapNudge,
+  const parts=[renderSetup,renderHeader,renderFilters,renderCard,renderUnder,renderFreeTime,renderExplore,renderStudioMode,renderSparks,renderVault,renderSettings,renderReading,renderFinder,renderChallenge,renderLog,renderRecapNudge,
     renderShelf,renderAlmost,renderCustom,renderHidden,renderPrefs,renderStatic,renderYours,renderCustomCats,renderPetPanel,renderBirthday,renderWxPanel,renderVision,renderVbLink,renderPremigrate,renderBackup];
   // One broken section must never take the rest of the page down with it.
   for(const f of parts){try{f()}catch(e){console.error("Wayfinder: "+f.name+" failed",e)}}
@@ -203,3 +204,4 @@ $("otherform").addEventListener("submit",async e=>{
   if(!await attachPhoto(entry,$("o-photo")))return;
   state.journal.unshift(entry);askToPersist();const ok=save();if(ok){e.target.reset();$("otherform").hidden=true}renderAll();toast("Logged.");
 });
+$("setup-again").addEventListener("click",()=>{state.setup="todo";setupStep=0;setupDraft=null;save();renderAll();go("today")});

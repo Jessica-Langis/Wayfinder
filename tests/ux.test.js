@@ -161,3 +161,42 @@ test("U6: 'not yet' keeps it and remembers when it began; 'set it aside' offers 
   assert.notEqual(s.current.id, "c1"); assert.equal(s.journal.length, 0); assert.equal(s.custom.length, 1);
   await ctx.close();
 });
+
+test("U2: a new visitor answers three questions and gets a card that fits them", async () => {
+  const { page, ctx, errors } = await h.open({ fresh: true, viewport: PHONE });
+  assert.equal(await page.isVisible("#card"), false);
+  assert.equal(await page.locator('#setup [aria-pressed="true"]').count(), 0, "nothing is assumed");
+  await page.locator("#setup button", { hasText: "Sketchbook" }).click();
+  await page.click("#setup-next");
+  await page.locator("#setup-time button", { hasText: "30 min" }).click(); await page.selectOption("#setup-start", "16");
+  await page.click("#setup-next");
+  await page.locator("#setup button", { hasText: "Make" }).click();
+  await page.click("#setup-next"); await h.settle(page);
+  const s = await h.stored(page);
+  assert.deepStrictEqual([s.setup, s.shelf, s.time, s.prefs.start, s.likes], ["", ["sketch"], 30, 16, ["make"]]);
+  assert.equal(await page.isVisible("#card h2"), true);
+  const needs = await page.evaluate(() => findIdea(state.current.id).needs);
+  assert.ok(needs.every(n => n === "sketch"), needs.join());
+  await page.reload(); await h.settle(page);
+  assert.equal(await page.isVisible("#setup"), false, "asked once");
+  await h.tab(page, "basecamp"); await page.click("#setup-again"); await h.settle(page);
+  assert.equal(await page.locator('#setup [aria-pressed="true"]').count(), 1, "starts from what's saved");
+  assert.deepStrictEqual(errors.filter(e => !/ERR_|Service/.test(e)), []);
+  await ctx.close();
+});
+
+test("U2: it can be skipped, survives being left half done, and never appears over existing data", async () => {
+  let { page, ctx } = await h.open({ fresh: true });
+  await page.reload(); await h.settle(page);
+  assert.equal(await page.isVisible("#setup"), true, "still waiting after a reload");
+  await page.click("#setup-skip"); await h.settle(page);
+  const s = await h.stored(page);
+  assert.equal(s.setup, ""); assert.ok(s.shelf.length > 5); assert.equal(await page.isVisible("#card h2"), true);
+  await ctx.close();
+  for (const name of ["first-release", "deployed-bc5135a", "redesign-455d1cf", "current-94fa7ef"]) {
+    const fx = require(`./fixtures/${name}.json`);
+    ({ page, ctx } = await h.open({ raw: JSON.stringify(fx.data || fx) }));
+    assert.equal(await page.isVisible("#setup"), false, name);
+    await ctx.close();
+  }
+});

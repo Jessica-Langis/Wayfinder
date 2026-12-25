@@ -58,6 +58,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
 
   <!-- TODAY -->
   <div class="view" id="v-today">
+    <section class="panel" id="setup" aria-labelledby="setup-h" hidden></section>
     <div class="filters" id="filters">
       <div class="fgroup f-time"><span class="mono">How much time?</span><div class="seg" id="f-time" role="group" aria-label="Time available"></div></div>
       <div class="fgroup"><span class="mono">Where</span><div class="seg" id="f-where" role="group" aria-label="Where"></div></div>
@@ -401,6 +402,8 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
     <section class="panel">
       <div class="head"><h2>Preferences</h2><span class="mono">How Wayfinder picks</span></div>
       <div class="grid2" id="prefs"></div>
+      <div class="fgroup"><span class="mono">What sounds good (comes up more often)</span><div class="shelf" id="likes" role="group" aria-label="What sounds good"></div></div>
+      <div><button class="btn small" type="button" id="setup-again">Ask me the three questions again</button></div>
     </section>
     <section class="panel" id="yours">
       <div class="head"><h2>Make it yours</h2><span class="mono">How it talks and looks</span></div>
@@ -494,6 +497,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
 <script src="js/studio.js"></script>
 <script src="js/reading.js"></script>
 <script src="js/log-basecamp.js"></script>
+<script src="js/setup.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/personal.js"></script>
