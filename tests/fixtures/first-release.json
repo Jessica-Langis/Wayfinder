@@ -1,0 +1,79 @@
+{
+ "shelf": [
+  "emb",
+  "stab",
+  "ethread",
+  "blanks",
+  "vinyl",
+  "adh",
+  "htv",
+  "iron",
+  "jars",
+  "bins",
+  "bags",
+  "boots",
+  "car",
+  "book",
+  "journal",
+  "brush",
+  "tape"
+ ],
+ "journal": [
+  {
+   "id": "d1",
+   "t": "Plan the first paddle of 2027",
+   "cat": "dream",
+   "date": "2026-10-14",
+   "note": "a synthetic note from first-release"
+  }
+ ],
+ "custom": [
+  {
+   "id": "cmv8jaqws6170",
+   "custom": true,
+   "cat": "make",
+   "t": "My own synthetic idea",
+   "mins": 30,
+   "where": "home",
+   "needs": [],
+   "steps": [],
+   "why": "",
+   "pair": ""
+  }
+ ],
+ "current": {
+  "id": "m12",
+  "date": "2026-10-14",
+  "started": null
+ },
+ "time": 180,
+ "where": "any",
+ "skips": 0,
+ "skipDay": "2026-10-14",
+ "books": [
+  {
+   "id": "bmv8jaqwvff95",
+   "title": "Synthetic Finished Book",
+   "author": "A. Writer",
+   "pages": 200,
+   "page": 200,
+   "status": "done",
+   "lines": [],
+   "finished": "2026-10-14",
+   "added": "2026-10-14"
+  },
+  {
+   "id": "bmv8jaqwxx43c",
+   "title": "Synthetic Current Book",
+   "author": "",
+   "pages": 300,
+   "page": 0,
+   "status": "reading",
+   "lines": [],
+   "finished": "",
+   "added": "2026-10-14"
+  }
+ ],
+ "settings": [],
+ "sparks": []
+}

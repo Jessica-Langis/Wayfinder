@@ -1,0 +1,12 @@
+{
+  "name": "wayfinder",
+  "private": true,
+  "description": "Development-only tooling. The app itself has no build step and no dependencies.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "stamp": "node tools/stamp.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}
