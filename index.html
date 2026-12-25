@@ -424,6 +424,9 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:640px){.toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.card.deal,.card.cheer{animation:none}.card.toss{transition:none}}
+.banner{position:fixed;z-index:60;top:0;left:0;right:0;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#7a2318;color:#fff;font-size:14px}
+.banner[hidden]{display:none}
+.banner .btn{background:#fff;color:#1a1a1a}
 </style>
 </head>
 <body>
@@ -442,6 +445,10 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="banner" id="savewarn" role="alert" hidden>
+  <span>Your latest change is not saved on this device. Save a backup now so nothing is lost.</span>
+  <button class="btn small" type="button" id="savewarn-export">Save a backup</button>
+</div>
 
 <div class="wrap">
   <nav class="tabs" aria-label="Sections">
@@ -783,6 +790,11 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--b
         </form>
       </details>
       <div class="journal" id="customList"></div>
+    </section>
+    <section class="panel" id="hiddenPanel" hidden>
+      <div class="head"><h2>Not for me</h2></div>
+      <p class="sub">Wayfinder won't offer these. Bring one back any time.</p>
+      <div class="rows" id="hiddenList"></div>
     </section>
     <section class="panel">
       <div class="head"><h2>Preferences</h2><span class="mono">How Wayfinder picks</span></div>
@@ -1225,26 +1237,93 @@ function keepBeforeUpgrade(saved,raw){
   try{if(!localStorage.getItem(PRE_KEY))localStorage.setItem(PRE_KEY,JSON.stringify({app:"wayfinder",exported:new Date().toISOString(),note:"Your Wayfinder data exactly as it was before the upgrade to version "+SCHEMA+".",state:saved}));preBackup="kept"}
   catch(e){preBackup="failed"}
 }
+// Keep unreadable data exactly as it was, under a key that is never overwritten.
+function quarantine(raw){
+  try{
+    let key=BAD_KEY;
+    for(let n=2;localStorage.getItem(key)!=null;n++){if(localStorage.getItem(key)===raw)return true;key=BAD_KEY+"."+n}
+    localStorage.setItem(key,raw);return localStorage.getItem(key)===raw;
+  }catch(e){return false}
+}
 function loadLocal(){
   let raw=null;try{raw=localStorage.getItem(LS)}catch(e){}
+  baseRaw=raw;
   if(raw==null){state=defaults();return}
   let saved=null;try{saved=JSON.parse(raw)}catch(e){}
   if(!isObj(saved)){
     // Never overwrite data we can't read: set it aside first, then start fresh.
-    try{if(!localStorage.getItem(BAD_KEY))localStorage.setItem(BAD_KEY,raw)}catch(e){}
-    let kept=false;try{kept=localStorage.getItem(BAD_KEY)!=null}catch(e){}
-    if(!kept)holdSaves=true; // couldn't set it aside, so this session won't write over it
+    if(!quarantine(raw))holdSaves=true; // couldn't set it aside, so this session won't write over it
     state=defaults();return;
   }
   keepBeforeUpgrade(saved,raw);
   state=adopt(saved);
 }
+// The JSON this copy of the app last read or wrote. If storage holds something else, another tab wrote it.
+let baseRaw=null,unsaved=false;
+const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// Three-way merge: what either side added stays, what either side removed stays removed, and this tab wins a true tie.
+function merge3(base,mine,theirs){
+  if(sameData(mine,theirs)||sameData(theirs,base))return mine;
+  if(sameData(mine,base))return theirs;
+  if(Array.isArray(mine)&&Array.isArray(theirs))return mergeList(Array.isArray(base)?base:[],mine,theirs);
+  if(isObj(mine)&&isObj(theirs)){
+    const b=isObj(base)?base:{},out={};
+    for(const k of new Set(Object.keys(mine).concat(Object.keys(theirs)))){
+      // Today's card is one choice, not a bag of fields: a started card wins over one that was only offered.
+      const v=k==="current"||k==="pending"?pickWhole(b[k],mine[k],theirs[k]):merge3(b[k],mine[k],theirs[k]);
+      if(v!==undefined)out[k]=v;
+    }
+    return out;
+  }
+  return mine;
+}
+function pickWhole(base,mine,theirs){return sameData(mine,base)||(theirs&&theirs.started&&!(mine&&mine.started))?theirs:mine}
+function keyed(list){
+  const seen=new Map();
+  return list.map(x=>{let k=!isObj(x)?JSON.stringify(x):x.uid?"u:"+x.uid:x.id!=null?"i:"+x.id+"|"+(x.date||""):JSON.stringify(x);
+    const n=seen.get(k)||0;seen.set(k,n+1);return [n?k+"#"+n:k,x]});
+}
+function mergeList(base,mine,theirs){
+  const b=new Map(keyed(base)),t=new Map(keyed(theirs)),m=keyed(mine),have=new Set(m.map(x=>x[0]));
+  const out=[];
+  for(const [k,x] of m){
+    if(t.has(k))out.push(merge3(b.get(k),x,t.get(k)));
+    else if(!b.has(k)||!sameData(x,b.get(k)))out.push(x);
+  }
+  const added=[],tail=[];let shared=false;
+  for(const [k,x] of keyed(theirs)){
+    if(have.has(k))shared=true;
+    else if(!b.has(k)||!sameData(x,b.get(k)))(shared?tail:added).push(x);
+  }
+  return added.concat(out,tail);
+}
+// Bring another tab's saved data into this one. The state object keeps its identity.
+function absorb(raw){
+  if(raw===baseRaw)return false;
+  let theirs=null,base=null;
+  try{theirs=JSON.parse(raw)}catch(e){}
+  if(!isObj(theirs)){quarantine(raw);return false}
+  try{base=JSON.parse(baseRaw)}catch(e){}
+  const merged=merge3(isObj(base)?base:{},state,theirs);
+  if(merged!==state){for(const k of Object.keys(state))if(!(k in merged))delete state[k];Object.assign(state,merged)}
+  baseRaw=raw;
+  return true;
+}
+function setUnsaved(v){unsaved=v;const w=$("savewarn");if(w)w.hidden=!v}
+// Returns false, and shows the warning, if the data did not reach storage.
 function save(){
-  if(holdSaves)return;
-  try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}
-  if(!dbRef)return;
+  if(holdSaves){setUnsaved(true);return false}
+  let ok=true;
+  try{
+    const stored=localStorage.getItem(LS);
+    if(stored!=null)absorb(stored);
+    const next=JSON.stringify(state);localStorage.setItem(LS,next);baseRaw=next;
+  }catch(e){ok=false}
+  setUnsaved(!ok);
+  if(!dbRef)return ok;
   clearTimeout(saveTimer);
   saveTimer=setTimeout(()=>{dbRef.set(JSON.parse(JSON.stringify(state))).catch(()=>setSync("Couldn't sync just now. Your changes are kept on this device."))},600);
+  return ok;
 }
 function setSync(t){$("syncnote").textContent=t}
 
@@ -1301,6 +1380,17 @@ function daylightOK(card,win){
 }
 
 // ================= picking =================
+// "Not for me" on a card, or "not my thing" on its topic, keeps it out of everything Wayfinder offers.
+// The card itself is kept: it can be opened by hand, or brought back in Basecamp.
+function turnedDown(card){
+  if(!card)return false;
+  if(state.ratings[card.id]==="nope")return true;
+  const tp=topicOf(card);return !!tp&&state.interests[tp]==="no";
+}
+function stepTurnedDown(row){
+  if(row.cardId&&state.ratings[row.cardId]==="nope")return true;
+  return allIdeas().some(i=>i.t===row.title&&turnedDown(i));
+}
 // opts.loose: "Surprise me" ignores time, where and mood (but still respects supplies, season, daylight and weather).
 function eligible(opts){
   opts=opts||{};
@@ -1328,8 +1418,7 @@ function eligible(opts){
     const cooldown=state.ratings[i.id]==="again"?1:i.evening?2:10;
     if((recent.get(i.id)??10)<cooldown)return false;
     if(i.chore&&state.prefs.chores==="never")return false;
-    const topic=topicOf(i);
-    if(topic&&state.interests[topic]==="no")return false;
+    if(turnedDown(i))return false;
     const tr=TRAIL_OF[i.id];
     if(tr&&!tr.trail.open){
       if(stageDone(i.id,done))return false;
@@ -1347,7 +1436,6 @@ function weightOf(i){
   let x=(ed.boost[i.cat]||1);
   x*=Math.pow(0.6,lastCats.filter(c=>c===i.cat).length);
   if(i.chore)x*=i.evening?0.55:0.12;
-  if(i.evening&&todayWindow()==="evening")x*=1.5;
   if(i.seasons)x*=1.3;
   if(isFirstNow(i))x*={rarely:0.35,sometimes:1,often:2.2}[state.prefs.newness]||1;
   const tp=topicOf(i);if(tp&&state.interests[tp]==="yes")x*=1.6;
@@ -1357,7 +1445,7 @@ function weightOf(i){
   if(i.studio)x*=0.5;
   x*=energyWeight(i);
   if(i.where==="out"&&niceWeather())x*=1.4;
-  const fl=state.ratings[i.id];if(fl==="again")x*=1.7;else if(fl==="nope")x*=0.2;
+  const fl=state.ratings[i.id];if(fl==="again")x*=1.7;
   const lastShown=state.todayHistory.find(row=>row.id===i.id);
   if(lastShown){const age=daysAgo(lastShown.date);if(age>=0&&age<4)x*=age===0?0.2:fl==="again"?0.9:0.55;}
   return x;
@@ -1383,24 +1471,38 @@ function surprise(){
   const pick=pool[Math.floor(Math.random()*pool.length)];state.current={id:pick.id,date:today(),started:null,surprise:true};state.pending=null;pruneOnce();save();renderAll();dealCard();
   const cd=$("card");if(cd.scrollIntoView)cd.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});toast("Surprise! "+pick.t+".");
 }
+// From 4 pm, gentle cards (short evening invitations and favorites) get half of the odds. Nothing else is shut out.
+function leanEvening(pool,w){
+  let gentle=0,rest=0;
+  const is=pool.map(i=>!!(i.evening||state.ratings[i.id]==="again"));
+  w.forEach((x,k)=>{if(is[k])gentle+=x;else rest+=x});
+  if(!gentle||!rest)return w;
+  const lift=Math.max(1,rest/gentle); // no single card may take more than about one draw in five
+  return w.map((x,k)=>is[k]?Math.min(x*lift,Math.max(x,rest/4)):x);
+}
 function draw(excludeId){
   let pool=eligible().filter(i=>i.id!==excludeId);
   if(!pool.length)pool=eligible();
   if(!pool.length){state.current=null;pruneOnce();return}
-  if(todayWindow()==="evening"){
-    const evening=pool.filter(i=>i.evening||state.ratings[i.id]==="again");
-    const easy=energyNow()==="low"?evening.filter(i=>i.energy==="low"):[];
-    if(easy.length)pool=easy;
-    else if(evening.length)pool=evening;
-  }
-  const w=pool.map(weightOf);
+  const evening=todayWindow()==="evening";
+  if(new Date().getHours()>=18){const now=pool.filter(i=>i.where!=="out"||i.evening);if(now.length)pool=now} // no "for tomorrow" outings tonight
+  let w=pool.map(weightOf);if(evening)w=leanEvening(pool,w);
   let r=Math.random()*w.reduce((a,b)=>a+b,0),pick=pool[0];
   for(let k=0;k<pool.length;k++){r-=w[k];if(r<=0){pick=pool[k];break}}
   state.current={id:pick.id,date:today(),started:null,window:todayWindow()};
   pruneOnce();
 }
 function pruneOnce(){state.custom=state.custom.filter(c=>!c.once||(state.current&&state.current.id===c.id))}
-function setCurrent(id){state.current={id,date:today(),started:null};state.pending=null;save();renderAll();go("today");dealCard()}
+function mayReplaceStarted(nextId){
+  const c=state.current,card=c&&c.started&&findIdea(c.id);
+  return !card||c.id===nextId||window.confirm("You've started \u201c"+card.t+"\u201d. Set it aside and switch?");
+}
+// Opens a card you picked yourself. Returns false if you chose to keep the one you started.
+function setCurrent(id){
+  if(!mayReplaceStarted(id))return false;
+  if(!(state.current&&state.current.id===id&&state.current.started))state.current={id,date:today(),started:null,chosen:true};
+  state.pending=null;save();renderAll();go("today");dealCard();return true;
+}
 
 // ================= routing =================
 const VIEWS=["today","explore","studio","reading","vision","log","basecamp"];
@@ -1430,7 +1532,7 @@ const GLYPHS={
 function glyph(cat){const sp=document.createElement("span");sp.style.display="inline-flex";sp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(GLYPHS[cat]||GLYPHS.dream)+'</svg>';return sp}
 const reduceMotion=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function dealCard(){const cd=$("card");if(reduceMotion)return;cd.classList.remove("deal");void cd.offsetWidth;cd.classList.add("deal")}
-let toastT;function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("show"),2600)}
+let toastT;function toast(t){const e=$("toast");e.textContent=unsaved?"Not saved. See the warning at the top.":t;e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("show"),2600)}
 function seg(id,opts,cur,onPick){$(id).replaceChildren(...opts.map(([v,l])=>el("button",{type:"button","aria-pressed":String(cur===v),onclick:()=>onPick(v)},l)))}
 
 // ================= photos (kept on this device) =================
@@ -1453,8 +1555,9 @@ async function shrinkPhoto(file,max=900,quality=0.78){
   return await new Promise(res=>c.toBlob(res,"image/jpeg",quality));
 }
 async function attachPhoto(entry,input){
-  const f=input&&input.files&&input.files[0];if(!f||!photos.ok)return;
-  try{const b=await shrinkPhoto(f);const id="ph"+(entry.uid||entry.id);await photos.put(id,b);entry.photo=id}catch(e){toast("Couldn't save that photo on this device.")}
+  const f=input&&input.files&&input.files[0];if(!f||!photos.ok)return true;
+  try{const b=await shrinkPhoto(f);const id="ph"+(entry.uid||entry.id);await photos.put(id,b);entry.photo=id;return true}
+  catch(e){toast("Couldn't save that photo. Try another, or remove it to log without one.");return false}
 }
 function photoImg(id,alt){const img=el("img",{alt:alt||"",loading:"lazy"});photos.url(id).then(u=>{if(u)img.src=u;else img.remove()});return img}
 
@@ -1567,6 +1670,7 @@ async function vbDeletePin(p){
 }
 
 function vbEditForm(p){
+  if(vb.editNode&&vb.editNode.id===p.id&&vb.editNode.board===vb.board)return vb.editNode.node;
   const cap=el("input",{type:"text",maxlength:"120",value:p.caption||"","aria-label":"Caption"});
   const note=el("textarea",{maxlength:"2000","aria-label":"Notes"});note.value=p.note||"";
   const link=el("input",{type:"url",maxlength:"500",value:p.link||"",placeholder:"https://","aria-label":"Where you found it"});
@@ -1581,7 +1685,8 @@ function vbEditForm(p){
     if(!cap.value.trim()&&!p.fileId&&!f){toast("Add a caption or a picture.");return}
     save.disabled=true;save.textContent=f?"Uploading…":"Saving…";
     const ok=await vbSavePin({id:p.id,board:bd.value,caption:cap.value.trim(),note:note.value.trim(),link:safeLink(link.value),status:st.value},f);
-    if(ok){if(bd.value!==vb.board)toast("Moved to "+(vb.boards.find(b=>b.id===bd.value)||{}).name+".");vb.edit=null}
+    if(ok){if(bd.value!==vb.board)toast("Moved to "+(vb.boards.find(b=>b.id===bd.value)||{}).name+".");vb.edit=null;vb.editNode=null}
+    else{save.disabled=false;save.textContent="Save"}
     renderVision();
   }},
     el("label",{class:"f"},"Caption",cap),
@@ -1592,12 +1697,13 @@ function vbEditForm(p){
       el("button",{type:"button",class:"btn small",disabled:idx<=0?"disabled":null,onclick:()=>vbReorder(p.id,-1)},"Move earlier"),
       el("button",{type:"button",class:"btn small",disabled:idx<0||idx>=list.length-1?"disabled":null,onclick:()=>vbReorder(p.id,1)},"Move later"),
       el("span",{style:"flex:1"}),
-      el("button",{type:"button",class:"btn small danger",onclick:()=>vbDeletePin(p)},vb.confirmDel===p.id?"Tap again to delete":"Delete")));
+      el("button",{type:"button",class:"btn small danger",onclick:e=>{e.currentTarget.textContent="Tap again to delete";vbDeletePin(p)}},vb.confirmDel===p.id?"Tap again to delete":"Delete")));
+  vb.editNode={id:p.id,board:vb.board,node:form};
   return form;
 }
 function vbPinCard(p){
   const editing=vb.edit===p.id,label=(VB_STATUS.find(s=>s[0]===p.status)||VB_STATUS[0])[1];
-  const toggle=()=>{vb.edit=editing?null:p.id;vb.confirmDel=null;renderVision()};
+  const toggle=()=>{vb.editNode=null;vb.edit=editing?null:p.id;vb.confirmDel=null;renderVision()};
   const card=el("article",{class:"vbpin"+(editing?" editing":"")+(p.fileId?"":" noimg"),"data-s":p.status||"idea"});
   if(p.fileId)card.append(el("button",{type:"button",class:"vbph","aria-label":(editing?"Close ":"Edit ")+(p.caption||"picture"),onclick:toggle},vbImg(p.fileId,p.caption)));
   const link=safeLink(p.link);
@@ -1738,8 +1844,11 @@ $("vb-form").addEventListener("submit",async e=>{
   const top=vbBoardPins(vb.board)[0];
   const pin={id:uid("p"),board:vb.board,caption,note:$("vb-note").value.trim(),link:safeLink($("vb-link").value),status:$("vb-status").value,order:top?top.order-1:0};
   const pend={id:pin.id,board:pin.board,caption,url:f?URL.createObjectURL(f):null};
-  vb.pending.push(pend);e.target.reset();$("vb-addbox").open=false;renderVision();
-  await vbSavePin(pin,f);
+  const form=e.target,btn=form.querySelector("[type=submit]");
+  if(btn)btn.disabled=true;
+  vb.pending.push(pend);renderVision();
+  if(await vbSavePin(pin,f)){form.reset();$("vb-addbox").open=false}
+  if(btn)btn.disabled=false;
   vb.pending=vb.pending.filter(x=>x!==pend);if(pend.url)URL.revokeObjectURL(pend.url);
   renderVision();
 });
@@ -1803,7 +1912,7 @@ function showNextStepPanel(area,showEditor=false,card=null){
       (title.value.trim()?step:title).focus();
       return;
     }
-    state.nextSteps[area]={title:title.value.trim(),step:step.value.trim(),mins:+mins.value,where:where.value,
+    state.nextSteps[area]={cardId:card?card.id:row&&row.title===title.value.trim()?row.cardId:undefined,title:title.value.trim(),step:step.value.trim(),mins:+mins.value,where:where.value,
       energy:effort.value,date:date.value,needs:supplies.checked?needs:[],updated:Date.now()};
     save();close();renderNextSteps();toast("Next step saved.");
   };
@@ -1849,7 +1958,7 @@ function renderNextSteps(){
   const match=!(state.current?.started||state.pending?.verdict)&&areas
     .filter(area=>{
       const row=state.nextSteps[area];
-      return row&&row.mins<=state.time&&(!row.date||row.date<=today())&&
+      return row&&!stepTurnedDown(row)&&row.mins<=state.time&&(!row.date||row.date<=today())&&
         (state.where==="any"||state.where===row.where)&&(energyNow()!=="low"||row.energy==="low")&&
         (!Array.isArray(row.needs)||row.needs.every(n=>shelf.has(n)))&&
         (row.where!=="out"||(!badWeather()&&win.start>=sunTimes(new Date()).rise&&daylightOK(row,win)));
@@ -1929,26 +2038,31 @@ function renderCard(){
   ];
   if(state.current.started){
     kids.push(el("div",{class:"status"},"Started at "+state.current.started+". Take your time."));
-    const note=el("input",{type:"text",id:"donenote",maxlength:"140",placeholder:"How did it go? One line is plenty"});
-    const fields=[el("label",{class:"f",for:"donenote"},"For the Trail Log",note)];
-    let pageIn=null,bookSel=null,photoIn=null,feel=null;
-    const rb=readingBooks();
-    if(cur.cat==="read"&&rb.length){
-      bookSel=el("select",{id:"donebook"},rb.map(b=>el("option",{value:b.id},b.title)));
-      pageIn=el("input",{type:"number",id:"donepage",min:"0",placeholder:"Page"});
-      fields.push(el("div",{class:"grid2"},el("label",{class:"f",for:"donebook"},"Book",bookSel),el("label",{class:"f",for:"donepage"},"Page you're on",pageIn)));
+    const rb=readingBooks(),key=[cur.id,state.current.date,isFirstNow(cur),rb.map(b=>b.id).join()].join("|");
+    if(!logForm||logForm.key!==key){
+      const note=el("input",{type:"text",id:"donenote",maxlength:"140",placeholder:"How did it go? One line is plenty"});
+      note.value=state.current.draft||"";
+      note.addEventListener("input",()=>{if(state.current&&state.current.id===cur.id){state.current.draft=note.value;clearTimeout(draftTimer);draftTimer=setTimeout(save,300)}});
+      const fields=[el("label",{class:"f",for:"donenote"},"For the Trail Log",note)];
+      let pageIn=null,bookSel=null,photoIn=null,feel=null;
+      if(cur.cat==="read"&&rb.length){
+        bookSel=el("select",{id:"donebook"},rb.map(b=>el("option",{value:b.id},b.title)));
+        pageIn=el("input",{type:"number",id:"donepage",min:"0",placeholder:"Page"});
+        fields.push(el("div",{class:"grid2"},el("label",{class:"f",for:"donebook"},"Book",bookSel),el("label",{class:"f",for:"donepage"},"Page you're on",pageIn)));
+      }
+      if(photos.ok){photoIn=el("input",{type:"file",id:"donephoto",accept:"image/*"});fields.push(el("label",{class:"f",for:"donephoto"},"A photo, if you took one (stays on this device)",photoIn))}
+      const keep=el("input",{type:"checkbox",id:"donekeep"});
+      fields.push(el("label",{class:"check",for:"donekeep"},keep,"Keep in the Memory Box"));
+      if(!isFirstNow(cur)){
+        const feelSeg=el("div",{class:"seg",role:"group","aria-label":"Are you glad you spent the time this way?"},FEELS.map(([v,l])=>el("button",{type:"button","aria-pressed":"false","data-v":v,onclick:()=>{feel=feel===v?null:v;[...feelSeg.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===feel)))}},l)));
+        fields.push(el("div",{class:"fgroup"},el("span",{class:"mono"},"Are you glad you spent the time this way? (optional)"),feelSeg));
+      }
+      const actions=el("div",{class:"actions"},
+        el("button",{class:"btn primary",type:"button",onclick:e=>{e.currentTarget.disabled=true;const btn=e.currentTarget;logDone(cur,note.value,bookSel&&bookSel.value,pageIn&&pageIn.value,photoIn,keep.checked,feel).then(done=>{if(!done)btn.disabled=false})}},"Done, log it"),
+        el("button",{class:"btn",type:"button",onclick:()=>{state.current.started=null;save();renderCard()}},"Not finished, that's fine"));
+      logForm={key,nodes:[el("div",{class:"lognote"},fields),actions]};
     }
-    if(photos.ok){photoIn=el("input",{type:"file",id:"donephoto",accept:"image/*"});fields.push(el("label",{class:"f",for:"donephoto"},"A photo, if you took one (stays on this device)",photoIn))}
-    const keep=el("input",{type:"checkbox",id:"donekeep"});
-    fields.push(el("label",{class:"check",for:"donekeep"},keep,"Keep in the Memory Box"));
-    if(!isFirstNow(cur)){
-      const feelSeg=el("div",{class:"seg",role:"group","aria-label":"Are you glad you spent the time this way?"},FEELS.map(([v,l])=>el("button",{type:"button","aria-pressed":"false","data-v":v,onclick:()=>{feel=feel===v?null:v;[...feelSeg.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===feel)))}},l)));
-      fields.push(el("div",{class:"fgroup"},el("span",{class:"mono"},"Are you glad you spent the time this way? (optional)"),feelSeg));
-    }
-    kids.push(el("div",{class:"lognote"},fields));
-    kids.push(el("div",{class:"actions"},
-      el("button",{class:"btn primary",type:"button",onclick:e=>{e.currentTarget.disabled=true;logDone(cur,note.value,bookSel&&bookSel.value,pageIn&&pageIn.value,photoIn,keep.checked,feel)}},"Done, log it"),
-      el("button",{class:"btn",type:"button",onclick:()=>{state.current.started=null;save();renderCard()}},"Not finished, that's fine")));
+    kids.push(...logForm.nodes);
   }else{
     kids.push(el("div",{class:"actions"},
       el("button",{class:"btn primary",type:"button",onclick:()=>{state.current.started=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});save();renderCard()}},"I'm doing this"),
@@ -1970,6 +2084,7 @@ function renderCard(){
   card.replaceChildren(...kids.filter(Boolean));
   rememberVisibleToday();
 }
+let logForm=null,draftTimer=0;
 const FEELS=[["again","Again soon"],["fine","Fine"],["nope","Not for me"]];
 // After logging, that category's decoration pops into the scene the next time the hero is on screen.
 function popScene(cat){scene.pop={cat,t0:null};popIfVisible()}
@@ -1982,20 +2097,22 @@ async function logDone(cur,note,bookId,page,photoIn,keep,feel){
     if(b&&p>=0){b.page=b.pages?Math.min(p,b.pages):p;if(!n)n=`${b.title}, up to page ${b.page}`;if(b.pages&&b.page>=b.pages){b.status="done";b.finished=today()}}}
   const entry={uid:uid("j"),id:cur.id,t:cur.t,cat:cur.cat,date:today(),note:n,kept:!!keep,first:isFirstNow(cur)||undefined,topic:topicOf(cur)||undefined};
   if(feel){entry.feel=feel;state.ratings[cur.id]=feel}
-  await attachPhoto(entry,photoIn);
-  state.journal.unshift(entry);state.journal=state.journal.slice(0,600);
+  if(!await attachPhoto(entry,photoIn))return false; // the form stays as it was
+  clearTimeout(draftTimer);logForm=null;if(state.current&&state.current.id===cur.id)delete state.current.draft;
+  state.journal.unshift(entry);save();
   const cd=$("card");cd.classList.remove("deal");cd.classList.add("cheer");
-  if(entry.first&&entry.topic){state.pending={verdict:true,id:cur.id,t:cur.t,cat:cur.cat,topic:entry.topic,entry:entry.uid};save();setTimeout(()=>{cd.classList.remove("cheer");renderAll();popScene(cur.cat)},reduceMotion?0:450);return}
-  toast(feel==="nope"?"Logged. That one will come around less.":feel==="again"?"Logged. You'll see that one again soon.":cur.cat==="wander"?"Logged. Fresh air counts.":cur.cat==="make"?"Logged. You made something.":cur.cat==="build"?"Logged. You built something for fun.":"Logged. That afternoon was yours.");
+  if(entry.first&&entry.topic){state.pending={verdict:true,id:cur.id,t:cur.t,cat:cur.cat,topic:entry.topic,entry:entry.uid};save();setTimeout(()=>{cd.classList.remove("cheer");renderAll();popScene(cur.cat)},reduceMotion?0:450);return true}
+  toast(feel==="nope"?"Logged. Wayfinder won't offer that one again.":feel==="again"?"Logged. You'll see that one again soon.":cur.cat==="wander"?"Logged. Fresh air counts.":cur.cat==="make"?"Logged. You made something.":cur.cat==="build"?"Logged. You built something for fun.":"Logged. That afternoon was yours.");
   setTimeout(()=>{cd.classList.remove("cheer");draw(cur.id);save();renderAll();popScene(cur.cat);dealCard()},reduceMotion?0:600);
+  return true;
 }
 function renderUnder(){
   const box=$("under");const kids=[];
-  const kept=state.journal.filter(j=>j.kept&&daysAgo(j.date)>=14);
+  const kept=state.journal.filter(j=>j.kept&&daysAgo(j.date)>=14&&!turnedDown(findIdea(j.id))&&state.ratings[j.id]!=="nope");
   if(kept.length){const m=kept[hash(today())%kept.length];const d=new Date(m.date+"T12:00");
     kids.push(el("div",{class:"memory"},m.photo?photoImg(m.photo,m.t):null,el("div",null,el("div",{class:"mono"},"From your Memory Box · "+d.toLocaleDateString([], {month:"short",day:"numeric"})),el("div",null,el("strong",null,m.t),m.note?" · "+m.note:""))))}
   const curCard=state.current&&findIdea(state.current.id);
-  const curios=state.curiosities.filter(c=>state.interests["curio:"+c.id]!=="no"&&!(curCard&&curCard.fromCurio===c.id));
+  const curios=state.curiosities.filter(c=>state.interests["curio:"+c.id]!=="no"&&!turnedDown(c.cardId&&findIdea(c.cardId))&&!(curCard&&curCard.fromCurio===c.id));
   if(curios.length&&hash(today()+"c")%3===0&&!(state.pending&&state.pending.verdict)){
     const c=curios[hash(today())%curios.length];
     const btn=el("button",{class:"linkish",type:"button",onclick:async()=>{const made=c.cardId&&findIdea(c.cardId),m=curioMatch(c.text);
@@ -2023,7 +2140,7 @@ function toggleFree(f){
   const id="ft-"+f.id,td=today();
   const i=state.journal.findIndex(j=>j.free&&j.id===id&&j.date===td);
   if(i>=0){state.journal.splice(i,1);save();renderAll();toast("Took that off today.");return}
-  state.journal.unshift({uid:uid("j"),id,t:f.label,cat:f.cat,date:td,note:"",free:true});state.journal=state.journal.slice(0,600);
+  state.journal.unshift({uid:uid("j"),id,t:f.label,cat:f.cat,date:td,note:"",free:true});
   save();renderAll();setTimeout(()=>popScene(f.cat),0);toast("Logged. It's in the scene too.");
 }
 $("ftform").addEventListener("submit",e=>{
@@ -2059,7 +2176,7 @@ function renderCabinet(){
       made?el("button",{class:"btn small primary",type:"button",onclick:()=>setCurrent(made.id)},"Do its first adventure today")
        :match?el("button",{class:"btn small primary",type:"button",onclick:()=>setCurrent(match.id),title:match.t},"Try: "+match.t)
        :el("button",{class:"btn small primary",type:"button",onclick:e=>curioToCard(c,e.currentTarget)},"Turn into a first adventure"),
-      el("button",{class:"btn small",type:"button",onclick:()=>{state.curiosities=state.curiosities.filter(x=>x.id!==c.id);if(c.cardId)state.custom=state.custom.filter(x=>x.id!==c.cardId);save();renderAll()}},"Remove")));
+      el("button",{class:"btn small",type:"button",onclick:()=>{if(c.cardId&&state.current&&state.current.id===c.cardId&&!mayReplaceStarted(null))return;state.curiosities=state.curiosities.filter(x=>x.id!==c.id);if(c.cardId)state.custom=state.custom.filter(x=>x.id!==c.cardId);save();renderAll()}},"Remove")));
   }));
   const have=new Set(state.curiosities.map(c=>c.text.toLowerCase()));
   const seeds=CURIO_SEEDS.filter(s=>!have.has(s.toLowerCase()));
@@ -2249,7 +2366,7 @@ function ideaFrom(sp,medium,cat){
     why:[sp.motif&&("The idea: "+sp.motif+"."),sp.on&&("Goes on "+sp.on+"."),sp.size&&("About "+sp.size+".")].filter(Boolean).join(" ")||sp.why||"",
     steps:sp.steps&&sp.steps.length?sp.steps:["Make it"],pair:sp.tip||""};
 }
-function doToday(idea){state.current=null;pruneOnce();state.custom.push(idea);const missing=idea.needs.filter(n=>!owned().has(n));setCurrent(idea.id);if(missing.length)toast("Heads up: needs "+missing.map(supplyName).join(", "))}
+function doToday(idea){if(!mayReplaceStarted(idea.id))return;state.current=null;pruneOnce();state.custom.push(idea);const missing=idea.needs.filter(n=>!owned().has(n));setCurrent(idea.id);if(missing.length)toast("Heads up: needs "+missing.map(supplyName).join(", "))}
 function saveVault(item){state.vault.unshift(Object.assign({id:uid("v"),date:today()},item));save();renderVault();toast("Saved to the vault.")}
 function renderSparks(){
   const box=$("sparks");const sp=state.sparks&&state.sparks.list;
@@ -2332,7 +2449,14 @@ function renderSettings(){
 
 // ================= READING =================
 function spineColor(b){return SPINE_COLORS[hash(b.title)%SPINE_COLORS.length]}
-function renderReading(){
+// Rebuilding a list must not wipe what someone is half way through typing in it.
+function keepTyped(box,rebuild){
+  const typed=[...box.querySelectorAll("input[id],textarea[id]")].filter(i=>i.value!==i.defaultValue).map(i=>[i.id,i.value]);
+  rebuild();
+  for(const [id,v] of typed){const i=$(id);if(i)i.value=v}
+}
+function renderReading(){keepTyped($("nightstand"),buildReading)}
+function buildReading(){
   const ns=$("nightstand");const rb=readingBooks();
   if(!rb.length)ns.replaceChildren(el("p",{class:"sub"},"No book on the nightstand. Add one below, or start one from Up next. While a book is here, Wayfinder counts \"a book in progress\" as on hand."));
   else ns.replaceChildren(...rb.map(b=>{
@@ -2344,11 +2468,11 @@ function renderReading(){
     return el("div",{class:"book"},el("div",null,el("div",{class:"tt"},b.title),b.author?el("div",{class:"au"},b.author):null),
       b.pages?el("div",null,bar,el("div",{class:"mono",style:"margin-top:4px"},`Page ${b.page||0} of ${b.pages} · ${pct}%`)):el("div",{class:"mono"},"Page "+(b.page||0)),
       el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;align-items:center"},pg,
-        el("button",{class:"btn small",type:"button",onclick:()=>{const p=parseInt(pg.value,10);if(p>=0){b.page=b.pages?Math.min(p,b.pages):p;if(b.pages&&b.page>=b.pages){b.status="done";b.finished=today()}save();renderAll()}}},"Update page"),
+        el("button",{class:"btn small",type:"button",onclick:()=>{const p=parseInt(pg.value,10);if(p>=0){b.page=b.pages?Math.min(p,b.pages):p;if(b.pages&&b.page>=b.pages){b.status="done";b.finished=today()}pg.value=pg.defaultValue;save();renderAll()}}},"Update page"),
         el("button",{class:"btn small",type:"button",onclick:()=>{b.status="done";b.finished=today();if(b.pages)b.page=b.pages;save();renderAll();showShelfNote(b,null);toast("Finished. On the shelf it goes.")}},"Finished it")),
       (b.lines||[]).length?el("ul",{class:"quotes"},b.lines.map(l=>el("li",null,l.text,l.page?el("span",null,"p. "+l.page):null))):null,
       el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},el("div",{style:"flex:1 1 220px;min-width:0"},qt),qp,
-        el("button",{class:"btn small",type:"button",onclick:()=>{const t=qt.value.trim();if(!t)return;(b.lines=b.lines||[]).push({text:t.slice(0,280),page:qp.value||""});save();renderReading()}},"Save line")));
+        el("button",{class:"btn small",type:"button",onclick:()=>{const t=qt.value.trim();if(!t)return;(b.lines=b.lines||[]).push({text:t.slice(0,280),page:qp.value||""});qt.value=qp.value="";save();renderReading()}},"Save line")));
   }));
   const done=state.books.filter(b=>b.status==="done");
   $("shelfCount").textContent=done.length?done.length+" finished":"";
@@ -2534,7 +2658,7 @@ function renderShelf(){
 }
 function renderAlmost(){
   const s=owned(),groups={};
-  allIdeas().forEach(i=>{if(i.chore)return;const miss=i.needs.filter(n=>!s.has(n));if(miss.length&&miss.length<=2){const key=miss.slice().sort().join("+");(groups[key]=groups[key]||[]).push(i)}});
+  allIdeas().forEach(i=>{if(i.chore||turnedDown(i))return;const miss=i.needs.filter(n=>!s.has(n));if(miss.length&&miss.length<=2){const key=miss.slice().sort().join("+");(groups[key]=groups[key]||[]).push(i)}});
   const keys=Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length);
   if(!keys.length){$("almost").replaceChildren(el("p",{class:"sub"},"Everything in the deck is ready to go with what you have."));return}
   $("almost").replaceChildren(...keys.map(k=>el("div",{class:"row-card"},el("span",{class:"need"},k.split("+").map(supplyName).join(" + ")),el("span",{class:"unl"},"Unlocks: "+groups[k].map(i=>i.t).join(", ")))));
@@ -2544,11 +2668,17 @@ function renderCustom(){
   $("customCount").textContent=mine.length?mine.length+" in the deck":"";
   $("customList").replaceChildren(...mine.map(c=>el("div",{class:"jrow",style:"grid-template-columns:76px 1fr auto"},el("div",{class:"d"},fmtMins(c.mins)),
     el("div",null,el("span",{class:"chip",style:`--cat:${catVar(c.cat)};margin-right:8px`},glyph(c.cat),c.spark?"Spark":catInfo(c.cat).label),el("span",{class:"t"},c.t)),
-    el("button",{class:"btn small",type:"button",onclick:()=>{state.custom=state.custom.filter(x=>x.id!==c.id);if(state.current&&state.current.id===c.id)draw();save();renderAll()}},"Remove"))));
+    el("button",{class:"btn small",type:"button",onclick:()=>{if(state.current&&state.current.id===c.id&&!mayReplaceStarted(null))return;state.custom=state.custom.filter(x=>x.id!==c.id);if(state.current&&state.current.id===c.id)draw();save();renderAll()}},"Remove"))));
+}
+function renderHidden(){
+  const gone=allIdeas().filter(i=>state.ratings[i.id]==="nope");
+  $("hiddenPanel").hidden=!gone.length;
+  $("hiddenList").replaceChildren(...gone.map(i=>el("div",{class:"row-card"},el("span",{class:"need"},i.t),
+    el("button",{class:"btn small",type:"button",onclick:()=>{delete state.ratings[i.id];save();renderAll()}},"Bring back"))));
 }
 function renderPrefs(){
   const P=state.prefs;
-  const mk=(id,label,opts,val,onc)=>{const s=el("select",{id},opts.map(([v,l])=>el("option",{value:v},l)));s.value=String(val);s.addEventListener("change",()=>{onc(s.value);save();draw();renderAll()});return el("label",{class:"f",for:id},label,s)};
+  const mk=(id,label,opts,val,onc)=>{const s=el("select",{id},opts.map(([v,l])=>el("option",{value:v},l)));s.value=String(val);s.addEventListener("change",()=>{onc(s.value);if(!(state.current&&state.current.started))draw();save();renderAll()});return el("label",{class:"f",for:id},label,s)};
   const hours=[];for(let h=11;h<=18;h++)hours.push([String(h),fmtClock(h)]);
   $("prefs").replaceChildren(
     mk("pf-start","My free time usually starts",hours,P.start,v=>P.start=+v),
@@ -2580,7 +2710,7 @@ function applySeasonTheme(){const k=seasonKind(),root=document.documentElement;i
 function renderAll(){
   registerCustomCats();applyCompact();
   const parts=[renderHeader,renderFilters,renderCard,renderUnder,renderFreeTime,renderExplore,renderStudioMode,renderSparks,renderVault,renderSettings,renderReading,renderFinder,renderChallenge,renderLog,renderRecapNudge,
-    renderShelf,renderAlmost,renderCustom,renderPrefs,renderStatic,renderYours,renderCustomCats,renderPetPanel,renderBirthday,renderWxPanel,renderVision,renderVbLink,renderPremigrate];
+    renderShelf,renderAlmost,renderCustom,renderHidden,renderPrefs,renderStatic,renderYours,renderCustomCats,renderPetPanel,renderBirthday,renderWxPanel,renderVision,renderVbLink,renderPremigrate];
   // One broken section must never take the rest of the page down with it.
   for(const f of parts){try{f()}catch(e){console.error("Wayfinder: "+f.name+" failed",e)}}
 }
@@ -2620,16 +2750,19 @@ $("o-cancel").addEventListener("click",()=>{$("otherform").hidden=true});
 $("otherform").addEventListener("submit",async e=>{
   e.preventDefault();const t=$("o-title").value.trim();if(!t)return;
   const entry={uid:uid("j"),id:uid("other"),t:t.slice(0,80),cat:$("o-cat").value,date:today(),note:$("o-note").value.trim().slice(0,140),kept:$("o-keep").checked};
-  await attachPhoto(entry,$("o-photo"));state.journal.unshift(entry);e.target.reset();$("otherform").hidden=true;save();renderAll();toast("Logged.");
+  if(!await attachPhoto(entry,$("o-photo")))return;
+  state.journal.unshift(entry);const ok=save();if(ok){e.target.reset();$("otherform").hidden=true}renderAll();toast("Logged.");
 });
 // backup
-$("exportBtn").addEventListener("click",async()=>{
+$("savewarn-export").addEventListener("click",()=>exportBackup());
+$("exportBtn").addEventListener("click",()=>exportBackup());
+async function exportBackup(){
   if(!dataReady){toast("Still loading your data. Try again in a moment.");return}
   const data=JSON.stringify({app:"wayfinder",exported:new Date().toISOString(),state},null,1);
   const filename="wayfinder-backup-"+today()+".json";
   if(downloadsCap){try{await downloadsCap.save({filename,data});toast("Backup saved. Keep the file somewhere safe.");return}catch(e){toast(e&&e.code==="declined"?"Backup not saved.":e&&e.code==="rate_limited"?"One moment, then try again.":"Couldn't save a file here. Try on a computer.");return}}
   try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){toast("Couldn't save the file here.")}
-});
+}
 $("importFile").addEventListener("change",async e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
   let parsed=null;try{parsed=JSON.parse(await f.text())}catch(err){}
@@ -2641,6 +2774,7 @@ $("importFile").addEventListener("change",async e=>{
   box.replaceChildren(el("div",{class:"row-card"},el("span",null,"Replace what's here with the backup from "+(parsed.exported?new Date(parsed.exported).toLocaleDateString():"that file")+" ("+n+" logged afternoons, "+nb+" books)? What's here now is kept on this device in case you change your mind."),
     el("div",{style:"display:flex;gap:6px"},el("button",{class:"btn small primary",type:"button",onclick:()=>{
         try{localStorage.setItem(LS+".before-restore",JSON.stringify({app:"wayfinder",exported:new Date().toISOString(),note:"What was on this device just before a restore.",state}))}catch(err){}
+        try{baseRaw=localStorage.getItem(LS)}catch(err){}
         state=adopt(JSON.parse(JSON.stringify(s)));registerCustomCats();state.curiosities.forEach(c=>{TOPIC_NAMES["curio:"+c.id]=c.text});
         if(!state.current||!findIdea(state.current.id))draw();save();box.replaceChildren();renderAll();topo();toast("Backup restored.")}},"Replace"),
       el("button",{class:"btn small",type:"button",onclick:()=>box.replaceChildren()},"Cancel"))));
@@ -5172,6 +5306,11 @@ $("rc-nudge").addEventListener("click",e=>{e.preventDefault();const d=new Date()
 
 // ================= boot =================
 loadLocal();
+window.addEventListener("storage",e=>{
+  if(e.key!==LS||e.newValue==null)return;
+  let raw=null;try{raw=localStorage.getItem(LS)}catch(err){}
+  if(raw!=null&&absorb(raw)){registerCustomCats();renderAll()}
+});
 registerCustomCats();
 state.curiosities.forEach(c=>{TOPIC_NAMES["curio:"+c.id]=c.text});
 applyWx(); // cached weather, so the first card already knows about rain
@@ -5179,6 +5318,7 @@ function restoreTodayCard(){
   const active=state.current,cur=active&&findIdea(active.id);
   if(!cur){draw();return}
   if(active.started||state.pending?.verdict)return;
+  if(!active.chosen&&turnedDown(cur)){draw();return}
   const passed=state.todayHistory.some(row=>row.id===cur.id&&row.date===today()&&row.passed);
   if(active.date!==today()||passed||!daylightOK(cur,planWindow(cur.evening))||
     (active.window==="day"&&todayWindow()==="evening"))draw();
@@ -5214,7 +5354,7 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
       if(isObj(d)){keepBeforeUpgrade(d,null);state=adopt(d)}
       registerCustomCats();state.curiosities.forEach(c=>{TOPIC_NAMES["curio:"+c.id]=c.text});
       restoreTodayCard();
-      try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}renderAll();topo();
+      try{baseRaw=JSON.stringify(state);localStorage.setItem(LS,baseRaw)}catch(e){}renderAll();topo();
     }else{save()}
     setSync("Saved to your claude.ai account.");
   }catch(e){setSync("Saved in this browser.")}

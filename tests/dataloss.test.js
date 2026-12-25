@@ -26,7 +26,7 @@ for (const accept of [false, true]) {
     let asked = 0;
     page.on("dialog", d => { asked++; accept ? d.accept() : d.dismiss(); });
     await h.tab(page, "explore");
-    await page.locator("#v-explore button:visible", { hasText: "Try it today" }).first().click();
+    await page.locator("#v-explore button:visible", { hasText: "Try it today" }).locator("visible=true").and(page.locator(":enabled")).first().click();
     await h.settle(page);
     assert.equal(asked, 1);
     const after = await current(page);
