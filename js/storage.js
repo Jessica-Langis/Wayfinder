@@ -14,7 +14,7 @@ function defaults(){return {v:SCHEMA,shelf:DEFAULT_SHELF.slice(),journal:[],cust
   prefs:{start:14,newness:"sometimes",family:"off",chores:"rarely",season:"auto"},pending:null,ui:{ex:"wonder",studio:"spark",log:"all",placeFilter:"season"},
   // from the deployed version
   ratings:{},energy:{date:"",level:""},freeTypes:JSON.parse(JSON.stringify(FREE_DEFAULTS)),bookPrefs:{genres:["thriller","action","romance","antihero"],series:false},bookNo:[],bookSuggest:[],
-  likes:[],setup:"",unfinished:[],learnedFrom:0,timeDay:"",freeTime:{weekday:{mins:0,start:0},weekend:{mins:0,start:0},days:{}},readGoal:0,heroLines:true,customCats:[],tone:"cozy",compact:"auto",pet:{kind:"",coat:0,name:""},birthday:"",recapSeen:""}}
+  likes:[],setup:"",unfinished:[],learnedFrom:0,timeDay:"",timeWas:0,freeTime:{weekday:{mins:0,start:0},weekend:{mins:0,start:0},days:{}},readGoal:0,heroLines:true,customCats:[],tone:"cozy",compact:"auto",pet:{kind:"",coat:0,name:""},birthday:"",recapSeen:""}}
 let state=defaults();
 let holdSaves=false,dataReady=false,dbRef=null,saveTimer=null,sampleFn=null,downloadsCap=null,sparkCtl=null,preBackup="";
 function today(){const d=new Date();return ymd(d)}
@@ -80,7 +80,7 @@ function migrate(s){
   if(!Array.isArray(s.likes)){if(s.likes!=null)stash(s,"likes",s.likes);s.likes=[]}else s.likes=s.likes.filter(k=>typeof k==="string");
   if(s.setup!=="todo")s.setup="";
   records(s,"unfinished",r=>{r.t=str(r.t,120,"Something you started");if(typeof r.cat!=="string")r.cat="make";if(!Array.isArray(r.ticks))r.ticks=[];if(typeof r.draft!=="string")r.draft="";if(typeof r.until!=="string")r.until=""});
-  s.learnedFrom=Math.max(0,Number(s.learnedFrom)||0);if(!isDay(s.timeDay))s.timeDay="";
+  s.learnedFrom=Math.max(0,Number(s.learnedFrom)||0);if(!isDay(s.timeDay))s.timeDay="";s.timeWas=Math.max(0,Number(s.timeWas)||0);
   {const slot=v=>{v=isObj(v)?v:{};return {mins:TIMES.some(t=>t[0]===v.mins)?v.mins:0,start:v.start>=6&&v.start<=21?Math.round(v.start):0}};
     const f=isObj(s.freeTime)?s.freeTime:{},days={};
     if(s.freeTime!=null&&!isObj(s.freeTime))stash(s,"freeTime",s.freeTime);

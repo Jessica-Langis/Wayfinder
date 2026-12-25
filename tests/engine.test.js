@@ -120,11 +120,13 @@ test("several unfinished activities keep their own notes and steps, and can be r
   const custom = [card("a"), card("b")];
   const { page, ctx, errors } = await h.open({ seed: { v: 5, custom, current: { id: "a", date: "2026-10-14", started: null } } });
   await btn(page, "#card", "I'm doing this").click();
+  await h.openNote(page);
   await page.fill("#donenote", "note for a"); await page.locator("#card .ticks input").first().check(); await h.settle(page);
   await btn(page, "#card", "Finish another day").click(); await h.settle(page);
   assert.notEqual((await stored(page)).current.id, "a");
   page.on("dialog", d => d.accept());
   await page.evaluate(() => setCurrent("b")); await btn(page, "#card", "I'm doing this").click();
+  await h.openNote(page);
   await page.fill("#donenote", "note for b"); await h.settle(page);
   await page.evaluate(() => setCurrent("eve-rest")); await h.settle(page); // moving on without saying
   let u = (await stored(page)).unfinished;
@@ -136,7 +138,7 @@ test("several unfinished activities keep their own notes and steps, and can be r
 
   await btn(page, "#resume", "Resume").click(); await h.settle(page);
   assert.equal(await page.inputValue("#donenote"), "note for b");
-  await btn(page, "#card", "Done, log it").click(); await h.settle(page);
+  await btn(page, "#card", "Done").click(); await h.settle(page);
   assert.equal((await stored(page)).journal[0].note, "note for b");
   assert.deepStrictEqual((await stored(page)).unfinished.map(r => r.id), ["a"]);
 
@@ -182,7 +184,7 @@ test("a progress photo stays with the activity, into the log and the backup", as
   assert.ok(JSON.parse(require("fs").readFileSync(await dl.path())).photos[photo]);
   await h.tab(page, "today");
   await page.click("#resume-all"); await btn(page, ".resume-list", "Done").click(); await h.settle(page);
-  await btn(page, "#card", "Done, log it").click(); await h.settle(page);
+  await btn(page, "#card", "Done").click(); await h.settle(page);
   assert.equal((await stored(page)).journal[0].photo, photo);
   clean(errors);
   await ctx.close();

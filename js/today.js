@@ -2,7 +2,7 @@
 // ================= TODAY =================
 function renderFilters(){
   const onAny=fn=>v=>{fn(v);if(!state.current?.started){state.pending=null;draw()}save();renderAll();dealCard()};
-  seg("f-time",TIMES,state.time,onAny(v=>{state.time=v;state.timeDay=today()})); // holds for today, over any usual time
+  seg("f-time",TIMES,state.time,onAny(v=>{state.time=v;state.timeDay=today();state.timeWas=0})); // holds for today, over any usual time
   seg("f-where",WHERES,state.where,onAny(v=>state.where=v));
   seg("f-mood",MOODS,state.mood,onAny(v=>state.mood=v));
   seg("f-energy",ENERGY,energyNow(),v=>{state.energy={date:today(),level:energyNow()===v?"":v};if(!(state.current&&state.current.started)){state.pending=null;draw()}save();renderAll();dealCard()});
@@ -225,33 +225,36 @@ function renderCard(){
         el("button",{class:"btn",type:"button",onclick:()=>finishLater(cur.id)},"Save it for later"),
         el("button",{class:"btn",type:"button",onclick:()=>{const id=cur.id;recordToday(id,true);state.current=null;draw(id);save();renderAll();dealCard();focusCard()}},"Set it aside"))));
   }else if(c0.started){
-    kids.push(progressPhoto(cur));
     kids.push(el("div",{class:"status"},startedDay===today()?"Started at "+c0.started+". Take your time."
       :(c0.finishing?"Logging for "+fmtDay(c0.date,{weekday:"long",month:"short",day:"numeric"})+".":"Started "+fmtDay(startedDay,{weekday:"long"})+" at "+c0.started+". Take your time.")));
-    const rb=readingBooks(),key=[cur.id,state.current.date,isFirstNow(cur),rb.map(b=>b.id).join()].join("|");
-    if(!logForm||logForm.key!==key){
+    const rb=readingBooks(),key=()=>[cur.id,state.current.date,isFirstNow(cur),rb.map(b=>b.id).join(),state.current.photo||""].join("|");
+    if(!logForm||logForm.key!==key()){
       const note=el("input",{type:"text",id:"donenote",maxlength:"140",placeholder:"How did it go? One line is plenty"});
       note.value=state.current.draft||"";
       note.addEventListener("input",()=>{if(state.current&&state.current.id===cur.id){state.current.draft=note.value;clearTimeout(draftTimer);draftTimer=setTimeout(save,300)}});
-      const fields=[el("label",{class:"f",for:"donenote"},"For the Trail Log",note)];
-      let pageIn=null,bookSel=null,photoIn=null,feel=null;
+      const fields=[el("label",{class:"f",for:"donenote"},"A line for the Trail Log",note)];
+      let pageIn=null,bookSel=null,feel=null;
       if(cur.cat==="read"&&rb.length){
         bookSel=el("select",{id:"donebook"},rb.map(b=>el("option",{value:b.id},b.title)));
         pageIn=el("input",{type:"number",id:"donepage",min:"0",placeholder:"Page"});
         fields.push(el("div",{class:"grid2"},el("label",{class:"f",for:"donebook"},"Book",bookSel),el("label",{class:"f",for:"donepage"},"Page you're on",pageIn)));
       }
-      if(photos.ok){photoIn=el("input",{type:"file",id:"donephoto",accept:"image/*"});fields.push(el("label",{class:"f",for:"donephoto"},"A photo, if you took one (stays on this device)",photoIn))}
+      // One photo, saved as soon as it's picked, so it's kept whether this gets finished today or another day.
+      const photo=progressPhoto(cur,()=>{logForm.key=key()});if(photo)fields.push(photo);
       const keep=el("input",{type:"checkbox",id:"donekeep"});
       fields.push(el("label",{class:"check",for:"donekeep"},keep,"Keep in Keepsakes"));
+      const more=el("details",{class:"box lognote"},el("summary",null,"Add a note or photo (optional)"),el("div",{class:"form"},fields));
+      more.open=!!(state.current.draft||state.current.photo);
+      let rating=null;
       if(!isFirstNow(cur)){
-        const feelSeg=el("div",{class:"seg",role:"group","aria-label":"Are you glad you spent the time this way?"},FEELS.map(([v,l])=>el("button",{type:"button","aria-pressed":"false","data-v":v,onclick:()=>{feel=feel===v?null:v;[...feelSeg.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===feel)))}},l)));
-        fields.push(el("div",{class:"fgroup"},el("span",{class:"mono"},"Are you glad you spent the time this way? (optional)"),feelSeg));
+        const feelSeg=el("div",{class:"seg",role:"group","aria-label":"How was it?"},FEELS.map(([v,l])=>el("button",{type:"button","aria-pressed":"false","data-v":v,onclick:()=>{feel=feel===v?null:v;[...feelSeg.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===feel)))}},l)));
+        rating=el("div",{class:"fgroup rating"},el("span",{class:"mono"},"How was it? (optional)"),feelSeg);
       }
       const actions=el("div",{class:"actions"},
-        el("button",{class:"btn primary",type:"button",onclick:e=>{e.currentTarget.disabled=true;const btn=e.currentTarget;logDone(cur,note.value,bookSel&&bookSel.value,pageIn&&pageIn.value,photoIn,keep.checked,feel).then(done=>{if(!done)btn.disabled=false})}},"Done, log it"),
-        el("button",{class:"btn",type:"button",onclick:()=>{const s=state.current;s.started=null;delete s.since;delete s.finishing;s.date=today();save();renderCard();focusCard()}},"Not finished, that's fine"),
-        el("button",{class:"btn",type:"button",onclick:()=>finishLater(cur.id)},"Finish another day"));
-      logForm={key,nodes:[el("div",{class:"lognote"},fields),actions]};
+        el("button",{class:"btn primary",type:"button",onclick:e=>{e.currentTarget.disabled=true;const btn=e.currentTarget;logDone(cur,note.value,bookSel&&bookSel.value,pageIn&&pageIn.value,null,keep.checked,feel).then(done=>{if(!done)btn.disabled=false})}},"Done"),
+        el("button",{class:"btn",type:"button",onclick:()=>finishLater(cur.id)},"Finish another day"),
+        el("button",{class:"linkish",type:"button",onclick:()=>{const s=state.current;s.started=null;delete s.since;delete s.finishing;s.date=today();save();renderCard();focusCard()}},"I didn't start this"));
+      logForm={key:key(),nodes:[rating,actions,more].filter(Boolean)};
     }
     kids.push(...logForm.nodes);
   }
@@ -280,7 +283,7 @@ async function logDone(cur,note,bookId,page,photoIn,keep,feel){
   state.journal.unshift(entry);save();askToPersist();
   const cd=$("card");cd.classList.remove("deal");cd.classList.add("cheer");
   if(entry.first&&entry.topic){state.pending={verdict:true,id:cur.id,t:cur.t,cat:cur.cat,topic:entry.topic,entry:entry.uid};save();setTimeout(()=>{cd.classList.remove("cheer");renderAll();popScene(cur.cat);focusCard()},reduceMotion?0:450);return true}
-  toast(feel==="nope"?"Logged. Wayfinder won't offer that one again.":feel==="again"?"Logged. You'll see that one again soon.":cur.cat==="wander"?"Logged. Fresh air counts.":cur.cat==="make"?"Logged. You made something.":cur.cat==="build"?"Logged. You built something for fun.":"Logged. That afternoon was yours.");
+  toast(feel==="nope"?"Logged. Wayfinder won't offer that one again.":feel==="again"?"Logged. You'll see that one again soon.":cur.cat==="wander"?"Logged. Fresh air counts.":cur.cat==="make"?"Logged. You made something.":cur.cat==="build"?"Logged. You built something for fun.":"Logged. That time was yours.");
   setTimeout(()=>{cd.classList.remove("cheer");draw(cur.id);save();renderAll();popScene(cur.cat);dealCard();focusCard()},reduceMotion?0:600);
   return true;
 }

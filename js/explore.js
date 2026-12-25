@@ -58,10 +58,15 @@ Reply with JSON only: {"title": short inviting title, "mins": 30|45|60|90, "cat"
   TOPIC_NAMES["curio:"+c.id]=c.text;
   state.custom.push(idea);c.cardId=idea.id;save();renderAll();toast("Added to your deck. It'll turn up on Today now and then.");
 }
+let allFirsts=false;
 function renderFirsts(){
   const shelf=owned();
   const firsts=allIdeas().filter(i=>i.first&&!i.fromCurio);
-  $("firsts").replaceChildren(...firsts.map(i=>{
+  // Ready-to-try ones first; the rest stay one tap away.
+  firsts.sort((a,b)=>a.needs.filter(n=>!shelf.has(n)).length-b.needs.filter(n=>!shelf.has(n)).length);
+  $("firsts-more").hidden=firsts.length<=4;
+  $("firsts-more").textContent=allFirsts?"Show fewer":"Show all "+firsts.length;
+  $("firsts").replaceChildren(...(allFirsts?firsts:firsts.slice(0,4)).map(i=>{
     const miss=i.needs.filter(n=>!shelf.has(n)),v=state.interests[topicOf(i)];
     const t=el("div",{class:"tile",style:`--cat:${catVar(i.cat)}`},
       el("span",{class:"chip"},glyph(i.cat),catInfo(i.cat).label),
@@ -135,3 +140,5 @@ function renderPlaces(){
   }):[el("p",{class:"sub"},f==="season"?"Nothing listed for this season.":"Nothing here yet.")]));
 }
 
+
+$("firsts-more").addEventListener("click",()=>{allFirsts=!allFirsts;renderFirsts()});

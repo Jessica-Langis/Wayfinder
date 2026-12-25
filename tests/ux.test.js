@@ -6,17 +6,17 @@ const PHONE = { width: 390, height: 664 };
 const visibleView = page => page.evaluate(() => [...document.querySelectorAll("main > .view")].filter(v => !v.hidden).map(v => v.id).join());
 const current = page => page.evaluate(() => [...document.querySelectorAll('[aria-current="page"]')].map(a => a.dataset.v || a.id).join());
 
-test("U7: four tabs and a gear, and every old link still opens its section", async () => {
+test("U7: five tabs and a gear, and every old link still opens its section", async () => {
   const { page, ctx, errors } = await h.open({ viewport: PHONE });
-  assert.equal(await page.locator("nav.tabs a").count(), 4);
-  for (const [hash, view, tab] of [["studio", "v-studio", "make"], ["reading", "v-reading", "make"], ["vision", "v-vision", "make"], ["journal", "v-log", "log"],
+  assert.equal(await page.locator("nav.tabs a").count(), 5);
+  for (const [hash, view, tab] of [["studio", "v-studio", "make"], ["reading", "v-reading", "reading"], ["vision", "v-vision", "make"], ["journal", "v-log", "log"],
     ["supplies", "v-basecamp", "gear"], ["basecamp", "v-basecamp", "gear"], ["settings", "v-basecamp", "gear"], ["explore", "v-explore", "explore"], ["today", "v-today", "today"]]) {
     await h.tab(page, hash);
     assert.equal(await visibleView(page), view, hash);
     assert.equal(await current(page), tab, hash);
   }
-  await h.tab(page, "reading"); await h.tab(page, "today"); await h.tab(page, "make");
-  assert.equal(await visibleView(page), "v-reading", "the tab reopens where you were");
+  await h.tab(page, "vision"); await h.tab(page, "today"); await h.tab(page, "make");
+  assert.equal(await visibleView(page), "v-vision", "the tab reopens where you were");
   await page.locator("#makenav button", { hasText: "Studio" }).click(); await h.settle(page);
   assert.equal(await visibleView(page), "v-studio");
   await page.click("#gear"); await h.settle(page);
@@ -136,8 +136,9 @@ test("U6: a card started on an earlier day asks whether you finished, and 'yes' 
   const { page, ctx, errors } = await h.open({ seed: old() });
   assert.match(await page.locator("#card").innerText(), /Did you finish this\?[\s\S]*Monday, Oct 12 at 3:00 PM/);
   await page.locator("#card button", { hasText: "Yes, log it" }).click();
+  await h.openNote(page);
   await page.fill("#donenote", "done on Monday");
-  await page.locator("#card button", { hasText: "Done, log it" }).click(); await h.settle(page);
+  await page.locator("#card button", { hasText: "Done" }).click(); await h.settle(page);
   const s = await h.stored(page);
   assert.deepStrictEqual([s.journal[0].date, s.journal[0].note], ["2026-10-12", "done on Monday"]);
   assert.deepStrictEqual(errors.filter(e => !/ERR_|Service/.test(e)), []);
@@ -219,7 +220,7 @@ test("U11: landmarks, keyboard focus after actions, scene facts, landscape", asy
   const focused = () => page.evaluate(() => { const a = document.activeElement; return a === document.body ? "body" : a.tagName + "." + a.className; });
   await page.locator("#card button", { hasText: "I'm doing this" }).press("Enter");
   assert.match(await focused(), /status/);
-  await page.locator("#card button", { hasText: "Not finished" }).press("Enter");
+  await page.locator("#card button", { hasText: "I didn't start" }).press("Enter");
   assert.match(await focused(), /^H2/);
   await page.locator("#card button", { hasText: "Not this one" }).press("Enter"); await h.settle(page);
   assert.match(await focused(), /^H[23]/);

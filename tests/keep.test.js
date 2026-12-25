@@ -58,7 +58,7 @@ test("the wall shows what was made by season, and takes a photo afterwards", asy
 
 test("new winter and spring cards are offered in their season only", async () => {
   for (const [time, mine, other] of [["2027-01-12T17:00:00-08:00", /^wn/, /^sp\d/], ["2027-04-12T17:00:00-07:00", /^sp\d/, /^wn/]]) {
-    const { page, ctx } = await h.open({ time });
+    const { page, ctx } = await h.open({ time, seed: { v: 5, time: 180, timeDay: time.slice(0, 10) } });
     const ids = await page.evaluate(() => eligible().map(i => i.id));
     assert.ok(ids.filter(i => mine.test(i)).length >= 5, ids.join());
     assert.ok(!ids.some(i => other.test(i)));
@@ -94,4 +94,27 @@ test("Settings opens as a short list, and a section unfolds when tapped", async 
   assert.equal(await page.getByRole("button", { name: "Backup", exact: true }).getAttribute("aria-expanded"), "true");
   clean(errors);
   await ctx.close();
+});
+
+test("finishing is one tap, with note and photo tucked away until wanted", async () => {
+  const { page, ctx, errors } = await h.open({ viewport: PHONE });
+  await page.click("#card >> text=I'm doing this");
+  assert.equal(await page.isVisible("#donenote"), false);
+  assert.equal(await page.locator('#card input[type="file"]').count(), 1);
+  await page.locator("#card button", { hasText: /^Done$/ }).click(); await h.settle(page);
+  assert.equal((await h.stored(page)).journal.length, 1);
+  clean(errors);
+  await ctx.close();
+});
+
+test("with no usual time set, evenings start small and mornings start long", async () => {
+  const { page, ctx } = await h.open({ time: "2026-10-14T18:30:00-07:00" });
+  assert.equal((await h.stored(page)).time, 30);
+  await page.clock.setSystemTime(new Date("2026-10-15T09:00:00-07:00"));
+  await page.reload(); await h.settle(page);
+  assert.equal((await h.stored(page)).time, 180);
+  await ctx.close();
+  const short = await h.open({ time: "2026-10-14T18:30:00-07:00", seed: { v: 5, time: 10 } });
+  assert.equal((await h.stored(short.page)).time, 10, "a shorter choice is left alone");
+  await short.ctx.close();
 });

@@ -187,9 +187,14 @@ function profileFor(d){
 const startHour=(d=new Date())=>profileFor(d).start||state.prefs.start;
 // Sets today's time from the profile, unless a time has already been chosen today.
 function applyProfile(){
-  const mins=profileFor(new Date()).mins;
-  if(!mins||state.timeDay===today())return false;
-  state.time=mins;state.timeDay=today();return true;
+  if(state.timeDay===today())return false;
+  const now=new Date(),mins=profileFor(now).mins;
+  if(mins){state.time=mins;state.timeDay=today();return true}
+  // Nothing set: start no longer than 30 minutes in the evening, and put your own choice back the next day.
+  const before=state.time;
+  if(now.getHours()>=17){if(before>30){state.timeWas=before;state.time=30}}
+  else if(state.timeWas){state.time=state.timeWas;state.timeWas=0}
+  return state.time!==before;
 }
 
 function resetLearned(){

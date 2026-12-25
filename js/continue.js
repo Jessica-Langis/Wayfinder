@@ -90,14 +90,16 @@ function stepList(cur){
     return el("li",null,el("label",null,box,el("span",null,s)));
   }));
 }
-function progressPhoto(cur){
+function progressPhoto(cur,changed){
   if(!photos.ok)return null;
-  const c=state.current;
-  const input=el("input",{type:"file",accept:"image/*",id:"progressphoto"});
-  input.addEventListener("change",async()=>{
-    const holder={uid:uid("p")};
-    if(await attachPhoto(holder,input)&&holder.photo&&state.current&&state.current.id===cur.id){state.current.photo=holder.photo;save();renderCard()}
-  });
-  return el("div",{class:"progress-photo"},c.photo?photoImg(c.photo,"Where you got to: "+cur.t):null,
-    el("label",{class:"f",for:"progressphoto"},c.photo?"Replace the progress photo":"Add a photo of where you got to (optional)",input));
+  const box=el("div",{class:"progress-photo"});
+  const draw=()=>{
+    const c=state.current,input=el("input",{type:"file",accept:"image/*",id:"progressphoto"});
+    input.addEventListener("change",async()=>{
+      const holder={uid:uid("p")};
+      if(await attachPhoto(holder,input)&&holder.photo&&state.current&&state.current.id===cur.id){state.current.photo=holder.photo;save();changed();draw()}
+    });
+    box.replaceChildren(...[c.photo?photoImg(c.photo,"Your photo of "+cur.t):null,el("label",{class:"f",for:"progressphoto"},c.photo?"Replace the photo":"A photo (stays on this device)",input)].filter(Boolean));
+  };
+  draw();return box;
 }
