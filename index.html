@@ -96,8 +96,8 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
     <a class="rcnudge" id="rc-nudge" href="#log" hidden></a>
     <div class="notice" id="backupnudge" role="status" hidden></div>
     <section class="panel" id="freetime" aria-labelledby="ft-h">
-      <div class="head"><h2 id="ft-h">My free time went to</h2><span class="mono">One tap</span></div>
-      <p class="sub">Did something else with your time? Tap it and it lands in your Trail Log and the scene up top. Tap again to take it off.</p>
+      <div class="head"><h2 id="ft-h">Did something else?</h2><span class="mono">One tap</span></div>
+      <p class="sub">One tap logs it. Tap again to take it off.</p>
       <div class="shelf" id="ft-chips" role="group" aria-label="What your free time went to today"></div>
       <details class="box" id="ftbox">
         <summary>Something else</summary>
@@ -121,11 +121,25 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
 
     <div id="ex-wonder" class="view">
       <section class="panel">
-        <div class="head"><h2>Curiosity Cabinet</h2><span class="mono">Things you wonder about</span></div>
-        <p class="sub">Anything that makes you think "I wonder if I could do that." No commitment. Now and then Wayfinder turns one into a small first adventure.</p>
-        <form class="addrow" id="curioform"><input type="text" id="curio-in" maxlength="80" placeholder="I wonder if I could… try pottery" aria-label="Add a curiosity"><button class="btn primary" type="submit">Add</button></form>
-        <div class="cabinet" id="cabinet"></div>
+        <div class="head"><h2>Ideas to try</h2><span class="mono" id="ideaCount"></span></div>
+        <p class="sub">Everything you've saved or wondered about. Tap + up top to add one.</p>
+        <div><button class="btn small" type="button" id="idea-add">Add an idea</button></div>
+        <div class="rows" id="ideas"></div>
         <div id="curioSeeds"></div>
+      <details class="box" id="addbox">
+        <summary>Add one with supplies and steps</summary>
+        <form class="form" id="addform">
+          <label class="f" for="a-title">What is it<input type="text" id="a-title" required maxlength="80" placeholder="Embroider a patch for my hiking pack"></label>
+          <div class="grid2">
+            <label class="f" for="a-cat">Kind<select id="a-cat"></select></label>
+            <label class="f" for="a-min">About how long<select id="a-min"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">90 min</option><option value="180">Up to 3 hours</option></select></label>
+          </div>
+          <label class="f" for="a-where">Where<select id="a-where"><option value="home">At home</option><option value="out">Out</option></select></label>
+          <div><span class="mono">Needs from the shelf</span><div class="shelf" id="a-needs" style="margin-top:6px"></div></div>
+          <label class="f" for="a-steps">Steps, one per line<textarea id="a-steps" placeholder="Pick the design&#10;Hoop with stabilizer&#10;Stitch it"></textarea></label>
+          <div class="next-step-buttons"><button class="btn primary" type="submit" id="a-save">Add to the deck</button><button class="btn" type="button" id="a-cancel" hidden>Cancel</button></div>
+        </form>
+      </details>
       </section>
       <section class="panel">
         <div class="head"><h2>First Expeditions</h2><span class="mono">Low-stakes first tries</span></div>
@@ -197,7 +211,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn primary" type="button" id="slate-do">Do this today</button>
           <button class="btn" type="button" id="slate-new">Another one</button>
-          <button class="btn" type="button" id="slate-save">Save to vault</button>
+          <button class="btn" type="button" id="slate-save">Save the idea</button>
         </div>
       </div>
 
@@ -209,13 +223,6 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
       </form>
 
       <div class="sparks" id="sparks"></div>
-    </section>
-
-    <section class="panel">
-      <div class="head"><h2>Inspiration Vault</h2><span class="mono" id="vaultCount"></span></div>
-      <p class="sub">Ideas you saved, plus anything that caught your eye: a color combo, a link, a thing you saw at a shop.</p>
-      <form class="addrow" id="vaultform"><input type="text" id="vault-in" maxlength="200" placeholder="Rust and sage on a ceramic mug" aria-label="Add a note or link"><button class="btn" type="submit">Keep it</button></form>
-      <div class="rows" id="vault"></div>
     </section>
 
     <details class="box" id="settingsPanel">
@@ -362,7 +369,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
           <label class="f" for="o-note">A line about it<input type="text" id="o-note" maxlength="140"></label>
         </div>
         <label class="f" for="o-photo" id="o-photo-wrap">Photo (stays on this device)<input type="file" id="o-photo" accept="image/*"></label>
-        <label class="check" for="o-keep"><input type="checkbox" id="o-keep"> Keep in the Memory Box</label>
+        <label class="check" for="o-keep"><input type="checkbox" id="o-keep"> Keep in Keepsakes</label>
         <div style="display:flex;gap:8px"><button class="btn primary" type="submit">Log it</button><button class="btn" type="button" id="o-cancel">Cancel</button></div>
       </form>
       <input type="search" id="logsearch" placeholder="Search your log" aria-label="Search your log" hidden>
@@ -385,7 +392,6 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
   <!-- SETTINGS (still #basecamp, so old links work) -->
   <div class="view" id="v-basecamp" hidden>
     <h2 class="settings-h">Settings</h2>
-    <div class="jump" id="jump" role="group" aria-label="Jump to a setting"></div>
     <section class="panel">
       <div class="head"><h2>Supplies</h2><span class="mono">Tick what's in the house</span></div>
       <p class="sub">Wayfinder only hands you adventures that use what's ticked here. Nothing waits on a store run.</p>
@@ -395,24 +401,6 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
       <div class="head"><h2>Almost ready</h2><span class="mono">One or two things away</span></div>
       <p class="sub">Adventures you can't do yet, grouped by what's missing. Handy when you're already at the store.</p>
       <div class="rows" id="almost"></div>
-    </section>
-    <section class="panel">
-      <div class="head"><h2>Your own cards</h2><span class="mono" id="customCount"></span></div>
-      <details class="box" id="addbox">
-        <summary>Add an adventure to the deck</summary>
-        <form class="form" id="addform">
-          <label class="f" for="a-title">What is it<input type="text" id="a-title" required maxlength="80" placeholder="Embroider a patch for my hiking pack"></label>
-          <div class="grid2">
-            <label class="f" for="a-cat">Kind<select id="a-cat"></select></label>
-            <label class="f" for="a-min">About how long<select id="a-min"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">90 min</option><option value="180">Up to 3 hours</option></select></label>
-          </div>
-          <label class="f" for="a-where">Where<select id="a-where"><option value="home">At home</option><option value="out">Out</option></select></label>
-          <div><span class="mono">Needs from the shelf</span><div class="shelf" id="a-needs" style="margin-top:6px"></div></div>
-          <label class="f" for="a-steps">Steps, one per line<textarea id="a-steps" placeholder="Pick the design&#10;Hoop with stabilizer&#10;Stitch it"></textarea></label>
-          <div class="next-step-buttons"><button class="btn primary" type="submit" id="a-save">Add to the deck</button><button class="btn" type="button" id="a-cancel" hidden>Cancel</button></div>
-        </form>
-      </details>
-      <div class="journal" id="customList"></div>
     </section>
     <section class="panel" id="hiddenPanel" hidden>
       <div class="head"><h2>Not for me</h2></div>

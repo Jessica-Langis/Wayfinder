@@ -9,7 +9,8 @@ Wayfinder hands you one small adventure at a time. It might be something familia
 ## Things to come back for
 
 - **+** beside the gear saves an idea in a few seconds; it becomes a card. Long-pressing the installed icon offers the same.
-- **Trail Log → Made** is a wall of what you've made, by season; photos can be added later.
+- **Trail Log → Keepsakes** is a wall of what you've made and bookmarked, by season; photos can be added later.
+- **Explore → Ideas to try** is the one list of things saved for later. Settings sections open when tapped.
 - Today mentions what you did this week in an earlier year, once there is one.
 - Winter and spring have extra at-home cards.
 
@@ -23,23 +24,23 @@ For development: `npm install` turns on a commit hook that re-stamps `sw.js`; `n
 
 Four tabs (Today, Explore, Make & Read, Trail Log) and a gear for Settings. A first visit asks three skippable questions: what you have at home, when you're free, and what sounds good.
 
-- **Today**: one card, filtered by time, stay in or get out, mood (what sounds fun: cozy, curious, restless) and energy (how much effort you have: low, okay, up for it). After 4 pm, Today leans toward short evening invitations and familiar favorites without dropping everything else. A card you marked "Not for me" is never offered again until you bring it back in Settings. Evening outdoor cards use today’s remaining daylight, and bread prep only appears if the kitchen supplies are checked in Settings. Passing on a card sets it aside for the day without changing your preferences. Outdoor cards wait out bad weather. "Surprise me" picks something unexpected. Below the card you can tap what your free time went to. Tap "I'm doing this," then "Done, log it." If you come back another day, it asks whether you finished. You can add a note, a photo, and keep it in the Memory Box. Afterward it asks how it went, and that changes how often the card comes back. After a First Expedition it asks: *Would you explore this again?*
+- **Today**: one card, filtered by time, stay in or get out, mood (what sounds fun: cozy, curious, restless) and energy (how much effort you have: low, okay, up for it). After 4 pm, Today leans toward short evening invitations and familiar favorites without dropping everything else. A card you marked "Not for me" is never offered again until you bring it back in Settings. Evening outdoor cards use today’s remaining daylight, and bread prep only appears if the kitchen supplies are checked in Settings. Passing on a card sets it aside for the day without changing your preferences. Outdoor cards wait out bad weather. "Surprise me" picks something unexpected. Below the card you can tap what your free time went to. Tap "I'm doing this," then "Done, log it." If you come back another day, it asks whether you finished. You can add a note, a photo, and keep it in Keepsakes. Afterward it asks how it went, and that changes how often the card comes back. After a First Expedition it asks: *Would you explore this again?*
 - **Explore**
-  - *Discover*: the Curiosity Cabinet ("I wonder if I could…"), First Expeditions, and what you've discovered from actually trying things.
+  - *Discover*: Ideas to try, First Expeditions, and what you've discovered from actually trying things.
   - *Skill Trails*: optional, unlocked paths for hand embroidery, knitting, machine embroidery, drawing, photography, sewing by hand and creative coding. Wayfinder remembers where you left off and sometimes offers the next stop.
   - *Field Guide*: places in Chelan County and bigger trips, filtered by season, with Someday and Been-there marks. Places you add yourself show up here too.
 - **Make & Read** holds the next three.
-- **Studio**: *Design sparks* (embroidery, vinyl, drawing or a small website), *Blank slate* challenges, *Remix* something you've made, the *Inspiration Vault*, and the vinyl *Settings book*.
+- **Studio**: *Design sparks* (embroidery, vinyl, drawing or a small website), *Blank slate* challenges, *Remix* something you've made, and the vinyl *Settings book*.
 - **Reading**: the nightstand with progress and saved lines, a shelf of finished books with ratings, an up-next list, *Find your next book* (genres, series starters, "Not for me"), and an optional yearly shelf.
 - **Vision**: a vision board saved to your own Google Drive. Make a board for each room or goal, pin pictures and notes, mark each one Idea, Planned or Done, and reorder or move pins between boards. Connect it once in Settings.
-- **Trail Log**: a short "season so far" summary, every logged afternoon (searchable, and each can be edited or deleted), the Memory Box, and *Postcards*, a picture of each month that you can save or share.
+- **Trail Log**: a short "season so far" summary, every logged afternoon (searchable, and each can be edited or deleted), Keepsakes, and *Postcards*, a picture of each month that you can save or share.
 - **Settings** (the gear): supplies, "Almost ready," your own cards, your own categories, greeting tone, compact Today, your pet, special days, weather, preferences, and backup and restore.
 
 The categories are Make, Build, Learn, Wander, Nest, Read, Cook, Dream and Play, plus any you add. Household chores are rare by default and can be turned off. Family ideas are off by default.
 
 ## Saved next steps
 
-Use **Save for a night like this** on a Today card, or **Add a next step** in Today, Reading, Studio or Explore. Each area holds one saved step. Add the exact place you want to pick up, like opening a sample at chapter two or measuring one edge of the pool. Set an earliest date if the step needs to wait, such as baking an overnight dough.
+To come back to something, start the card and tap **Finish another day**. Saved next steps from earlier versions still appear until you finish or remove them.
 
 Today can show one saved step that fits the time, place and energy you selected. Outdoor steps also need daylight and suitable weather when weather data is available. A step stays saved until you edit, replace or remove it. It is included in your Wayfinder backup.
 

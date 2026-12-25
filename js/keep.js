@@ -9,6 +9,7 @@ function openQuick(){
   d.showModal();$("q-title").focus();
 }
 $("quickadd").addEventListener("click",openQuick);
+$("idea-add").addEventListener("click",openQuick);
 $("q-cancel").addEventListener("click",()=>$("quick").close()); // what's typed stays for next time
 $("quickform").addEventListener("submit",e=>{
   e.preventDefault();const t=$("q-title").value.trim();if(!t)return;
@@ -48,8 +49,8 @@ function seasonLabel(ds){
   const start=d.getMonth()===11?y:y-1;return "Winter "+start+"\u2013"+String(start+1).slice(2);
 }
 function renderWall(body){
-  const made=state.journal.filter(j=>!j.free&&isDay(j.date)&&(j.photo||MADE.includes(j.cat))).sort((a,b)=>b.date.localeCompare(a.date));
-  if(!made.length){body.replaceChildren(el("p",{class:"sub"},"Nothing on the wall yet. Things you make, and anything you log with a photo, collect here by season."));return}
+  const made=state.journal.filter(j=>!j.free&&isDay(j.date)&&(j.kept||j.photo||MADE.includes(j.cat))).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!made.length){body.replaceChildren(el("p",{class:"sub"},"Nothing here yet. Things you make, photos, and moments you bookmark collect here by season."));return}
   const groups=new Map();
   for(const j of made){const k=seasonLabel(j.date);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(j)}
   body.replaceChildren(...[...groups].map(([name,list])=>el("section",{class:"wall-season"},el("h3",null,name),el("div",{class:"wall"},list.map(wallTile)))));

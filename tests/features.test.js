@@ -22,7 +22,7 @@ test("studio, reading, explore, postcards and custom categories work", async () 
   await page.locator("#sparkform [type=submit]").click(); await h.settle(page);
   await page.locator("#studionav button", { hasText: "Blank slate" }).click(); await page.click("#slate-new");
   await page.locator("#studionav button", { hasText: "Remix" }).click();
-  await page.fill("#vault-in", "rust and sage"); await page.press("#vault-in", "Enter");
+  await page.click("#quickadd"); await page.fill("#q-title", "rust and sage"); await page.press("#q-title", "Enter");
   await h.tab(page, "reading");
   await page.click("#findGo"); await h.settle(page);
   assert.match(await page.locator("#v-reading").innerText(), /Interested/);
@@ -39,7 +39,7 @@ test("studio, reading, explore, postcards and custom categories work", async () 
   await h.tab(page, "today");
   await page.click("#hero", { position: { x: 900, y: 60 } });
   clean(errors);
-  assert.equal((await h.stored(page)).vault.length, 1);
+  assert.equal((await h.stored(page)).custom.length, 1);
   await ctx.close();
 });
 
