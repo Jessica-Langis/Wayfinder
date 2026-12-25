@@ -434,6 +434,8 @@ html[data-view]:not([data-view="today"]) :is(.hero-date,.hero p,.chips){display:
 
 .rowbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 .entry-edit{padding:12px 0}
+.stale{padding:4px 20px 16px}
+.stale h3{margin:0;font-family:var(--f-display)}
 .toast.has-undo{pointer-events:auto;display:flex;gap:14px;align-items:center}
 .toast .undo{background:var(--bg);color:var(--ink);border:0;border-radius:999px;padding:6px 14px;font-family:var(--f-display);font-weight:700;min-height:36px}
 .toast:not(.show) .undo{visibility:hidden}

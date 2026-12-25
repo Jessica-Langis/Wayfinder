@@ -131,3 +131,33 @@ test("U3/U4: your own cards can be edited, removed and brought back; other remov
   assert.deepStrictEqual(errors.filter(e => !/ERR_|Service/.test(e)), []);
   await ctx.close();
 });
+
+const card = { id: "c1", custom: true, t: "Mine", cat: "make", mins: 30, where: "home", needs: [], steps: [] };
+const old = () => ({ v: 5, custom: [card], current: { id: "c1", date: "2026-10-12", started: "3:00 PM" } });
+
+test("U6: a card started on an earlier day asks whether you finished, and 'yes' logs it on that day", async () => {
+  const { page, ctx, errors } = await h.open({ seed: old() });
+  assert.match(await page.locator("#card").innerText(), /Did you finish this\?[\s\S]*Monday, Oct 12 at 3:00 PM/);
+  await page.locator("#card button", { hasText: "Yes, log it" }).click();
+  await page.fill("#donenote", "done on Monday");
+  await page.locator("#card button", { hasText: "Done, log it" }).click(); await h.settle(page);
+  const s = await h.stored(page);
+  assert.deepStrictEqual([s.journal[0].date, s.journal[0].note], ["2026-10-12", "done on Monday"]);
+  assert.deepStrictEqual(errors.filter(e => !/ERR_|Service/.test(e)), []);
+  await ctx.close();
+});
+
+test("U6: 'not yet' keeps it and remembers when it began; 'set it aside' offers something else", async () => {
+  let { page, ctx } = await h.open({ seed: old() });
+  await page.locator("#card button", { hasText: "Not yet" }).click();
+  assert.match(await page.locator("#card .status").innerText(), /Started Monday at 3:00 PM/);
+  assert.equal((await h.stored(page)).current.id, "c1");
+  await page.reload(); await h.settle(page);
+  assert.doesNotMatch(await page.locator("#card").innerText(), /Did you finish/, "not asked again the same day");
+  await ctx.close();
+  ({ page, ctx } = await h.open({ seed: old() }));
+  await page.locator("#card button", { hasText: "Set it aside" }).click(); await h.settle(page);
+  const s = await h.stored(page);
+  assert.notEqual(s.current.id, "c1"); assert.equal(s.journal.length, 0); assert.equal(s.custom.length, 1);
+  await ctx.close();
+});

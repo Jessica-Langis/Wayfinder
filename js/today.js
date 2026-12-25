@@ -129,7 +129,7 @@ function renderNextSteps(){
 // Start and pass sit above the details, so they're reachable without scrolling.
 function startActions(cur){
   return el("div",{class:"actions early"},
-    el("button",{class:"btn primary",type:"button",onclick:()=>{state.current.started=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});save();renderCard()}},"I'm doing this"),
+    el("button",{class:"btn primary",type:"button",onclick:()=>{state.current.date=today();state.current.started=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});save();renderCard()}},"I'm doing this"),
     el("button",{class:"btn",type:"button",onclick:e=>{
       e.currentTarget.disabled=true;
       recordToday(cur.id,true);
@@ -206,8 +206,19 @@ function renderCard(){
         el("div",null,el("h3",null,cur.evening?"Start here":"The trail"),el("ol",null,(cur.steps||[]).map(s=>el("li",null,s)))))),
     extra.length?el("div",{class:"pair"},extra):null
   ];
-  if(state.current.started){
-    kids.push(el("div",{class:"status"},"Started at "+state.current.started+". Take your time."));
+  const c0=state.current,stale=c0.started&&c0.date!==today()&&!c0.finishing;
+  const startedDay=c0.started&&(c0.since||c0.date);
+  if(stale){
+    kids.push(el("div",{class:"stale"},el("h3",null,"Did you finish this?"),
+      el("p",{class:"sub"},"You started it "+fmtDay(startedDay,{weekday:"long",month:"short",day:"numeric"})+" at "+c0.started+"."),
+      el("div",{class:"actions early"},
+        el("button",{class:"btn primary",type:"button",onclick:()=>{c0.finishing=true;save();renderCard()}},"Yes, log it"),
+        // Still going: ask again tomorrow, and remember when it began.
+        el("button",{class:"btn",type:"button",onclick:()=>{c0.since=startedDay;c0.date=today();save();renderCard()}},"Not yet"),
+        el("button",{class:"btn",type:"button",onclick:()=>{const id=cur.id;recordToday(id,true);state.current=null;draw(id);save();renderAll();dealCard()}},"Set it aside"))));
+  }else if(c0.started){
+    kids.push(el("div",{class:"status"},startedDay===today()?"Started at "+c0.started+". Take your time."
+      :(c0.finishing?"Logging for "+fmtDay(c0.date,{weekday:"long",month:"short",day:"numeric"})+".":"Started "+fmtDay(startedDay,{weekday:"long"})+" at "+c0.started+". Take your time.")));
     const rb=readingBooks(),key=[cur.id,state.current.date,isFirstNow(cur),rb.map(b=>b.id).join()].join("|");
     if(!logForm||logForm.key!==key){
       const note=el("input",{type:"text",id:"donenote",maxlength:"140",placeholder:"How did it go? One line is plenty"});
@@ -229,7 +240,7 @@ function renderCard(){
       }
       const actions=el("div",{class:"actions"},
         el("button",{class:"btn primary",type:"button",onclick:e=>{e.currentTarget.disabled=true;const btn=e.currentTarget;logDone(cur,note.value,bookSel&&bookSel.value,pageIn&&pageIn.value,photoIn,keep.checked,feel).then(done=>{if(!done)btn.disabled=false})}},"Done, log it"),
-        el("button",{class:"btn",type:"button",onclick:()=>{state.current.started=null;save();renderCard()}},"Not finished, that's fine"));
+        el("button",{class:"btn",type:"button",onclick:()=>{const s=state.current;s.started=null;delete s.since;delete s.finishing;s.date=today();save();renderCard()}},"Not finished, that's fine"));
       logForm={key,nodes:[el("div",{class:"lognote"},fields),actions]};
     }
     kids.push(...logForm.nodes);
@@ -250,7 +261,8 @@ async function logDone(cur,note,bookId,page,photoIn,keep,feel){
   let n=(note||"").trim().slice(0,140);
   if(bookId&&page){const b=state.books.find(x=>x.id===bookId);const p=parseInt(page,10);
     if(b&&p>=0){b.page=b.pages?Math.min(p,b.pages):p;if(!n)n=`${b.title}, up to page ${b.page}`;if(b.pages&&b.page>=b.pages){b.status="done";b.finished=today()}}}
-  const entry={uid:uid("j"),id:cur.id,t:cur.t,cat:cur.cat,date:today(),note:n,kept:!!keep,first:isFirstNow(cur)||undefined,topic:topicOf(cur)||undefined};
+  const at=state.current&&state.current.id===cur.id&&state.current.finishing?state.current.date:today();
+  const entry={uid:uid("j"),id:cur.id,t:cur.t,cat:cur.cat,date:at,note:n,kept:!!keep,first:isFirstNow(cur)||undefined,topic:topicOf(cur)||undefined};
   if(feel){entry.feel=feel;state.ratings[cur.id]=feel}
   if(!await attachPhoto(entry,photoIn))return false; // the form stays as it was
   clearTimeout(draftTimer);logForm=null;if(state.current&&state.current.id===cur.id)delete state.current.draft;
