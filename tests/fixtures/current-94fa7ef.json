@@ -1,0 +1,181 @@
+{
+ "v": 5,
+ "shelf": [
+  "emb",
+  "stab",
+  "ethread",
+  "blanks",
+  "vinyl",
+  "adh",
+  "htv",
+  "iron",
+  "jars",
+  "bins",
+  "bags",
+  "boots",
+  "car",
+  "book",
+  "journal",
+  "brush",
+  "tape",
+  "laptop",
+  "phone",
+  "paper",
+  "sketch",
+  "sewkit"
+ ],
+ "journal": [
+  {
+   "uid": "jmv8jap82gvrx",
+   "id": "l7",
+   "t": "Window bird count",
+   "cat": "learn",
+   "date": "2026-10-14",
+   "note": "a synthetic note from current-94fa7ef",
+   "kept": false,
+   "first": true,
+   "topic": "birding"
+  }
+ ],
+ "custom": [
+  {
+   "id": "cmv8jaqjf64wk",
+   "custom": true,
+   "cat": "make",
+   "t": "My own synthetic idea",
+   "mins": 30,
+   "where": "home",
+   "needs": [],
+   "steps": [],
+   "why": "",
+   "pair": ""
+  }
+ ],
+ "current": {
+  "id": "l7",
+  "date": "2026-10-14",
+  "started": "1:00 PM",
+  "window": "day"
+ },
+ "time": 180,
+ "where": "any",
+ "mood": "any",
+ "skips": 0,
+ "skipDay": "",
+ "todayHistory": [
+  {
+   "id": "l7",
+   "date": "2026-10-14",
+   "passed": false
+  }
+ ],
+ "nextSteps": {},
+ "books": [
+  {
+   "id": "bmv8jaqjkxt5n",
+   "title": "Synthetic Finished Book",
+   "author": "A. Writer",
+   "pages": 200,
+   "page": 200,
+   "status": "done",
+   "lines": [],
+   "finished": "2026-10-14",
+   "added": "2026-10-14"
+  },
+  {
+   "id": "bmv8jaqjpsj9z",
+   "title": "Synthetic Current Book",
+   "author": "",
+   "pages": 300,
+   "page": 0,
+   "status": "reading",
+   "lines": [],
+   "finished": "",
+   "added": "2026-10-14"
+  }
+ ],
+ "settings": [],
+ "sparks": [],
+ "interests": {},
+ "trailMarks": {},
+ "curiosities": [],
+ "vault": [],
+ "places": {},
+ "customPlaces": [],
+ "prefs": {
+  "start": 14,
+  "newness": "sometimes",
+  "family": "off",
+  "chores": "rarely",
+  "season": "auto"
+ },
+ "pending": {
+  "verdict": true,
+  "id": "l7",
+  "t": "Window bird count",
+  "cat": "learn",
+  "topic": "birding",
+  "entry": "jmv8jap82gvrx"
+ },
+ "ui": {
+  "ex": "wonder",
+  "studio": "spark",
+  "log": "all",
+  "placeFilter": "season"
+ },
+ "ratings": {},
+ "energy": {
+  "date": "",
+  "level": ""
+ },
+ "freeTypes": [
+  {
+   "id": "games",
+   "label": "Video games",
+   "cat": "play"
+  },
+  {
+   "id": "chores",
+   "label": "Chores",
+   "cat": "nest"
+  },
+  {
+   "id": "reading",
+   "label": "Reading",
+   "cat": "read"
+  },
+  {
+   "id": "cooking",
+   "label": "Cooking",
+   "cat": "cook"
+  },
+  {
+   "id": "crafting",
+   "label": "Crafting",
+   "cat": "make"
+  }
+ ],
+ "bookPrefs": {
+  "genres": [
+   "thriller",
+   "action",
+   "romance",
+   "antihero"
+  ],
+  "series": false
+ },
+ "bookNo": [],
+ "bookSuggest": [],
+ "readGoal": 0,
+ "heroLines": true,
+ "customCats": [],
+ "tone": "cozy",
+ "compact": "auto",
+ "pet": {
+  "kind": "",
+  "coat": 0,
+  "name": ""
+ },
+ "birthday": "",
+ "recapSeen": ""
+}
