@@ -40,5 +40,5 @@ function renderSetup(){
       setupStep?el("button",{class:"btn",type:"button",onclick:()=>go2(setupStep-1)},"Back"):null,
       el("button",{class:"btn primary",type:"button",id:"setup-next",onclick:()=>setupStep<2?go2(setupStep+1):endSetup(true)},setupStep<2?"Next":"Show me today's card"),
       el("button",{class:"linkish",type:"button",id:"setup-skip",onclick:()=>endSetup(false)},"Skip")),
-    el("p",{class:"sub"},"Used Wayfinder before? ",el("button",{class:"linkish",type:"button",onclick:()=>{go("basecamp");setTimeout(()=>$("exportBtn").scrollIntoView({block:"center"}),50)}},"Restore from a backup")));
+    el("p",{class:"sub"},"Used Wayfinder before? ",el("button",{class:"linkish",type:"button",onclick:()=>{go("basecamp");setTimeout(()=>{openSection($("exportBtn").closest(".panel"),true);$("exportBtn").scrollIntoView({block:"center"})},50)}},"Restore from a backup")));
 }

@@ -17,20 +17,12 @@ function seasonSentence(){
 function renderLog(){
   $("logEdition").textContent=EDITIONS[seasonOfDate(new Date())].name;
   $("seasonLine").textContent=seasonSentence();
-  seg("lognav",[["all","Every afternoon"],["wall","Made"],["box","Memory Box"],["cards","Postcards"]],state.ui.log,v=>{state.ui.log=v;save();renderLog()});
+  seg("lognav",[["all","Every afternoon"],["wall","Keepsakes"],["cards","Postcards"]],state.ui.log,v=>{state.ui.log=v;save();renderLog()});
   const body=$("logbody");
   $("recap").hidden=state.ui.log!=="cards";
   $("logsearch").hidden=state.ui.log!=="all"||state.journal.length<8;
   if(state.ui.log==="cards"){body.replaceChildren();renderRecap();return}
   if(state.ui.log==="wall"){renderWall(body);return}
-  if(state.ui.log==="box"){
-    const kept=state.journal.filter(j=>j.kept);
-    if(!kept.length){body.replaceChildren(el("p",{class:"sub"},"Nothing kept yet. Tap the bookmark on any afternoon you want to remember, or tick \"Keep in the Memory Box\" when you log one. Kept moments sometimes resurface on Today."));return}
-    body.replaceChildren(el("div",{class:"mbox"},kept.map(j=>el("div",{class:"mtile",style:`--cat:${catVar(j.cat)}`},
-      el("div",{class:"ph"},j.photo?photoImg(j.photo,j.t):glyph(j.cat)),
-      el("div",{class:"cap"},el("b",null,j.t),el("span",{class:"mono"},fmtDay(j.date,{month:"short",day:"numeric",year:"numeric"})),j.note?el("i",null,j.note):null)))));
-    return;
-  }
   if(!state.journal.length){body.replaceChildren(el("p",{class:"sub"},"Nothing logged yet. When you finish today's card, tap \"Done, log it\" and it lands here with your note and an optional photo."));return}
   const q=$("logsearch").value.trim().toLowerCase();
   // Newest day first; entries from the same day keep the order they were logged in.
@@ -39,7 +31,7 @@ function renderLog(){
   if(!all.length){body.replaceChildren(el("p",{class:"sub"},"Nothing matches that."));return}
   const rows=all.slice(0,logLimit).map(x=>{
     if(logEdit&&logEdit.entry===x)return logEdit.node;
-    const keepBtn=el("button",{class:"keep",type:"button","aria-pressed":String(!!x.kept),"aria-label":x.kept?"Remove from Memory Box":"Keep in Memory Box",title:x.kept?"In the Memory Box":"Keep in the Memory Box",onclick:()=>{x.kept=!x.kept;save();renderLog();renderUnder()}},glyph("keep"),x.kept?"Kept":"Keep");
+    const keepBtn=el("button",{class:"keep",type:"button","aria-pressed":String(!!x.kept),"aria-label":x.kept?"Remove from Keepsakes":"Keep in Keepsakes",title:x.kept?"In Keepsakes":"Keep in Keepsakes",onclick:()=>{x.kept=!x.kept;save();renderLog();renderUnder()}},glyph("keep"),x.kept?"Kept":"Keep");
     return el("div",{class:"jrow"},el("div",{class:"d"},fmtDay(x.date,{month:"short",day:"numeric"})),
       el("div",null,el("span",{class:"chip",style:`--cat:${catVar(x.cat)};margin-right:8px`},glyph(x.cat),catInfo(x.cat).label),el("span",{class:"t"},x.t),
         x.first?el("span",{class:"mono",style:"margin-left:6px"},"· first try"):null,x.note?el("div",{class:"n"},x.note):null,x.photo?photoImg(x.photo,x.t):null),
@@ -87,14 +79,6 @@ function renderAlmost(){
   const keys=Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length);
   if(!keys.length){$("almost").replaceChildren(el("p",{class:"sub"},"Everything in the deck is ready to go with what you have."));return}
   $("almost").replaceChildren(...keys.map(k=>el("div",{class:"row-card"},el("span",{class:"need"},k.split("+").map(supplyName).join(" + ")),el("span",{class:"unl"},"Unlocks: "+groups[k].map(i=>i.t).join(", ")))));
-}
-function renderCustom(){
-  const mine=state.custom.filter(c=>!c.once&&!c.fromCurio);
-  $("customCount").textContent=mine.length?mine.length+" in the deck":"";
-  $("customList").replaceChildren(...mine.map(c=>el("div",{class:"jrow",style:"grid-template-columns:76px 1fr auto"},el("div",{class:"d"},fmtMins(c.mins)),
-    el("div",null,el("span",{class:"chip",style:`--cat:${catVar(c.cat)};margin-right:8px`},glyph(c.cat),c.spark?"Spark":catInfo(c.cat).label),el("span",{class:"t"},c.t)),
-    el("div",{class:"rowbtns"},el("button",{class:"btn small",type:"button",onclick:()=>editCard(c)},"Edit"),
-      el("button",{class:"btn small",type:"button",onclick:()=>removeCard(c)},"Remove")))));
 }
 function removeCard(c){
   if(state.current&&state.current.id===c.id&&!mayReplaceStarted(null))return;
@@ -159,8 +143,8 @@ const KIND_OF_SEASON={winter:"cabin",spring:"spring",summer:"lake",autumn:"fall"
 function applySeasonTheme(){const k=seasonKind(),root=document.documentElement;if(root.getAttribute("data-season")!==k){root.setAttribute("data-season",k);root.removeAttribute("data-sky");if(scene.sun)updateSun()}}
 function renderAll(){
   registerCustomCats();applyCompact();
-  const parts=[renderSetup,renderResume,renderWindow,renderAlternatives,renderFreeProfile,renderHeader,renderFilters,renderCard,renderUnder,renderFreeTime,renderExplore,renderStudioMode,renderSparks,renderVault,renderSettings,renderReading,renderFinder,renderChallenge,renderLog,renderRecapNudge,
-    renderShelf,renderAlmost,renderCustom,renderHidden,renderPrefs,renderStatic,renderYours,renderCustomCats,renderPetPanel,renderBirthday,renderWxPanel,renderVision,renderVbLink,renderPremigrate,renderBackup];
+  const parts=[renderSetup,renderResume,renderWindow,renderAlternatives,renderFreeProfile,renderHeader,renderFilters,renderCard,renderUnder,renderFreeTime,renderExplore,renderStudioMode,renderSparks,renderSettings,renderReading,renderFinder,renderChallenge,renderLog,renderRecapNudge,
+    renderShelf,renderAlmost,renderHidden,renderPrefs,renderStatic,renderYours,renderCustomCats,renderPetPanel,renderBirthday,renderWxPanel,renderVision,renderVbLink,renderPremigrate,renderBackup];
   // One broken section must never take the rest of the page down with it.
   for(const f of parts){try{f()}catch(e){console.error("Wayfinder: "+f.name+" failed",e)}}
 }
@@ -193,8 +177,6 @@ $("remixform").addEventListener("submit",runRemix);
 $("slate-new").addEventListener("click",()=>{newSlate();save()});
 $("slate-do").addEventListener("click",()=>doToday(slateIdea()));
 $("slate-save").addEventListener("click",()=>saveVault({kind:"slate",title:state.slate&&state.slate.text,slate:state.slate}));
-$("vaultform").addEventListener("submit",e=>{e.preventDefault();const t=$("vault-in").value.trim();if(!t)return;saveVault({kind:"note",text:t.slice(0,200)});$("vault-in").value=""});
-$("curioform").addEventListener("submit",e=>{e.preventDefault();addCurio($("curio-in").value);$("curio-in").value=""});
 $("placeform").addEventListener("submit",e=>{e.preventDefault();const n=$("pl-name").value.trim();if(!n)return;
   state.customPlaces.push({id:uid("pl"),custom:true,name:n.slice(0,60),kind:$("pl-kind").value,seasons:[$("pl-season").value],note:$("pl-note").value.trim().slice(0,140)});
   e.target.reset();$("placebox").open=false;state.ui.placeFilter="all";save();renderPlaces()});

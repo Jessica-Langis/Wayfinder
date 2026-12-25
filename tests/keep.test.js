@@ -65,3 +65,33 @@ test("new winter and spring cards are offered in their season only", async () =>
     await ctx.close();
   }
 });
+
+test("ideas of every kind are in one list, and nothing saved earlier is lost", async () => {
+  const seed = { v: 5, custom: [{ id: "c1", custom: true, t: "My card", cat: "make", mins: 30, where: "home", needs: [], steps: [] }],
+    curiosities: [{ id: "q1", text: "try pottery", added: "2026-10-01" }], vault: [{ id: "v1", kind: "note", text: "rust and sage", date: "2026-10-01" }],
+    journal: [entry(1, { t: "A quiet walk", cat: "wander", kept: true })], ui: { log: "box" },
+    nextSteps: { studio: { title: "Finish the tote", step: "Press it", mins: 30, where: "home", energy: "low", date: "" } } };
+  const { page, ctx, errors } = await h.open({ viewport: PHONE, seed });
+  await h.tab(page, "explore");
+  const list = await page.locator("#ideas").innerText();
+  for (const t of ["My card", "try pottery", "rust and sage"]) assert.ok(list.includes(t), t);
+  await h.tab(page, "studio");
+  assert.match(await page.locator("#next-step-studio").innerText(), /Finish the tote/);
+  assert.equal(await page.locator(".add-step").count(), 0);
+  await h.tab(page, "log");
+  assert.match(await page.locator("#logbody").innerText(), /A quiet walk/);
+  clean(errors);
+  await ctx.close();
+});
+
+test("Settings opens as a short list, and a section unfolds when tapped", async () => {
+  const { page, ctx, errors } = await h.open({ viewport: PHONE, hash: "#basecamp", folded: true });
+  assert.equal(await page.isVisible("#exportBtn"), false);
+  const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+  assert.ok(screens < 3, String(screens));
+  await page.getByRole("button", { name: "Backup", exact: true }).click();
+  assert.equal(await page.isVisible("#exportBtn"), true);
+  assert.equal(await page.getByRole("button", { name: "Backup", exact: true }).getAttribute("aria-expanded"), "true");
+  clean(errors);
+  await ctx.close();
+});

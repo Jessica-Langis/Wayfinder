@@ -87,7 +87,7 @@ function ideaFrom(sp,medium,cat){
     steps:sp.steps&&sp.steps.length?sp.steps:["Make it"],pair:sp.tip||""};
 }
 function doToday(idea){if(!mayReplaceStarted(idea.id))return;keepCurrent();state.current=null;pruneOnce();state.custom.push(idea);const missing=idea.needs.filter(n=>!owned().has(n));setCurrent(idea.id);if(missing.length)toast("Heads up: needs "+missing.map(supplyName).join(", "))}
-function saveVault(item){state.vault.unshift(Object.assign({id:uid("v"),date:today()},item));save();renderVault();toast("Saved to the vault.")}
+function saveVault(item){state.vault.unshift(Object.assign({id:uid("v"),date:today()},item));save();renderIdeas();toast("Saved to your ideas, under Explore.")}
 function renderSparks(){
   const box=$("sparks");const sp=state.sparks&&state.sparks.list;
   const mode=state.ui.studio;
@@ -137,20 +137,14 @@ async function runRemix(e){
   if(!list||!list.length){const h=hash(src+Date.now());list=[0,1,2].map(k=>{const L=REMIX_LENSES[(h+k*2)%REMIX_LENSES.length];return {name:L[0]+": "+src,motif:"",size:"",on:"",colors:[],steps:L[1](src),tip:"It's a remix. It doesn't have to beat the original."}})}
   state.sparks={kind:"remix",medium:"",cat,list};$("rx-status").textContent="";$("rx-go").disabled=false;save();renderSparks();
 }
-function renderVault(){
-  $("vaultCount").textContent=state.vault.length?state.vault.length+" kept":"";
-  const box=$("vault");
-  if(!state.vault.length){box.replaceChildren(el("p",{class:"sub"},"Empty for now. Save ideas from sparks, slates and remixes, or jot anything that inspires you."));return}
-  box.replaceChildren(...state.vault.map(v=>{
-    const isLink=/^https:\/\/\S+$/.test(v.text||"");
-    return el("div",{class:"row-card"},el("div",null,
-        el("div",{class:"need"},v.title||(isLink?el("a",{href:v.text,target:"_blank",rel:"noopener"},v.text):v.text)),
-        el("div",{class:"unl"},(v.kind==="idea"?"Saved idea":v.kind==="slate"?"Blank slate":"Note")+" · "+new Date(v.date+"T12:00").toLocaleDateString([], {month:"short",day:"numeric"}))),
-      el("div",{style:"display:flex;gap:6px;flex-wrap:wrap"},
-        v.kind==="idea"?el("button",{class:"btn small primary",type:"button",onclick:()=>doToday(ideaFrom(v.spark,v.medium,v.cat))},"Do this today"):null,
-        v.kind==="slate"?el("button",{class:"btn small primary",type:"button",onclick:()=>{state.slate=v.slate;doToday(slateIdea())}},"Do this today"):null,
-        el("button",{class:"btn small",type:"button",onclick:()=>removeItem("vault",v,"Removed from the vault.",renderVault)},"Remove")));
-  }));
+function vaultRow(v){
+  const isLink=/^https:\/\/\S+$/.test(v.text||"");
+  return el("div",{class:"curio"},el("span",{class:"tx"},v.title||(isLink?el("a",{href:v.text,target:"_blank",rel:"noopener"},v.text):v.text),
+      el("span",{class:"unl"},(v.kind==="idea"?"Saved idea":v.kind==="slate"?"Blank slate":"Note")+" · "+new Date(v.date+"T12:00").toLocaleDateString([], {month:"short",day:"numeric"}))),
+    el("div",{style:"display:flex;gap:6px;flex-wrap:wrap"},
+      v.kind==="idea"?el("button",{class:"btn small primary",type:"button",onclick:()=>doToday(ideaFrom(v.spark,v.medium,v.cat))},"Do it today"):null,
+      v.kind==="slate"?el("button",{class:"btn small primary",type:"button",onclick:()=>{state.slate=v.slate;doToday(slateIdea())}},"Do it today"):null,
+      el("button",{class:"btn small",type:"button",onclick:()=>removeItem("vault",v,"Removed.",renderIdeas)},"Remove")));
 }
 function renderSettings(){
   const q=$("setSearch").value.trim().toLowerCase();

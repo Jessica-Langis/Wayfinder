@@ -21,10 +21,9 @@ function showNextStepPanel(area,showEditor=false,card=null){
   const host=$("next-step-"+area),row=state.nextSteps[area];
   nextStepPanels.set(area,row);
   if(!showEditor&&!row){
-    // Nothing saved: Today shows nothing (the card offers "Save for a night like this"), elsewhere one quiet link.
-    const add=area==="today"?null:el("button",{class:"linkish add-step",type:"button",onclick:()=>showNextStepPanel(area,true)},"Add a next step");
-    host.replaceChildren(...(add?[add]:[]));
-    return add;
+    // New things to come back to are kept as unfinished activities; only steps saved earlier show here.
+    host.replaceChildren();
+    return null;
   }
   const panel=el("section",{class:"panel next-step",tabindex:"-1", "aria-label":"Saved next step"});
   host.replaceChildren(panel);
@@ -179,7 +178,7 @@ function renderCard(){
   if(isFirstNow(cur))ribbons.push(el("span",{class:"ribbon solid"},"First Expedition"));
   if(tr)ribbons.push(el("span",{class:"ribbon"},tr.trail.name+" Trail · stop "+(tr.idx+1)+" of "+tr.trail.stages.length));
   if(cur.seasons&&cur.seasons.length<4)ribbons.push(el("span",{class:"ribbon"},EDITIONS[season()].name));
-  if(cur.fromCurio)ribbons.push(el("span",{class:"ribbon"},"From your Curiosity Cabinet"));
+  if(cur.fromCurio)ribbons.push(el("span",{class:"ribbon"},"From your ideas"));
   if(cur.chore)ribbons.push(el("span",{class:"ribbon"},"Household"));
   const extra=[];
   const because=explain(cur);
@@ -243,7 +242,7 @@ function renderCard(){
       }
       if(photos.ok){photoIn=el("input",{type:"file",id:"donephoto",accept:"image/*"});fields.push(el("label",{class:"f",for:"donephoto"},"A photo, if you took one (stays on this device)",photoIn))}
       const keep=el("input",{type:"checkbox",id:"donekeep"});
-      fields.push(el("label",{class:"check",for:"donekeep"},keep,"Keep in the Memory Box"));
+      fields.push(el("label",{class:"check",for:"donekeep"},keep,"Keep in Keepsakes"));
       if(!isFirstNow(cur)){
         const feelSeg=el("div",{class:"seg",role:"group","aria-label":"Are you glad you spent the time this way?"},FEELS.map(([v,l])=>el("button",{type:"button","aria-pressed":"false","data-v":v,onclick:()=>{feel=feel===v?null:v;[...feelSeg.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===feel)))}},l)));
         fields.push(el("div",{class:"fgroup"},el("span",{class:"mono"},"Are you glad you spent the time this way? (optional)"),feelSeg));
@@ -256,8 +255,6 @@ function renderCard(){
     }
     kids.push(...logForm.nodes);
   }
-  kids.push(el("div",{class:"pair"},el("button",{class:"linkish",type:"button",
-    onclick:()=>focusNextStep(nextStepArea(cur),true,cur)},"Save for a night like this")));
   card.replaceChildren(...kids.filter(Boolean));
   rememberVisibleToday();
 }
@@ -291,17 +288,16 @@ function renderUnder(){
   const box=$("under");const kids=[];
   const kept=state.journal.filter(j=>j.kept&&daysAgo(j.date)>=14&&!turnedDown(findIdea(j.id))&&state.ratings[j.id]!=="nope");
   if(kept.length){const m=kept[hash(today())%kept.length];const d=new Date(m.date+"T12:00");
-    kids.push(el("div",{class:"memory"},m.photo?photoImg(m.photo,m.t):null,el("div",null,el("div",{class:"mono"},"From your Memory Box · "+d.toLocaleDateString([], {month:"short",day:"numeric"})),el("div",null,el("strong",null,m.t),m.note?" · "+m.note:""))))}
+    kids.push(el("div",{class:"memory"},m.photo?photoImg(m.photo,m.t):null,el("div",null,el("div",{class:"mono"},"From your keepsakes · "+d.toLocaleDateString([], {month:"short",day:"numeric"})),el("div",null,el("strong",null,m.t),m.note?" · "+m.note:""))))}
   const curCard=state.current&&findIdea(state.current.id);
   const curios=state.curiosities.filter(c=>state.interests["curio:"+c.id]!=="no"&&!turnedDown(c.cardId&&findIdea(c.cardId))&&!(curCard&&curCard.fromCurio===c.id));
   if(curios.length&&hash(today()+"c")%3===0&&!(state.pending&&state.pending.verdict)){
     const c=curios[hash(today())%curios.length];
     const btn=el("button",{class:"linkish",type:"button",onclick:async()=>{const made=c.cardId&&findIdea(c.cardId),m=curioMatch(c.text);
       if(made)return setCurrent(made.id);if(m)return setCurrent(m.id);await curioToCard(c,null);if(c.cardId)setCurrent(c.cardId)}},"Want a beginner's first look instead?");
-    kids.push(el("div",{class:"memory"},el("div",null,el("div",{class:"mono"},"From your Curiosity Cabinet"),el("div",null,"You wondered about ",el("em",null,c.text.charAt(0).toLowerCase()+c.text.slice(1)),". ",btn))));
+    kids.push(el("div",{class:"memory"},el("div",null,el("div",{class:"mono"},"From your ideas"),el("div",null,"You wondered about ",el("em",null,c.text.charAt(0).toLowerCase()+c.text.slice(1)),". ",btn))));
   }
   const ago=yearAgo();if(ago)kids.push(ago);
-  kids.push(el("div",null,"Did something else? ",el("button",{class:"linkish",type:"button",onclick:()=>{go("log");openOther()}},"Log it in your Trail Log")));
   box.replaceChildren(...kids);
 }
 

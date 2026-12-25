@@ -29,7 +29,7 @@ async function start() { browser = await chromium.launch(); site = await serve()
 async function stop() { await browser.close(); await site.close(); }
 
 // time is local Pacific wall-clock time. seed is written to localStorage once, before the app runs.
-async function open({ time = "2026-10-14T14:10:00-07:00", seed, raw, storage, hash = "", query = "?debug=1", url, context, sw = false, viewport = { width: 1280, height: 800 }, fresh = false } = {}) {
+async function open({ time = "2026-10-14T14:10:00-07:00", seed, raw, storage, hash = "", query = "?debug=1", url, context, sw = false, viewport = { width: 1280, height: 800 }, fresh = false, folded = false } = {}) {
   const ctx = context || await browser.newContext({ viewport, timezoneId: "America/Los_Angeles", locale: "en-US", serviceWorkers: sw ? "allow" : "block", acceptDownloads: true });
   // Tests never leave this machine: fonts, weather and the vision script are all refused unless a test mocks them.
   if (!context) await ctx.route(u => u.hostname !== "localhost" && u.protocol.startsWith("http"), r => r.abort());
@@ -50,6 +50,7 @@ async function open({ time = "2026-10-14T14:10:00-07:00", seed, raw, storage, ha
   }, items);
   await page.goto((url || site.url) + query + hash, { waitUntil: "load" });
   await settle(page);
+  if (!folded) await unfold(page);
   return { ctx, page, errors };
 }
 // Let the app's timers (card animations, delayed saves) run, on the mocked clock.
@@ -59,7 +60,8 @@ async function settle(page, ms = 1500) {
   await page.clock.runFor(100);
 }
 const stored = page => page.evaluate(() => JSON.parse(localStorage.getItem("trailhead.v1")));
-async function tab(page, name) { await page.evaluate(n => { location.hash = n; }, name); await settle(page, 300); }
+async function tab(page, name) { await page.evaluate(n => { location.hash = n; }, name); await settle(page, 300); if (name === "basecamp") await unfold(page); }
+async function unfold(page) { await page.evaluate(() => { for (const b of document.querySelectorAll("#v-basecamp .fold:not(.open) .foldbtn")) b.click(); }); }
 // Redraw through the real UI (tapping the selected time chip draws again) and report which cards came up.
 const redraws = (page, n) => page.evaluate(n => {
   const seen = {};

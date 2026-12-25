@@ -18,12 +18,19 @@ function route(){
   const tab=inMake?"make":v;
   document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(v==="basecamp")$("gear").setAttribute("aria-current","page");else $("gear").removeAttribute("aria-current");
-  if(v==="basecamp")renderJump();
+  if(v==="basecamp")foldSettings();
 }
-function renderJump(){
-  const panels=[...document.querySelectorAll("#v-basecamp > section.panel")].filter(p=>!p.hidden&&p.querySelector("h2"));
-  $("jump").replaceChildren(...panels.map(p=>el("button",{class:"btn small",type:"button",onclick:()=>p.scrollIntoView({block:"start",behavior:reduceMotion?"auto":"smooth"})},p.querySelector("h2").textContent)));
+// Settings opens as a short list of headings; each section unfolds when tapped.
+function foldSettings(){
+  for(const p of document.querySelectorAll("#v-basecamp > section.panel")){
+    const h=p.querySelector(".head h2");if(!h||p.classList.contains("fold"))continue;
+    p.classList.add("fold");
+    const b=el("button",{type:"button",class:"foldbtn","aria-expanded":"false",onclick:()=>openSection(p,!p.classList.contains("open"))});
+    b.append(...h.childNodes);h.append(b);
+  }
 }
+function openSection(p,open){p.classList.toggle("open",open);const b=p.querySelector(".foldbtn");if(b)b.setAttribute("aria-expanded",String(open))}
+$("vb-gosetup").addEventListener("click",()=>setTimeout(()=>{openSection($("vblink"),true);$("vblink").scrollIntoView({block:"start"})},50));
 function go(v){if(location.hash==="#"+v)route();else location.hash=v;window.scrollTo({top:0})}
 window.addEventListener("hashchange",route);
 

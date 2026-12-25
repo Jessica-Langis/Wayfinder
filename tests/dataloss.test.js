@@ -40,8 +40,8 @@ test("C2: removing the card you started asks first", async () => {
   const card = { id: "c1", custom: true, t: "Mine", cat: "make", mins: 30, where: "home", needs: [], steps: [] };
   const { page, ctx } = await h.open({ seed: { v: 5, custom: [card], current: { id: "c1", date: "2026-10-14", started: "2:00 PM" } } });
   page.on("dialog", d => d.dismiss());
-  await h.tab(page, "basecamp");
-  await page.locator("#customList button", { hasText: "Remove" }).click();
+  await h.tab(page, "explore");
+  await page.locator("#ideas button", { hasText: "Remove" }).click();
   await h.settle(page);
   assert.equal((await current(page)).id, "c1");
   assert.equal((await h.stored(page)).custom.length, 1);

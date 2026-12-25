@@ -4,25 +4,41 @@ const EXVIEWS=[["wonder","Discover"],["trails","Skill Trails"],["places","Field 
 function renderExplore(){
   seg("exnav",EXVIEWS,state.ui.ex,v=>{state.ui.ex=v;save();renderExplore()});
   $("ex-wonder").hidden=state.ui.ex!=="wonder";$("ex-trails").hidden=state.ui.ex!=="trails";$("ex-places").hidden=state.ui.ex!=="places";
-  renderCabinet();renderFirsts();renderTried();renderTrails();renderPlaces();
+  renderIdeas();renderFirsts();renderTried();renderTrails();renderPlaces();
 }
 function curioMatch(text){for(const [re,id] of CURIO_MAP)if(re.test(text))return findIdea(id);return null}
-function renderCabinet(){
-  const box=$("cabinet");
-  if(!state.curiosities.length)box.replaceChildren(el("p",{class:"sub"},"Nothing in the cabinet yet."));
-  else box.replaceChildren(...state.curiosities.map(c=>{
-    const match=curioMatch(c.text),made=c.cardId&&findIdea(c.cardId);
-    return el("div",{class:"curio"},el("span",{class:"tx"},c.text),el("div",{style:"display:flex;gap:6px;flex-wrap:wrap"},
-      made?el("button",{class:"btn small primary",type:"button",onclick:()=>setCurrent(made.id)},"Do its first adventure today")
-       :match?el("button",{class:"btn small primary",type:"button",onclick:()=>setCurrent(match.id),title:match.t},"Try: "+match.t)
-       :el("button",{class:"btn small primary",type:"button",onclick:e=>curioToCard(c,e.currentTarget)},"Turn into a first adventure"),
-      el("button",{class:"btn small",type:"button",onclick:()=>{if(c.cardId&&state.current&&state.current.id===c.cardId&&!mayReplaceStarted(null))return;const made=c.cardId&&state.custom.find(x=>x.id===c.cardId),cur=state.current;if(made)state.custom=state.custom.filter(x=>x!==made);removeItem("curiosities",c,"Removed from the cabinet.",()=>{const back=state.curiosities.some(x=>x.id===c.id);if(back&&made&&!findIdea(made.id)){state.custom.push(made);if(cur&&cur.id===made.id)state.current=cur}renderAll()})}},"Remove")));
-  }));
+function removeCurio(c){
+  if(c.cardId&&state.current&&state.current.id===c.cardId&&!mayReplaceStarted(null))return;
+  const made=c.cardId&&state.custom.find(x=>x.id===c.cardId),cur=state.current;
+  if(made)state.custom=state.custom.filter(x=>x!==made);
+  removeItem("curiosities",c,"Removed.",()=>{const back=state.curiosities.some(x=>x.id===c.id);if(back&&made&&!findIdea(made.id)){state.custom.push(made);if(cur&&cur.id===made.id)state.current=cur}renderAll()});
+}
+function ideaRow(text,sub,buttons){
+  return el("div",{class:"curio"},el("span",{class:"tx"},text,sub?el("span",{class:"unl"},sub):null),el("div",{style:"display:flex;gap:6px;flex-wrap:wrap"},buttons));
+}
+const rowButton=(label,onclick,primary,title)=>el("button",{class:"btn small"+(primary?" primary":""),type:"button",onclick,title},label);
+// One place for everything saved to try: your own cards, things you wondered about, and ideas or notes from the studio.
+function renderIdeas(){
+  const mine=state.custom.filter(c=>!c.once&&!c.fromCurio);
+  const rows=[
+    ...[...mine].reverse().map(c=>ideaRow(c.t,(c.spark?"Spark":catInfo(c.cat).label)+" · "+fmtMins(c.mins),[
+      rowButton("Do it today",()=>setCurrent(c.id),true),rowButton("Edit",()=>editCard(c)),rowButton("Remove",()=>removeCard(c))])),
+    ...state.curiosities.map(c=>{
+      const match=curioMatch(c.text),made=c.cardId&&findIdea(c.cardId);
+      return ideaRow(c.text,"Something you wondered about",[
+        made?rowButton("Do its first adventure today",()=>setCurrent(made.id),true)
+          :match?rowButton("Try: "+match.t,()=>setCurrent(match.id),true,match.t)
+          :el("button",{class:"btn small primary",type:"button",onclick:e=>curioToCard(c,e.currentTarget)},"Turn into a first adventure"),
+        rowButton("Remove",()=>removeCurio(c))]);
+    }),
+    ...state.vault.map(vaultRow)];
+  $("ideaCount").textContent=rows.length?rows.length+" saved":"";
+  $("ideas").replaceChildren(...(rows.length?rows:[el("p",{class:"sub"},"Nothing saved yet.")]));
   const have=new Set(state.curiosities.map(c=>c.text.toLowerCase()));
   const seeds=CURIO_SEEDS.filter(s=>!have.has(s.toLowerCase()));
-  $("curioSeeds").replaceChildren(seeds.length?el("div",{class:"shelfgroup"},el("span",{class:"mono"},"Need a nudge? Tap any that ring true"),el("div",{class:"shelf"},seeds.map(s=>el("button",{class:"pillbtn",type:"button",onclick:()=>addCurio(s)},"+ "+s)))):"");
+  $("curioSeeds").replaceChildren(seeds.length?el("details",{class:"box"},el("summary",null,"Need a nudge?"),el("div",{class:"shelf",style:"padding:0 16px 14px"},seeds.map(s=>el("button",{class:"pillbtn",type:"button",onclick:()=>addCurio(s)},"+ "+s)))):"");
 }
-function addCurio(text){text=(text||"").trim().slice(0,80);if(!text)return;state.curiosities.unshift({id:uid("q"),text,added:today()});save();renderCabinet()}
+function addCurio(text){text=(text||"").trim().slice(0,80);if(!text)return;state.curiosities.unshift({id:uid("q"),text,added:today()});save();renderIdeas()}
 async function curioToCard(c,btn){
   if(btn){btn.disabled=true;btn.textContent="Shaping a first adventure…"}
   let card=null;
