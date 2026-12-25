@@ -6,7 +6,8 @@ test.before(h.start); test.after(h.stop);
 const clean = errors => assert.deepStrictEqual(errors.filter(e => !/Service Worker|ERR_/.test(e)), []);
 // waitForFunction polls on animation frames, which the mocked clock holds still; poll from here instead.
 async function until(page, fn) {
-  for (let n = 0; n < 60; n++) { if (await page.evaluate(fn)) return; await h.settle(page, 200); }
+  // Small steps of the mocked clock, so the app's own 10-second fetch timeout doesn't fire while a busy machine catches up.
+  for (let n = 0; n < 150; n++) { if (await page.evaluate(fn)) return; await page.clock.runFor(20); await page.waitForTimeout(100); }
   assert.fail("never happened: " + fn);
 }
 const card = (id, over) => Object.assign({ id, custom: true, t: "Card " + id, cat: "make", mins: 30, where: "home", needs: [], steps: ["one", "two"] }, over);
@@ -269,5 +270,23 @@ test("older saved data gains the new fields and keeps everything else", async ()
   const s = await stored(page);
   assert.deepStrictEqual([s.unfinished, s.freeTime.weekday, s.learnedFrom, s.somethingNew, s.journal.length], [[], { mins: 0, start: 0 }, 0, 7, 1]);
   assert.equal(s._legacy.quarantine.freeTime[0], "junk");
+  await ctx.close();
+});
+
+test("turning weather off while a forecast is loading stays off", async () => {
+  const context = await h.browser().newContext({ timezoneId: "America/Los_Angeles", locale: "en-US", serviceWorkers: "block" });
+  let release, asked = false;
+  const held = new Promise(ok => release = ok);
+  await context.route(u => u.hostname !== "localhost" && u.protocol.startsWith("http"), async r => {
+    if (!r.request().url().includes("api.open-meteo.com")) return r.abort();
+    asked = true; await held;
+    return r.fulfill({ json: forecast("2026-10-14"), headers: { "access-control-allow-origin": "*" } });
+  });
+  const { page, ctx } = await h.open({ context, query: "", storage: WX });
+  for (let n = 0; n < 50 && !asked; n++) await page.waitForTimeout(100);
+  assert.ok(asked);
+  await page.evaluate(() => wxTurnOff());
+  release(); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => localStorage.getItem("wayfinder.weather")), "{}");
   await ctx.close();
 });

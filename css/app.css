@@ -482,3 +482,19 @@ html[data-view]:not([data-view="today"]) :is(.hero-date,.hero p,.chips){display:
 .progress-photo img{max-width:180px;border-radius:10px;display:block;margin-bottom:8px}
 .freerow{display:grid;grid-template-columns:110px 1fr 1fr;gap:8px;align-items:center}
 @media (max-width:480px){.freerow{grid-template-columns:1fr 1fr}.freerow>span{grid-column:1/-1}}
+
+.gear.quick{right:calc(max(12px,env(safe-area-inset-right,0px)) + 52px);border:0;padding:0;cursor:pointer}
+dialog#quick{width:min(440px,calc(100vw - 24px));border:0;border-radius:18px;padding:18px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog#quick::backdrop{background:rgba(0,0,0,.5)}
+#quick h2{margin:0;font-family:var(--f-display)}
+.wall-season h3{margin:14px 0 8px;font-family:var(--f-display)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.walltile{margin:0;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.walltile .ph{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--cat) 16%,transparent);color:var(--cat)}
+.walltile .ph img{width:100%;height:100%;object-fit:cover}
+.walltile .ph svg{width:40px;height:40px}
+.walltile figcaption{display:flex;flex-direction:column;gap:2px;padding:8px 10px;flex:1}
+.wallphoto{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent);font-size:14px;cursor:pointer}
+.wallphoto input{position:absolute;inset:0;opacity:0;width:100%;min-height:0;cursor:pointer}
+.wallphoto:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
+@media (max-width:640px){#lognav{flex-wrap:nowrap}#lognav button{padding:6px 9px;font-size:13px;white-space:nowrap}}

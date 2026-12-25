@@ -58,7 +58,7 @@ function migrate(s){
   if(!["auto","winter","spring","summer","autumn"].includes(s.prefs.season))s.prefs.season="auto";
   if(!["wonder","trails","places"].includes(s.ui.ex))s.ui.ex="wonder";
   if(!["spark","slate","remix"].includes(s.ui.studio))s.ui.studio="spark";
-  if(!["all","box","cards"].includes(s.ui.log))s.ui.log="all";
+  if(!["all","wall","box","cards"].includes(s.ui.log))s.ui.log="all";
   if(!["season","all","someday","been"].includes(s.ui.placeFilter))s.ui.placeFilter="season";
   s.energy={date:isDay(s.energy.date)?s.energy.date:"",level:["low","ok","up"].includes(s.energy.level)?s.energy.level:""};
   if(!Array.isArray(s.bookPrefs.genres))s.bookPrefs.genres=d.bookPrefs.genres;s.bookPrefs.series=!!s.bookPrefs.series;

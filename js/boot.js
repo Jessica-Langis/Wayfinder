@@ -22,6 +22,7 @@ function restoreTodayCard(){
 restoreTodayCard();
 save(); // writes the upgraded data back; every field, known or not, is kept
 route();renderAll();topo();dealCard();
+openFromShortcut();
 wxRefresh();
 let resizeFrame=0;
 function resizeScene(){
