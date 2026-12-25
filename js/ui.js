@@ -1,13 +1,28 @@
 "use strict";
 // ================= routing =================
 const VIEWS=["today","explore","studio","reading","vision","log","basecamp"];
+// Studio, Reading and Vision share the "Make & Read" tab. Their old links still work.
+const MAKE=[["studio","Studio"],["reading","Reading"],["vision","Vision"]];
 function route(){
-  let v=(location.hash||"").slice(1);if(v==="journal")v="log";if(v==="supplies")v="basecamp";if(!VIEWS.includes(v))v="today";
+  let v=(location.hash||"").slice(1);if(v==="journal")v="log";if(v==="supplies"||v==="settings")v="basecamp";
+  if(v==="make")v=MAKE.some(m=>m[0]===state.ui.make)?state.ui.make:"studio";
+  if(!VIEWS.includes(v))v="today";
+  const inMake=MAKE.some(m=>m[0]===v);
+  if(inMake&&state.ui.make!==v){state.ui.make=v;save()}
+  document.documentElement.setAttribute("data-view",v);
+  $("makenav").hidden=!inMake;if(inMake)seg("makenav",MAKE,v,go);
   VIEWS.forEach(x=>{$("v-"+x).hidden=x!==v});
   if(v==="log"&&state.ui.log==="cards"&&recapDirty)renderRecap(true);
   if(v==="vision"&&typeof vbFreshen==="function")vbFreshen();
   if(v==="today")rememberVisibleToday();
-  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  const tab=inMake?"make":v;
+  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(v==="basecamp")$("gear").setAttribute("aria-current","page");else $("gear").removeAttribute("aria-current");
+  if(v==="basecamp")renderJump();
+}
+function renderJump(){
+  const panels=[...document.querySelectorAll("#v-basecamp > section.panel")].filter(p=>!p.hidden&&p.querySelector("h2"));
+  $("jump").replaceChildren(...panels.map(p=>el("button",{class:"btn small",type:"button",onclick:()=>p.scrollIntoView({block:"start",behavior:reduceMotion?"auto":"smooth"})},p.querySelector("h2").textContent)));
 }
 function go(v){if(location.hash==="#"+v)route();else location.hash=v;window.scrollTo({top:0})}
 window.addEventListener("hashchange",route);

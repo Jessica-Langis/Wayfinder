@@ -92,8 +92,8 @@ function toneGreeting(h){const set=TONES[state.tone]||TONES.cozy;return h<12?set
 function compactOn(){const m=state.compact||"auto";if(m==="on")return true;if(m==="off")return false;
   try{return matchMedia("(max-width:640px), (display-mode: standalone)").matches||navigator.standalone===true||/[?&]compact=1/.test(location.search)}catch(e){return false}}
 function applyCompact(){const on=compactOn(),was=document.documentElement.classList.contains("compact");document.documentElement.classList.toggle("compact",on);
-  const fs=$("fsum");if(fs){const t=(TIMES.find(x=>x[0]===state.time)||[0,""])[1],w=(WHERES.find(x=>x[0]===state.where)||[0,""])[1],md=state.mood!=="any"?(MOODS.find(x=>x[0]===state.mood)||[0,""])[1]:"",e=(ENERGY.find(x=>x[0]===energyNow())||[0,""])[1];
-    $("fsum-t").textContent=[t,w,md,e?e+" energy":""].filter(Boolean).join(" · ")}
+  if($("fsum")){const w=state.where!=="any"?(WHERES.find(x=>x[0]===state.where)||[0,""])[1]:"",md=state.mood!=="any"?(MOODS.find(x=>x[0]===state.mood)||[0,""])[1]:"",e=(ENERGY.find(x=>x[0]===energyNow())||[0,""])[1];
+    $("fsum-t").textContent=[w,md,e?e+" energy":""].filter(Boolean).join(" · ")||"Where, mood, energy"}
   if(on!==was&&scene.ctx)setTimeout(topo,50)}
 function renderYours(){
   const tb=$("tone-seg");if(!tb)return;
@@ -154,7 +154,7 @@ setInterval(()=>{updateSun();wxRefresh();if(reduceMotion)paintScene(0)},60000);
   const end=()=>{if(dn&&dn.moved)scene.dragged=performance.now();dn=null};hero.addEventListener("pointerup",end);hero.addEventListener("pointercancel",end)}
 $("hero").addEventListener("click",e=>{sceneTap(e);wake()});$("hero").addEventListener("pointermove",sceneHover);
 $("surprise").addEventListener("click",surprise);
-$("fsum").addEventListener("click",()=>{const o=document.documentElement.classList.toggle("fopen");$("fsum").setAttribute("aria-expanded",String(o));$("fsum").querySelector(".fsum-a").textContent=o?"Done":"Adjust"});
+$("fsum").addEventListener("click",()=>{const o=document.documentElement.classList.toggle("fopen");$("fsum").setAttribute("aria-expanded",String(o));$("fsum").querySelector(".fsum-a").textContent=o?"Less":"More"});
 $("heroLines").addEventListener("change",e=>{state.heroLines=e.target.checked;save();renderHeader()});
 $("cc-form").addEventListener("submit",e=>{e.preventDefault();const n=$("cc-name").value.trim().slice(0,20);if(!n)return;
   const col=($("cc-colors").querySelector('[aria-pressed="true"]')||{}).dataset,ic=($("cc-icons").querySelector('[aria-pressed="true"]')||{}).dataset;

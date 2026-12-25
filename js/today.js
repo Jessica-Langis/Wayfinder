@@ -20,6 +20,12 @@ const nextStepPanels=new Map();
 function showNextStepPanel(area,showEditor=false,card=null){
   const host=$("next-step-"+area),row=state.nextSteps[area];
   nextStepPanels.set(area,row);
+  if(!showEditor&&!row){
+    // Nothing saved: Today shows nothing (the card offers "Save for a night like this"), elsewhere one quiet link.
+    const add=area==="today"?null:el("button",{class:"linkish add-step",type:"button",onclick:()=>showNextStepPanel(area,true)},"Add a next step");
+    host.replaceChildren(...(add?[add]:[]));
+    return add;
+  }
   const panel=el("section",{class:"panel next-step",tabindex:"-1", "aria-label":"Saved next step"});
   host.replaceChildren(panel);
   if(!showEditor){
@@ -50,7 +56,7 @@ function showNextStepPanel(area,showEditor=false,card=null){
   effort.value=card?(card.energy==="low"?"low":"ok"):row?.energy||(area==="reading"?"low":"ok");
   date.value=card?"":row?.date||"";
 
-  const close=()=>showNextStepPanel(area).focus();
+  const close=()=>showNextStepPanel(area)?.focus();
   const submit=e=>{
     e.preventDefault();
     if(!title.value.trim()||!step.value.trim()){
@@ -120,6 +126,23 @@ function renderNextSteps(){
     el("div",null,el("button",{class:"btn small",type:"button",onclick:()=>focusNextStep(match)},"Open saved step"))));
 }
 
+// Start and pass sit above the details, so they're reachable without scrolling.
+function startActions(cur){
+  return el("div",{class:"actions early"},
+    el("button",{class:"btn primary",type:"button",onclick:()=>{state.current.started=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});save();renderCard()}},"I'm doing this"),
+    el("button",{class:"btn",type:"button",onclick:e=>{
+      e.currentTarget.disabled=true;
+      recordToday(cur.id,true);
+      save();
+      const cd=$("card"),passed=state.current;
+      cd.classList.remove("deal");cd.classList.add("toss");
+      setTimeout(()=>{
+        cd.classList.remove("toss");
+        if(state.current!==passed||state.current.started)return;
+        draw(cur.id);save();renderAll();dealCard();
+      },reduceMotion?0:260);
+    }},"Not this one"));
+}
 function renderCard(){
   renderNextSteps();
   const card=$("card");
@@ -143,7 +166,7 @@ function renderCard(){
   if(!cur){
     card.style.removeProperty("--cat");
     card.replaceChildren(el("div",{class:"empty"},el("h2",{style:"font-size:24px;margin-bottom:8px"},"Nothing fits right now"),
-      "Try more time, a different mood, or \"Either\" for where. After dark, outdoor ideas wait for daylight. You can also tick more supplies in Basecamp."));
+      "Try more time, a different mood, or \"Either\" for where. After dark, outdoor ideas wait for daylight. You can also tick more supplies in Settings."));
     return;
   }
   const c=catInfo(cur.cat);card.style.setProperty("--cat",catVar(cur.cat));
@@ -177,6 +200,7 @@ function renderCard(){
       el("span",{class:"mark","aria-hidden":"true"},glyph(cur.cat)),
       el("h2",null,cur.t),
       cur.why?el("p",{class:"why"},cur.why):null,
+      state.current.started?null:startActions(cur),
       el("div",{class:"cols"},
         el("div",null,el("h3",null,"You'll use"),cur.needs.length?el("ul",null,cur.needs.map(n=>el("li",null,supplyName(n)))):el("p",{style:"margin:0"},"Nothing special")),
         el("div",null,el("h3",null,cur.evening?"Start here":"The trail"),el("ol",null,(cur.steps||[]).map(s=>el("li",null,s)))))),
@@ -209,21 +233,6 @@ function renderCard(){
       logForm={key,nodes:[el("div",{class:"lognote"},fields),actions]};
     }
     kids.push(...logForm.nodes);
-  }else{
-    kids.push(el("div",{class:"actions"},
-      el("button",{class:"btn primary",type:"button",onclick:()=>{state.current.started=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});save();renderCard()}},"I'm doing this"),
-      el("button",{class:"btn",type:"button",onclick:e=>{
-        e.currentTarget.disabled=true;
-        recordToday(cur.id,true);
-        save();
-        const cd=$("card"),passed=state.current;
-        cd.classList.remove("deal");cd.classList.add("toss");
-        setTimeout(()=>{
-          cd.classList.remove("toss");
-          if(state.current!==passed||state.current.started)return;
-          draw(cur.id);save();renderAll();dealCard();
-        },reduceMotion?0:260);
-      }},"Not this one")));
   }
   kids.push(el("div",{class:"pair"},el("button",{class:"linkish",type:"button",
     onclick:()=>focusNextStep(nextStepArea(cur),true,cur)},"Save for a night like this")));

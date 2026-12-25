@@ -18,7 +18,7 @@ function vbBoardPins(id){return vb.pins.filter(p=>p.board===id).sort((a,b)=>a.or
 function vbPickBoard(){const bs=vbBoards();if(!bs.some(b=>b.id===vb.board))vb.board=bs.length?bs[0].id:null}
 function vbErrText(e){const m=String(e&&e.message||e);
   if(m==="offline")return "Couldn't reach Google. Check your connection and try again.";
-  if(m==="signed out")return "You're signed out. Sign in again in Basecamp → Vision board.";
+  if(m==="signed out")return "You're signed out. Sign in again in Settings → Vision board.";
   if(m.startsWith("not allowed"))return "That Google account"+(m.slice(13)?" ("+m.slice(13)+")":"")+" isn't on the script's ALLOWED_EMAILS list.";
   if(m==="wrong app")return "That sign-in was made for a different app. Check CLIENT_ID in the script's Script Properties matches the sign-in client.";
   if(m==="sign-in not valid"||m==="no sign-in")return "Google couldn't confirm that sign-in. Try again.";
@@ -158,7 +158,7 @@ function renderVision(){
   const on=vbOn();$("vb-setup").hidden=on;$("vb-main").hidden=!on;
   if(!on){
     const linked=!!vbLink().url;$("vb-count").textContent="";
-    $("vb-gosetup").textContent=linked?"Sign in in Basecamp":"Connect it in Basecamp";
+    $("vb-gosetup").textContent=linked?"Sign in in Settings":"Connect it in Settings";
     $("vb-setuptext").textContent=linked?"You're signed out of your vision board on this device. Sign in with an approved Google account to see it.":"Collect pictures and notes for what you're dreaming up: a room you want to redo, a project, a goal. They're saved to a folder in your own Google Drive, so your phone and computer see the same board.";
     return;
   }

@@ -29,6 +29,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
 
 <div class="hero" id="hero">
   <canvas id="scene" aria-hidden="true"></canvas>
+  <a class="gear" id="gear" href="#basecamp" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.400-2.400 1a7.600 7.600 0 0 0-1.700-1l-.3-2.600h-4l-.3 2.600a7.600 7.600 0 0 0-1.700 1l-2.400-1-2 3.400 2 1.500a7.600 7.600 0 0 0 0 2l-2 1.500 2 3.400 2.400-1a7.600 7.600 0 0 0 1.700 1l.3 2.600h4l.3-2.600a7.600 7.600 0 0 0 1.700-1l2.400 1 2-3.400z"/></svg></a>
   <div class="hero-in">
     <span class="hero-date" id="today"></span>
     <h1>Wayfinder</h1>
@@ -51,31 +52,28 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
   <nav class="tabs" aria-label="Sections">
     <a href="#today" data-v="today"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><span>Today</span></a>
     <a href="#explore" data-v="explore"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explore</span></a>
-    <a href="#studio" data-v="studio"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3h10M7 21h10M8.5 3v18M15.5 3v18M8.5 8h7M8.5 12h7M8.5 16h7"/></svg><span>Studio</span></a>
-    <a href="#reading" data-v="reading"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5.5h6.5A2.5 2.5 0 0 1 12 8v12a2 2 0 0 0-2-2H3z"/><path d="M21 5.5h-6.5A2.5 2.5 0 0 0 12 8v12a2 2 0 0 1 2-2h7z"/></svg><span>Reading</span></a>
-    <a href="#vision" data-v="vision"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg><span>Vision</span></a>
+    <a href="#make" data-v="make"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3h10M7 21h10M8.5 3v18M15.5 3v18M8.5 8h7M8.5 12h7M8.5 16h7"/></svg><span>Make &amp; Read</span></a>
     <a href="#log" data-v="log"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6M9 16h3"/></svg><span>Trail Log</span></a>
-    <a href="#basecamp" data-v="basecamp"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4 3 20h18z"/><path d="M12 4v16M9 20l3-6 3 6"/></svg><span>Basecamp</span></a>
   </nav>
 
   <!-- TODAY -->
   <div class="view" id="v-today">
-    <button class="fsum" id="fsum" type="button" aria-controls="filters" aria-expanded="false"><span id="fsum-t"></span><span class="fsum-a">Adjust</span></button>
     <div class="filters" id="filters">
-      <div class="fgroup"><span class="mono">Time</span><div class="seg" id="f-time" role="group" aria-label="Time available"></div></div>
+      <div class="fgroup f-time"><span class="mono">How much time?</span><div class="seg" id="f-time" role="group" aria-label="Time available"></div></div>
       <div class="fgroup"><span class="mono">Where</span><div class="seg" id="f-where" role="group" aria-label="Where"></div></div>
       <div class="fgroup"><span class="mono">Mood</span><div class="seg" id="f-mood" role="group" aria-label="Mood: what sounds good"></div></div>
       <div class="fgroup"><span class="mono">Energy</span><div class="seg" id="f-energy" role="group" aria-label="Energy: how much effort you have today"></div></div>
-      <div class="fgroup"><span class="mono">Lucky</span><button class="surprise" type="button" id="surprise">Surprise me</button></div>
+      <div class="fgroup f-lucky"><span class="mono">Lucky</span><button class="surprise" type="button" id="surprise">Surprise me</button></div>
     </div>
-    <a class="rcnudge" id="rc-nudge" href="#log" hidden></a>
+    <button class="fsum" id="fsum" type="button" aria-controls="filters" aria-expanded="false"><span id="fsum-t"></span><span class="fsum-a">More</span></button>
     <div class="notice" id="recovered" role="alert" hidden></div>
-    <div class="notice" id="backupnudge" role="status" hidden></div>
     <p class="sub" id="daynote" hidden></p>
     <article class="card" id="card" aria-live="polite"></article>
     <div class="under" id="under"></div>
     <div id="next-step-match"></div>
     <div id="next-step-today"></div>
+    <a class="rcnudge" id="rc-nudge" href="#log" hidden></a>
+    <div class="notice" id="backupnudge" role="status" hidden></div>
     <section class="panel" id="freetime" aria-labelledby="ft-h">
       <div class="head"><h2 id="ft-h">My free time went to</h2><span class="mono">One tap</span></div>
       <p class="sub">Did something else with your time? Tap it and it lands in your Trail Log and the scene up top. Tap again to take it off.</p>
@@ -148,6 +146,8 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
       </section>
     </div>
   </div>
+
+  <div class="seg" id="makenav" role="group" aria-label="Make and read sections" hidden></div>
 
   <!-- STUDIO -->
   <div class="view" id="v-studio" hidden>
@@ -280,7 +280,7 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
       <div class="head"><h2>Vision board</h2><span class="mono" id="vb-count"></span></div>
       <div id="vb-setup" hidden>
         <p class="sub" id="vb-setuptext">Collect pictures and notes for what you're dreaming up: a room you want to redo, a project, a goal. They're saved to a folder in your own Google Drive, so your phone and computer see the same board.</p>
-        <p style="margin-top:12px"><a class="btn primary" href="#basecamp" id="vb-gosetup">Connect it in Basecamp</a></p>
+        <p style="margin-top:12px"><a class="btn primary" href="#basecamp" id="vb-gosetup">Connect it in Settings</a></p>
       </div>
       <div id="vb-main" hidden>
         <div class="vbtop">
@@ -360,8 +360,10 @@ var tc={cabin:"#F2EBE3",spring:"#F6ECEE",lake:"#E9F1F2",fall:"#F3ECE0"}[k];if(tc
     </section>
   </div>
 
-  <!-- BASECAMP -->
+  <!-- SETTINGS (still #basecamp, so old links work) -->
   <div class="view" id="v-basecamp" hidden>
+    <h2 class="settings-h">Settings</h2>
+    <div class="jump" id="jump" role="group" aria-label="Jump to a setting"></div>
     <section class="panel">
       <div class="head"><h2>Supplies</h2><span class="mono">Tick what's in the house</span></div>
       <p class="sub">Wayfinder only hands you adventures that use what's ticked here. Nothing waits on a store run.</p>

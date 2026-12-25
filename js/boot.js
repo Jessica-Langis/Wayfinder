@@ -41,7 +41,7 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 }
 
 (async()=>{
-  if(!window.claude||!window.claude.use){dataReady=true;setSync("Saved in this browser. Use Basecamp → Backup to keep a copy.");return}
+  if(!window.claude||!window.claude.use){dataReady=true;setSync("Saved in this browser. Use Settings → Backup to keep a copy.");return}
   claude.use("sample").then(s=>{sampleFn=s||null}).catch(()=>{});
   claude.use("downloads").then(d=>{downloadsCap=d||null}).catch(()=>{});
   try{

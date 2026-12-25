@@ -225,7 +225,7 @@ function buildCabin(W,H){
   const portrait=narrow&&H*CABIN_LAYOUT.phone.w/W>=320;
   const room=portrait?"phone":"room";
   const layout=CABIN_LAYOUT[room],{w,h,view,fire,chair}=layout;
-  const desktop=scene.monthOverride==null&&matchMedia("(min-width:901px)").matches;
+  const desktop=scene.monthOverride==null&&H>=180&&matchMedia("(min-width:901px)").matches;
   // Fit the whole desktop composition inside the banner, including the rafters.
   const S=narrow?W/w:desktop?Math.min(W/w,H/h):Math.max(W/w,H/h);
   const vw=W/S,vh=H/S,range=Math.max(0,w-vw);
