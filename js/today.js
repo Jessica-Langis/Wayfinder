@@ -251,8 +251,8 @@ function renderCard(){
         rating=el("div",{class:"fgroup rating"},el("span",{class:"mono"},"How was it? (optional)"),feelSeg);
       }
       const actions=el("div",{class:"actions"},
-        el("button",{class:"btn primary",type:"button",onclick:e=>{e.currentTarget.disabled=true;const btn=e.currentTarget;logDone(cur,note.value,bookSel&&bookSel.value,pageIn&&pageIn.value,null,keep.checked,feel).then(done=>{if(!done)btn.disabled=false})}},"Done"),
-        el("button",{class:"btn",type:"button",onclick:()=>finishLater(cur.id)},"Finish another day"),
+        el("button",{class:"btn primary",type:"button",onclick:e=>{e.currentTarget.disabled=true;const btn=e.currentTarget;photoBusy.then(()=>logDone(cur,note.value,bookSel&&bookSel.value,pageIn&&pageIn.value,null,keep.checked,feel)).then(done=>{if(!done)btn.disabled=false})}},"Done"),
+        el("button",{class:"btn",type:"button",onclick:()=>photoBusy.then(()=>finishLater(cur.id))},"Finish another day"),
         el("button",{class:"linkish",type:"button",onclick:()=>{const s=state.current;s.started=null;delete s.since;delete s.finishing;s.date=today();save();renderCard();focusCard()}},"I didn't start this"));
       logForm={key:key(),nodes:[rating,actions,more].filter(Boolean)};
     }

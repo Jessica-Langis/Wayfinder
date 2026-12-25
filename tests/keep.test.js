@@ -118,3 +118,18 @@ test("with no usual time set, evenings start small and mornings start long", asy
   assert.equal((await h.stored(short.page)).time, 10, "a shorter choice is left alone");
   await short.ctx.close();
 });
+
+test("a photo still saving when you tap Done or Finish another day is not lost", async () => {
+  for (const [button, where] of [[/^Done$/, "journal"], [/^Finish another day$/, "unfinished"]]) {
+    const { page, ctx, errors } = await h.open({ viewport: PHONE });
+    await h.startCard(page);
+    // A big camera photo on a slow phone.
+    await page.evaluate(() => { const put = photos.put; photos.put = async (...a) => { await new Promise(r => setTimeout(r, 800)); return put(...a); }; });
+    await page.setInputFiles("#progressphoto", { name: "p.png", mimeType: "image/png", buffer: png });
+    await page.locator("#card button", { hasText: button }).click();
+    for (let n = 0; n < 20; n++) { await page.clock.runFor(200); await page.waitForTimeout(50); }
+    assert.ok((await h.stored(page))[where][0].photo, where);
+    clean(errors);
+    await ctx.close();
+  }
+});

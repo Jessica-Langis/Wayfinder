@@ -90,14 +90,18 @@ function stepList(cur){
     return el("li",null,el("label",null,box,el("span",null,s)));
   }));
 }
+// A big photo takes a moment to save. Logging or setting aside waits for it.
+let photoBusy=Promise.resolve();
 function progressPhoto(cur,changed){
   if(!photos.ok)return null;
   const box=el("div",{class:"progress-photo"});
   const draw=()=>{
     const c=state.current,input=el("input",{type:"file",accept:"image/*",id:"progressphoto"});
-    input.addEventListener("change",async()=>{
-      const holder={uid:uid("p")};
-      if(await attachPhoto(holder,input)&&holder.photo&&state.current&&state.current.id===cur.id){state.current.photo=holder.photo;save();changed();draw()}
+    input.addEventListener("change",()=>{
+      photoBusy=(async()=>{
+        const holder={uid:uid("p")};
+        if(await attachPhoto(holder,input)&&holder.photo&&state.current&&state.current.id===cur.id){state.current.photo=holder.photo;save();changed();draw()}
+      })().catch(()=>{});
     });
     box.replaceChildren(...[c.photo?photoImg(c.photo,"Your photo of "+cur.t):null,el("label",{class:"f",for:"progressphoto"},c.photo?"Replace the photo":"A photo (stays on this device)",input)].filter(Boolean));
   };
