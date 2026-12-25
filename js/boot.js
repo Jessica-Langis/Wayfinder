@@ -10,12 +10,13 @@ registerCustomCats();
 state.curiosities.forEach(c=>{TOPIC_NAMES["curio:"+c.id]=c.text});
 applyWx(); // cached weather, so the first card already knows about rain
 function restoreTodayCard(){
+  const newTime=applyProfile(); // the usual time for today, if one is set
   const active=state.current,cur=active&&findIdea(active.id);
   if(!cur){draw();return}
   if(active.started||state.pending?.verdict)return;
   if(!active.chosen&&turnedDown(cur)){draw();return}
   const passed=state.todayHistory.some(row=>row.id===cur.id&&row.date===today()&&row.passed);
-  if(active.date!==today()||passed||!daylightOK(cur,planWindow(cur.evening))||
+  if(active.date!==today()||passed||(newTime&&!active.chosen&&cur.mins>state.time)||!daylightOK(cur,planWindow(cur.evening))||
     (active.window==="day"&&todayWindow()==="evening"))draw();
 }
 restoreTodayCard();

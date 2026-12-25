@@ -106,3 +106,18 @@ test("R12: a phone running the old service worker moves to the new one with its 
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("trailhead.v1")).journal.length), 1);
   await ctx.close(); await site.close(); fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test("committing an app change re-stamps the service worker, and the check catches a stale one", () => {
+  const fs = require("fs"), path = require("path"), os = require("os"), { execFileSync } = require("child_process");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wf-hook-"));
+  for (const f of ["index.html", "sw.js", "manifest.webmanifest", "css", "js", "icons", "scene", "tools"]) fs.cpSync(path.join(h.ROOT, f), path.join(dir, f), { recursive: true });
+  const git = (...a) => execFileSync("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8" });
+  const check = () => execFileSync("node", [path.join(dir, "tools/stamp.js"), "--check"], { stdio: "pipe" });
+  git("init", "-q"); git("config", "core.hooksPath", "tools/hooks"); git("add", "-A"); git("commit", "-qm", "one");
+  fs.appendFileSync(path.join(dir, "js/content.js"), "// changed\n");
+  assert.throws(check);
+  git("commit", "-qam", "two");
+  check();
+  assert.match(git("show", "--stat", "HEAD"), /sw\.js/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

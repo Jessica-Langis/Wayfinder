@@ -136,6 +136,23 @@ Severity: Critical, High, Medium, Low. Effort: **S** a contained change, **M** s
 | Simplification and removal | S1–S6 | [Feature inventory](WAYFINDER_FEATURE_INVENTORY.md) |
 | Long-term strategic | L1–L4 | [Opportunities](WAYFINDER_OPPORTUNITIES.md) |
 
+### Status after Assignment 03
+
+| Findings | Status |
+|---|---|
+| C1–C5 | Fixed (Assignment 01) |
+| R1–R3, R6, R8–R12 | Fixed (01) |
+| R4 | Assessed; owner decision open |
+| R5 | Current files cleaned (03); Git history and author email still public |
+| R7 | Tests (01); stamp hook and pull-request checks (03) |
+| U1–U13 | Addressed (01, 02); not verified on a device |
+| F1, F2 | Done (03) |
+| F3 | Forecast window and typed town (03) |
+| F4 | Done (03) |
+| F5–F10 | Open, except F7 (01) |
+| S1 | Done (01); S4 done (02) |
+| S2, S3, S5, S6 | Open |
+
 ## Previous decisions worth revisiting
 
 | Decision | Evidence | Suggestion |

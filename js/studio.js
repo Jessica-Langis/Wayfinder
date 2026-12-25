@@ -59,7 +59,7 @@ async function runSparks(e){
   btn.disabled=true;st.textContent="Thinking up three ideas…";
   if(sparkCtl)sparkCtl.abort();sparkCtl=new AbortController();
   const shelf=[...owned()].map(supplyName).join(", ");
-  const prompt=`You help someone in Chelan County, Washington who loves the outdoors, hiking, paddleboarding, reading and quiet mornings with coffee. Don't assume artistic skill: keep ideas beginner-friendly and forgiving. They mostly make things for themselves and their home.
+  const prompt=`You help someone who enjoys making things, reading and being outdoors. Don't assume artistic skill: keep ideas beginner-friendly and forgiving. They mostly make things for themselves and their home.
 Suggest exactly 3 distinct, specific project ideas.
 Theme or mood: ${theme||"surprise me, something for "+season()}
 Season: ${EDITIONS[season()].name} (${EDITIONS[season()].line}). Lean the colors toward this season.
@@ -86,7 +86,7 @@ function ideaFrom(sp,medium,cat){
     why:[sp.motif&&("The idea: "+sp.motif+"."),sp.on&&("Goes on "+sp.on+"."),sp.size&&("About "+sp.size+".")].filter(Boolean).join(" ")||sp.why||"",
     steps:sp.steps&&sp.steps.length?sp.steps:["Make it"],pair:sp.tip||""};
 }
-function doToday(idea){if(!mayReplaceStarted(idea.id))return;state.current=null;pruneOnce();state.custom.push(idea);const missing=idea.needs.filter(n=>!owned().has(n));setCurrent(idea.id);if(missing.length)toast("Heads up: needs "+missing.map(supplyName).join(", "))}
+function doToday(idea){if(!mayReplaceStarted(idea.id))return;keepCurrent();state.current=null;pruneOnce();state.custom.push(idea);const missing=idea.needs.filter(n=>!owned().has(n));setCurrent(idea.id);if(missing.length)toast("Heads up: needs "+missing.map(supplyName).join(", "))}
 function saveVault(item){state.vault.unshift(Object.assign({id:uid("v"),date:today()},item));save();renderVault();toast("Saved to the vault.")}
 function renderSparks(){
   const box=$("sparks");const sp=state.sparks&&state.sparks.list;

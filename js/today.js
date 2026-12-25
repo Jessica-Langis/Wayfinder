@@ -2,7 +2,7 @@
 // ================= TODAY =================
 function renderFilters(){
   const onAny=fn=>v=>{fn(v);if(!state.current?.started){state.pending=null;draw()}save();renderAll();dealCard()};
-  seg("f-time",TIMES,state.time,onAny(v=>state.time=v));
+  seg("f-time",TIMES,state.time,onAny(v=>{state.time=v;state.timeDay=today()})); // holds for today, over any usual time
   seg("f-where",WHERES,state.where,onAny(v=>state.where=v));
   seg("f-mood",MOODS,state.mood,onAny(v=>state.mood=v));
   seg("f-energy",ENERGY,energyNow(),v=>{state.energy={date:today(),level:energyNow()===v?"":v};if(!(state.current&&state.current.started)){state.pending=null;draw()}save();renderAll();dealCard()});
@@ -182,6 +182,7 @@ function renderCard(){
   if(cur.fromCurio)ribbons.push(el("span",{class:"ribbon"},"From your Curiosity Cabinet"));
   if(cur.chore)ribbons.push(el("span",{class:"ribbon"},"Household"));
   const extra=[];
+  const because=explain(cur);
   const bw=badWeather();
   if(bw&&cur.where==="out")extra.push(el("div",{class:"wxnote"},bw+" out there. Dress for it, or switch Where to Stay in."));
   else if(bw&&state.where!=="out")extra.push(el("div",{class:"wxnote"},bw+", so outdoor ideas are sitting this one out."));
@@ -197,18 +198,20 @@ function renderCard(){
   if(cur.studio)extra.push(el("div",null,el("button",{class:"linkish",type:"button",onclick:()=>{state.ui.studio=cur.studio;save();renderStudioMode();go("studio")}},cur.studio==="slate"?"Open Blank Slate":"Open Design sparks")));
   if(cur.place){const pl=allPlaces().find(p=>p.id===cur.place);if(pl)extra.push(el("div",null,el("strong",null,"Field Guide: "),el("button",{class:"linkish",type:"button",onclick:()=>{state.ui.ex="places";save();renderExplore();go("explore")}},pl.name)))}
   if(cur.cat==="read"){const rb=readingBooks();if(rb.length)extra.push(el("div",null,el("strong",null,"On the nightstand: "),rb.map(b=>b.title).join(", ")))}
-  if(cur.where==="out"){const win=planWindow(cur.evening);extra.push(el("div",null,el("strong",null,"Daylight: "),win.tomorrow?"for tomorrow afternoon, sunset around "+fmtClock(win.set):"sunset around "+fmtClock(win.set)))}
+  if(cur.where==="out"){const win=planWindow(cur.evening);extra.push(el("div",null,el("strong",null,"Daylight: "),win.tomorrow?"for tomorrow afternoon, sunset around "+fmtClock(win.set):"sunset around "+fmtClock(win.set)));
+    const line=windowLine();if(line)extra.push(el("div",null,el("strong",null,"Forecast: "),line))}
   const kids=[
     el("div",{class:"card-top"},el("span",{class:"chip"},glyph(cur.cat),c.label),el("span",{class:"mono"},(cur.open?"Open-ended":fmtMins(cur.mins))+" · "+(cur.where==="out"?"Out":"At home"))),
     ribbons.length?el("div",{class:"ribbons"},ribbons):null,
     el("div",{class:"card-body"},
       el("span",{class:"mark","aria-hidden":"true"},glyph(cur.cat)),
       el("h2",null,cur.t),
-      cur.why?el("p",{class:"why"},cur.why):null,
       state.current.started?null:startActions(cur),
+      because?el("p",{class:"because"},because):null,
+      cur.why?el("p",{class:"why"},cur.why):null,
       el("div",{class:"cols"},
         el("div",null,el("h3",null,"You'll use"),cur.needs.length?el("ul",null,cur.needs.map(n=>el("li",null,supplyName(n)))):el("p",{style:"margin:0"},"Nothing special")),
-        el("div",null,el("h3",null,cur.evening?"Start here":"The trail"),el("ol",null,(cur.steps||[]).map(s=>el("li",null,s)))))),
+        el("div",null,el("h3",null,cur.evening?"Start here":"The trail"),stepList(cur)))),
     extra.length?el("div",{class:"pair"},extra):null
   ];
   const c0=state.current,stale=c0.started&&c0.date!==today()&&!c0.finishing;
@@ -220,8 +223,10 @@ function renderCard(){
         el("button",{class:"btn primary",type:"button",onclick:()=>{c0.finishing=true;save();renderCard();focusCard(".status")}},"Yes, log it"),
         // Still going: ask again tomorrow, and remember when it began.
         el("button",{class:"btn",type:"button",onclick:()=>{c0.since=startedDay;c0.date=today();save();renderCard();focusCard(".status")}},"Not yet"),
+        el("button",{class:"btn",type:"button",onclick:()=>finishLater(cur.id)},"Save it for later"),
         el("button",{class:"btn",type:"button",onclick:()=>{const id=cur.id;recordToday(id,true);state.current=null;draw(id);save();renderAll();dealCard();focusCard()}},"Set it aside"))));
   }else if(c0.started){
+    kids.push(progressPhoto(cur));
     kids.push(el("div",{class:"status"},startedDay===today()?"Started at "+c0.started+". Take your time."
       :(c0.finishing?"Logging for "+fmtDay(c0.date,{weekday:"long",month:"short",day:"numeric"})+".":"Started "+fmtDay(startedDay,{weekday:"long"})+" at "+c0.started+". Take your time.")));
     const rb=readingBooks(),key=[cur.id,state.current.date,isFirstNow(cur),rb.map(b=>b.id).join()].join("|");
@@ -245,7 +250,8 @@ function renderCard(){
       }
       const actions=el("div",{class:"actions"},
         el("button",{class:"btn primary",type:"button",onclick:e=>{e.currentTarget.disabled=true;const btn=e.currentTarget;logDone(cur,note.value,bookSel&&bookSel.value,pageIn&&pageIn.value,photoIn,keep.checked,feel).then(done=>{if(!done)btn.disabled=false})}},"Done, log it"),
-        el("button",{class:"btn",type:"button",onclick:()=>{const s=state.current;s.started=null;delete s.since;delete s.finishing;s.date=today();save();renderCard();focusCard()}},"Not finished, that's fine"));
+        el("button",{class:"btn",type:"button",onclick:()=>{const s=state.current;s.started=null;delete s.since;delete s.finishing;s.date=today();save();renderCard();focusCard()}},"Not finished, that's fine"),
+        el("button",{class:"btn",type:"button",onclick:()=>finishLater(cur.id)},"Finish another day"));
       logForm={key,nodes:[el("div",{class:"lognote"},fields),actions]};
     }
     kids.push(...logForm.nodes);
@@ -267,9 +273,12 @@ async function logDone(cur,note,bookId,page,photoIn,keep,feel){
   if(bookId&&page){const b=state.books.find(x=>x.id===bookId);const p=parseInt(page,10);
     if(b&&p>=0){b.page=b.pages?Math.min(p,b.pages):p;if(!n)n=`${b.title}, up to page ${b.page}`;if(b.pages&&b.page>=b.pages){b.status="done";b.finished=today()}}}
   const at=state.current&&state.current.id===cur.id&&state.current.finishing?state.current.date:today();
-  const entry={uid:uid("j"),id:cur.id,t:cur.t,cat:cur.cat,date:at,note:n,kept:!!keep,first:isFirstNow(cur)||undefined,topic:topicOf(cur)||undefined};
+  const entry={uid:uid("j"),at:Date.now(),id:cur.id,t:cur.t,cat:cur.cat,date:at,note:n,kept:!!keep,first:isFirstNow(cur)||undefined,topic:topicOf(cur)||undefined};
   if(feel){entry.feel=feel;state.ratings[cur.id]=feel}
   if(!await attachPhoto(entry,photoIn))return false; // the form stays as it was
+  const mine=state.current&&state.current.id===cur.id?state.current:null;
+  if(mine){if(!entry.photo&&mine.photo)entry.photo=mine.photo;mine.logged=true}
+  state.unfinished=state.unfinished.filter(r=>r.id!==cur.id);
   clearTimeout(draftTimer);logForm=null;if(state.current&&state.current.id===cur.id)delete state.current.draft;
   state.journal.unshift(entry);save();askToPersist();
   const cd=$("card");cd.classList.remove("deal");cd.classList.add("cheer");
@@ -312,7 +321,7 @@ function toggleFree(f){
   const id="ft-"+f.id,td=today();
   const i=state.journal.findIndex(j=>j.free&&j.id===id&&j.date===td);
   if(i>=0){state.journal.splice(i,1);save();renderAll();toast("Took that off today.");return}
-  state.journal.unshift({uid:uid("j"),id,t:f.label,cat:f.cat,date:td,note:"",free:true});
+  state.journal.unshift({uid:uid("j"),at:Date.now(),id,t:f.label,cat:f.cat,date:td,note:"",free:true});
   askToPersist();save();renderAll();setTimeout(()=>popScene(f.cat),0);toast("Logged. It's in the scene too.");
 }
 $("ftform").addEventListener("submit",e=>{

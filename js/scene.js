@@ -3,12 +3,14 @@
 // Sunrise and sunset for the Wenatchee, WA area, worked out from the date (NOAA's solar equations).
 // Returned as local clock hours. maxE is how high the drawn sun climbs, not an astronomical figure.
 const SUN_LAT=47.42,SUN_LON=-120.31;
+let sunAt=null; // the place chosen for weather, if any; sunrise and sunset follow it
 function sunTimes(d){
+  const [lat,lon]=sunAt||[SUN_LAT,SUN_LON];
   const R=Math.PI/180,sin=x=>Math.sin(x*R),y=d.getFullYear(),m=d.getMonth(),day=d.getDate();
-  const n=Math.round(Date.UTC(y,m,day,12)/864e5+2440587.5-2451545)-SUN_LON/360;
+  const n=Math.round(Date.UTC(y,m,day,12)/864e5+2440587.5-2451545)-lon/360;
   const M=(357.5291+0.98560028*n)%360,C=1.9148*sin(M)+0.02*sin(2*M)+0.0003*sin(3*M),L=(M+C+282.9372)%360;
   const noon=2451545+n+0.0053*sin(M)-0.0069*sin(2*L),dec=Math.asin(sin(L)*sin(23.4397))/R;
-  const w=Math.acos((sin(-0.833)-sin(SUN_LAT)*sin(dec))/(Math.cos(SUN_LAT*R)*Math.cos(dec*R)))/R;
+  const w=Math.acos((sin(-0.833)-sin(lat)*sin(dec))/(Math.cos(lat*R)*Math.cos(dec*R)))/R;
   const midnight=new Date(y,m,day),clock=j=>{const t=new Date((j-2440587.5)*864e5);return (t.getDate()===day?t.getHours():t>midnight?24+t.getHours():t.getHours()-24)+t.getMinutes()/60+t.getSeconds()/3600};
   return {rise:clock(noon-w/360),set:clock(noon+w/360),maxE:0.42+0.55*(1-Math.abs(m-5.5)/6)};
 }
@@ -837,9 +839,10 @@ function applyWx(){
   if(!wx&&st.on&&st.cur&&Date.now()-(st.at||0)<3*3600e3){const c=st.cur,kind=wxKind(c.code);
     wx={kind,wind:clamp01((c.wind-12)/18),temp:c.temp,heavy:[65,67,75,82,86,99].includes(c.code)||kind==="storm"}}
   scene.wx=wx;
+  sunAt=st.on&&st.lat!=null?[st.lat,st.lon]:null;
   if(scene.sun)updateSun();
   if(!wasBad&&badWeather()&&state.current&&!state.current.started&&state.where!=="out"){const c=findIdea(state.current.id);if(c&&c.where==="out"){draw(c.id);save();renderAll()}}
-  renderWxPanel();renderNextSteps();
+  renderWxPanel();renderNextSteps();renderWindow();
 }
 async function wxRefresh(force){
   const st=wxLoad();if(!st.on||st.lat==null){applyWx();return}
@@ -847,9 +850,11 @@ async function wxRefresh(force){
   renderWxPanel();
   const ac=window.AbortController?new AbortController():null,to=setTimeout(()=>ac&&ac.abort(),10000);
   try{
-    const u="https://api.open-meteo.com/v1/forecast?latitude="+st.lat+"&longitude="+st.lon+"&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto";
+    const u="https://api.open-meteo.com/v1/forecast?latitude="+st.lat+"&longitude="+st.lon+"&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&forecast_days=2&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto";
     const r=await fetch(u,ac?{signal:ac.signal}:undefined);if(!r.ok)throw new Error("weather "+r.status);const j=await r.json();
-    st.cur={temp:Math.round(j.current.temperature_2m),code:j.current.weather_code,wind:j.current.wind_speed_10m};st.at=Date.now();wxStore(st);
+    st.cur={temp:Math.round(j.current.temperature_2m),code:j.current.weather_code,wind:j.current.wind_speed_10m};const h=j.hourly;
+    st.hours=h&&Array.isArray(h.time)?h.time.map((t,k)=>[t,h.temperature_2m[k],(h.precipitation_probability||[])[k],h.weather_code[k],h.wind_speed_10m[k]]):[];
+    st.at=Date.now();delete st.err;wxStore(st);
   }catch(e){st.err=Date.now();wxStore(st)}
   clearTimeout(to);
   applyWx();
@@ -863,12 +868,39 @@ function wxUseLocation(){
     msg.textContent="Getting today's weather…";wxRefresh(true);
   },()=>{msg.textContent="Location wasn't shared, so the scene stays fair-weather. You can allow it in your browser settings and try again."},{maximumAge:6*3600e3,timeout:15000});
 }
+// A town typed by hand, for people who'd rather not share a location.
+async function wxUseTown(name){
+  const msg=$("wx-status");msg.textContent="Looking up "+name+"…";
+  try{
+    const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name="+encodeURIComponent(name));
+    if(!r.ok)throw new Error("geocoding "+r.status);const hit=((await r.json()).results||[])[0];
+    if(!hit){msg.textContent="No town by that name. Try the nearest larger one.";return}
+    wxStore({on:true,lat:Math.round(hit.latitude*10)/10,lon:Math.round(hit.longitude*10)/10,place:String(hit.name).slice(0,60),at:0});
+    wxRefresh(true);
+  }catch(e){msg.textContent="Couldn't look that up just now. Check your connection and try again."}
+}
+// The longest dry, mild, calm stretch of daylight left today, or null. Old forecasts aren't used.
+function dryWindow(){
+  const st=wxLoad(),now=new Date();
+  if(!st.on||!Array.isArray(st.hours)||!(Date.now()-(st.at||0)<6*3600e3))return null;
+  const sun=sunTimes(now),day=today(),good=[];
+  for(const [t,temp,pop,code,wind] of st.hours){
+    if(typeof t!=="string"||t.slice(0,10)!==day)continue;
+    const h=+t.slice(11,13),kind=wxKind(code);
+    if(h+1<=now.getHours()+now.getMinutes()/60||h<sun.rise||h>sun.set-0.5)continue;
+    if(["clear","partly","cloudy"].includes(kind)&&!(pop>=30)&&temp>=35&&temp<=90&&!(wind>=18))good.push(h);
+  }
+  let best=null,run=null;
+  for(const h of good){run=run&&h===run.to?{from:run.from,to:h+1}:{from:h,to:h+1};if(!best||run.to-run.from>best.to-best.from)best=run}
+  if(!best)return {none:true,at:st.at};
+  return {from:Math.max(best.from,now.getHours()+now.getMinutes()/60),to:Math.min(best.to,sun.set),now:best.from<=now.getHours(),at:st.at};
+}
 function wxTurnOff(){wxStore({});scene.wx=wxPreview();applyWx()}
 function renderWxPanel(){
   const box=$("wx-body");if(!box)return;const st=wxLoad(),wx=scene.wx;
   const on=st.on&&st.lat!=null;
   $("wx-on").hidden=on;$("wx-off").hidden=!on;$("wx-refresh").hidden=!on;
-  $("wx-status").textContent=on?(st.cur?"Showing "+(st.cur.temp!=null?st.cur.temp+"° and ":"")+WX_WORDS[wxKind(st.cur.code)]+", updated "+new Date(st.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".":st.err?"Couldn't reach the weather service. It will try again in a few minutes.":"Getting today's weather…"):"Off. The scene shows fair weather.";
+  $("wx-status").textContent=on?(st.cur?"Showing "+(st.place?st.place+": ":"")+(st.cur.temp!=null?st.cur.temp+"° and ":"")+WX_WORDS[wxKind(st.cur.code)]+", updated "+new Date(st.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".":st.err?"Couldn't reach the weather service. It will try again in a few minutes.":"Getting today's weather…"):"Off. The scene shows fair weather.";
 }
 
 // Weather particles, made once per layout.

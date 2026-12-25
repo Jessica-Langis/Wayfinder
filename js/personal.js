@@ -166,6 +166,7 @@ $("pet-name").addEventListener("input",e=>{state.pet=Object.assign({kind:"",coat
 $("bd-input").addEventListener("change",e=>{const v=e.target.value;state.birthday=v?v.slice(5):"";save();renderAll();topo()});
 $("bd-clear").addEventListener("click",()=>{state.birthday="";save();renderAll();topo()});
 $("wx-on").addEventListener("click",wxUseLocation);
+$("wx-town-form").addEventListener("submit",e=>{e.preventDefault();const n=$("wx-town").value.trim();if(n)wxUseTown(n)});
 $("rc-prev").addEventListener("click",()=>recapStep(-1));$("rc-next").addEventListener("click",()=>recapStep(1));
 $("rc-save").addEventListener("click",recapSave);$("rc-share").addEventListener("click",recapShare);
 $("rc-nudge").addEventListener("click",e=>{e.preventDefault();const d=new Date(),p=new Date(d.getFullYear(),d.getMonth()-1,1);

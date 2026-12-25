@@ -1,0 +1,5 @@
+#!/bin/sh
+# Re-stamps sw.js on every commit, so an unstamped change can't be committed. Turned on by `npm install` (see package.json).
+cd "$(git rev-parse --show-toplevel)" || exit 1
+node tools/stamp.js >/dev/null || exit 1
+git add sw.js

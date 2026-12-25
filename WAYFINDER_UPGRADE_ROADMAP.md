@@ -4,6 +4,10 @@ Order matters: stop losing data and repeating cards, then make it easy, then mak
 
 **Before starting:** export a backup from the device you use, and keep it somewhere other than that browser.
 
+## Status after Assignment 03
+
+Phase 0 and 1 are released (Assignments 01, 02). Assignment 03 covers 2.1, 2.2, 3.1 and the profile part of 1.2, and is awaiting review. Open: 2.4, 2.5, 3.2–3.4, 4.4. Proposed Assignment 04 is in [the Assignment 03 report](WAYFINDER_VALIDATION_03.md#foundation-for-assignment-04).
+
 ## Quick wins
 
 All small, low risk, large payoff: **C1** evening deck, **C5** save warning, **R3** cache cleanup, **R6** sunset calculation, **U1** shorter hero, **U9** dead-end message, **C2** started-card guard.

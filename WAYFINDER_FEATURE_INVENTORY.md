@@ -5,6 +5,20 @@ What the app does now (`94fa7ef`), as opposed to what documents say. The older [
 **Status:** ✅ ran and worked · ◐ works with a problem · 📖 present in code, not exercised · ⛔ cannot work on this site · 💀 unreachable code
 **Verdict:** Keep · Fix · Simplify · Merge · Remove · Ask (owner decides)
 
+## Since this inventory
+
+The tables below describe `94fa7ef`. Added or changed since:
+
+| Feature | Assignment |
+|---|---|
+| Four tabs and a Settings gear; three first-visit questions | 02 |
+| Edit, delete and undo; searchable full log; "Did you finish?" | 02 |
+| Unfinished activities with notes, ticks and photos | 03 |
+| Learned preferences with reset; a reason under the card | 03 |
+| Other ways to spend the time (five intentions) | 03 |
+| Usual free time by weekday, weekend or day | 03 |
+| Forecast window; typed town | 03 |
+
 ## Purpose and audience
 
 A personal afternoon companion for one person: one small, doable thing at a time, fitted to what they own and the time and light they have, with no streaks or pressure (`HANDOFF.md`). It is built for its owner, not a general public: place names, supplies and card text are specific to them.
